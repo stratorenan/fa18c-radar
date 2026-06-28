@@ -31,6 +31,7 @@ export type Command =
   | { kind: 'SET_BARS'; bars: BarCount }
   | { kind: 'SET_ANTENNA_ELEV'; deg: number }
   | { kind: 'SLEW_CURSOR'; dRangeNm: number; dAzDeg: number }
+  | { kind: 'SET_CURSOR'; rangeNm: number; azimuthDeg: number }
   | { kind: 'DESIGNATE' }
   | { kind: 'UNDESIGNATE' }
   | { kind: 'STEP_LS' }

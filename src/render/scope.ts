@@ -29,6 +29,8 @@ export interface ScopeGeo {
   rangeScale: number;
   x(relAzDeg: number): number;
   y(rangeNm: number): number;
+  invX(px: number): number;
+  invY(py: number): number;
 }
 
 export function makeGeo(canvas: HTMLCanvasElement, vm: ViewModel): ScopeGeo {
@@ -55,7 +57,29 @@ export function makeGeo(canvas: HTMLCanvasElement, vm: ViewModel): ScopeGeo {
     rangeScale,
     x: (relAz: number) => left + ((relAz + azHalf) / (2 * azHalf)) * width,
     y: (r: number) => bottom - (r / rangeScale) * height,
+    invX: (px: number) => ((px - left) / width) * (2 * azHalf) - azHalf,
+    invY: (py: number) => ((bottom - py) / height) * rangeScale,
   };
+}
+
+/**
+ * Inverse transform: map a mouse event (client coordinates) to radar (range, azimuth).
+ * Accounts for any CSS scaling of the canvas. Returns null when the pointer is outside
+ * the scope box, so the cursor is only driven while the mouse is over the radar picture.
+ */
+export function screenToRadar(
+  canvas: HTMLCanvasElement,
+  vm: ViewModel,
+  clientX: number,
+  clientY: number,
+): { rangeNm: number; azimuthDeg: number } | null {
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return null;
+  const px = ((clientX - rect.left) * canvas.width) / rect.width;
+  const py = ((clientY - rect.top) * canvas.height) / rect.height;
+  const geo = makeGeo(canvas, vm);
+  if (px < geo.left || px > geo.right || py < geo.top || py > geo.bottom) return null;
+  return { rangeNm: geo.invY(py), azimuthDeg: geo.invX(px) };
 }
 
 export interface ScopeStatus {
@@ -133,7 +157,7 @@ function drawHud(ctx: Ctx, geo: ScopeGeo, vm: ViewModel, status: ScopeStatus): v
 
   label(
     ctx,
-    '[ ] range   , . az   B bars   PgUp/PgDn tilt   arrows TDC   Space pause   1-4 time',
+    '[ ] range   , . az   B bars   PgUp/PgDn tilt   arrows / mouse TDC   Space pause   1-4 time',
     geo.cx,
     geo.canvasH - 16,
     theme.textDim,

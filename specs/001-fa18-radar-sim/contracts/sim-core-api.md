@@ -35,7 +35,8 @@ type Command =
   | { kind: 'SET_BARS'; bars: 1 | 2 | 4 | 6 }
   | { kind: 'SET_ANTENNA_ELEV'; deg: number }            // clamped to gimbal
   // Acquisition cursor (TDC)
-  | { kind: 'SLEW_CURSOR'; dRangeNm: number; dAzDeg: number }
+  | { kind: 'SLEW_CURSOR'; dRangeNm: number; dAzDeg: number }   // relative TDC slew (keyboard)
+  | { kind: 'SET_CURSOR'; rangeNm: number; azimuthDeg: number } // absolute TDC position (mouse)
   | { kind: 'DESIGNATE' }                                // designate under cursor → DT / L&S / STT per mode
   | { kind: 'UNDESIGNATE' }
   | { kind: 'STEP_LS' }                                  // cycle Launch & Steering target (TWS)

@@ -69,6 +69,11 @@ export function applyRadarCommand(radar: RadarState, cmd: Command): string | nul
       radar.cursor.azimuthDeg += cmd.dAzDeg;
       clampCursor(radar);
       return null;
+    case 'SET_CURSOR':
+      radar.cursor.rangeNm = cmd.rangeNm;
+      radar.cursor.azimuthDeg = cmd.azimuthDeg;
+      clampCursor(radar);
+      return null;
     default:
       return `Command ${cmd.kind} not handled by radar`;
   }

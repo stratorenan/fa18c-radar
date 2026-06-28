@@ -2,7 +2,7 @@
 import { loadScenario } from './sim/scenario';
 import { createWorld, view, type World } from './sim/world';
 import { createLoop } from './app/loop';
-import { renderScope, type ScopeStatus } from './render/scope';
+import { renderScope, screenToRadar, type ScopeStatus } from './render/scope';
 import { attachControls } from './input/controls';
 import scenarioData from './scenarios/training-search.json';
 
@@ -30,6 +30,8 @@ attachControls({
     status.timeScale = s;
   },
   getRadar: () => view(world).radar,
+  canvas,
+  screenToRadar: (x, y) => screenToRadar(canvas, view(world), x, y),
 });
 
 loop.start();

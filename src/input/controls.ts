@@ -8,6 +8,10 @@ export interface ControlCallbacks {
   togglePause: () => void;
   setTimeScale: (scale: number) => void;
   getRadar: () => ViewModel['radar'];
+  /** The scope canvas, used as the target for TDC mouse slewing. */
+  canvas: HTMLCanvasElement;
+  /** Map a mouse event to radar (range, azimuth), or null when outside the scope. */
+  screenToRadar: (clientX: number, clientY: number) => { rangeNm: number; azimuthDeg: number } | null;
 }
 
 const ELEV_STEP = 1; // deg per keypress
@@ -81,6 +85,15 @@ export function attachControls(cb: ControlCallbacks): () => void {
     }
   };
 
+  const onMouseMove = (e: MouseEvent): void => {
+    const pos = cb.screenToRadar(e.clientX, e.clientY);
+    if (pos) cb.emit({ kind: 'SET_CURSOR', rangeNm: pos.rangeNm, azimuthDeg: pos.azimuthDeg });
+  };
+
   window.addEventListener('keydown', onKey);
-  return () => window.removeEventListener('keydown', onKey);
+  cb.canvas.addEventListener('mousemove', onMouseMove);
+  return () => {
+    window.removeEventListener('keydown', onKey);
+    cb.canvas.removeEventListener('mousemove', onMouseMove);
+  };
 }

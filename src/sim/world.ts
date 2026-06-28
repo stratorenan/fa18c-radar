@@ -106,7 +106,8 @@ function applyCommand(world: World, cmd: Command): void {
     case 'SET_AZ_WIDTH':
     case 'SET_BARS':
     case 'SET_ANTENNA_ELEV':
-    case 'SLEW_CURSOR': {
+    case 'SLEW_CURSOR':
+    case 'SET_CURSOR': {
       const warn = applyRadarCommand(world.radar, cmd);
       if (warn) world.events.push({ kind: 'WARNING', code: 'RADAR', message: warn });
       break;
