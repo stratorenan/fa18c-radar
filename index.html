@@ -204,6 +204,35 @@
       #overlay.menu-mode .panel {
         max-width: 440px;
       }
+      /* Big arcade game-title banner across the top of the landing page. */
+      #overlay.menu-mode .menu-title {
+        position: absolute;
+        top: 5vh;
+        left: 0;
+        right: 0;
+        text-align: center;
+        pointer-events: none;
+        font-family: 'Press Start 2P', monospace;
+        color: #9fe6a0;
+      }
+      #overlay.menu-mode .menu-title .game-name {
+        display: inline-block;
+        font-size: clamp(18px, 3.3vw, 40px);
+        letter-spacing: 5px;
+        line-height: 1.25;
+        padding-bottom: 14px;
+        border-bottom: 2px solid rgba(95, 174, 95, 0.35);
+        text-shadow:
+          0 0 10px rgba(95, 174, 95, 0.6),
+          0 0 24px rgba(95, 174, 95, 0.3);
+      }
+      #overlay.menu-mode .menu-title .game-sub {
+        display: block;
+        margin-top: 16px;
+        font-size: clamp(7px, 0.95vw, 11px);
+        letter-spacing: 4px;
+        color: #e8a13a;
+      }
     </style>
   </head>
   <body>

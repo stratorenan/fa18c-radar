@@ -87,6 +87,10 @@ export function createMusic(enabled: boolean): Music {
 
   function init(): void {
     if (document.getElementById('yt-music-host')) return;
+    // Arm the unmute-on-gesture listener immediately, before the (async) YouTube
+    // API finishes loading. Otherwise the user's first click can land during that
+    // load window and be missed, leaving the track muted until a later interaction.
+    armGesture();
     const host = document.createElement('div');
     host.id = 'yt-music-host';
     host.setAttribute('aria-hidden', 'true');

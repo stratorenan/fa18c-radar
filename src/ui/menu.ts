@@ -7,16 +7,16 @@ export function renderMenu(overlay: HTMLElement, onSelect: (id: string) => void)
   clear(overlay);
   show(overlay);
   overlay.classList.add('menu-mode');
+
+  // Big arcade game-title banner across the top of the landing page.
+  const banner = el('div', 'menu-title');
+  banner.appendChild(el('span', 'game-name', 'F/A-18 RADAR OPERATOR'));
+  banner.appendChild(el('span', 'game-sub', 'STUDY-LEVEL INTERCEPT TRAINER'));
+  overlay.appendChild(banner);
+
   const panel = el('div', 'panel');
 
   panel.appendChild(el('p', 'eyebrow', '// Mission Select'));
-
-  const title = el('h1');
-  title.textContent = 'F/A-18';
-  title.appendChild(el('span', 'sub', 'RADAR OPERATOR'));
-  panel.appendChild(title);
-
-  panel.appendChild(el('p', 'tagline', 'Study-level intercept trainer'));
 
   const list = el('div', 'missions');
   for (const s of SCENARIOS) {
