@@ -14,6 +14,7 @@ import {
   label,
 } from './symbology';
 import { drawRwr } from './rwr';
+import { drawLegend } from './legend';
 import type { ViewModel } from '../sim/types';
 
 type Ctx = CanvasRenderingContext2D;
@@ -89,6 +90,8 @@ export function screenToRadar(
 export interface ScopeStatus {
   paused: boolean;
   timeScale: number;
+  showLegend: boolean;
+  hint: string | null;
 }
 
 export function renderScope(
@@ -178,6 +181,14 @@ export function renderScope(
 
   // HUD.
   drawHud(ctx, geo, vm, status);
+
+  // Tutorial hint.
+  if (status.hint) {
+    label(ctx, status.hint, geo.cx, geo.top + 22, theme.amberBright, theme, 'center');
+  }
+
+  // Legend overlay.
+  if (status.showLegend) drawLegend(ctx, geo);
 }
 
 function drawHud(ctx: Ctx, geo: ScopeGeo, vm: ViewModel, status: ScopeStatus): void {

@@ -14,6 +14,10 @@ export interface ControlCallbacks {
   screenToRadar: (clientX: number, clientY: number) => { rangeNm: number; azimuthDeg: number } | null;
   /** Cycle the selected weapon in the loadout. */
   cycleWeapon: () => void;
+  /** Whether input is currently live (only during a running scenario). */
+  isActive: () => boolean;
+  /** Toggle the on-scope controls/symbology legend. */
+  toggleLegend: () => void;
 }
 
 const ELEV_STEP = 1; // deg per keypress
@@ -22,6 +26,7 @@ const AZ_SLEW = 2; // deg per keypress
 
 export function attachControls(cb: ControlCallbacks): () => void {
   const onKey = (e: KeyboardEvent): void => {
+    if (!cb.isActive()) return;
     const radar = cb.getRadar();
     switch (e.key) {
       case '[':
@@ -98,6 +103,10 @@ export function attachControls(cb: ControlCallbacks): () => void {
       case 'H':
         cb.emit({ kind: 'SET_MANEUVER', maneuver: 'HOT' });
         break;
+      case 'l':
+      case 'L':
+        cb.toggleLegend();
+        break;
       case '1':
       case '2':
       case '3':
@@ -139,18 +148,21 @@ export function attachControls(cb: ControlCallbacks): () => void {
   };
 
   const onMouseMove = (e: MouseEvent): void => {
+    if (!cb.isActive()) return;
     const pos = cb.screenToRadar(e.clientX, e.clientY);
     if (pos) cb.emit({ kind: 'SET_CURSOR', rangeNm: pos.rangeNm, azimuthDeg: pos.azimuthDeg });
   };
 
   // Left click: slew to the point and designate. Right click: undesignate.
   const onClick = (e: MouseEvent): void => {
+    if (!cb.isActive()) return;
     const pos = cb.screenToRadar(e.clientX, e.clientY);
     if (!pos) return;
     cb.emit({ kind: 'SET_CURSOR', rangeNm: pos.rangeNm, azimuthDeg: pos.azimuthDeg });
     cb.emit({ kind: 'DESIGNATE' });
   };
   const onContextMenu = (e: MouseEvent): void => {
+    if (!cb.isActive()) return;
     e.preventDefault();
     cb.emit({ kind: 'UNDESIGNATE' });
   };

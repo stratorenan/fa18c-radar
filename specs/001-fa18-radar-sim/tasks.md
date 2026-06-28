@@ -148,17 +148,17 @@ Single static web project at repository root: `src/` (app/sim/render/input/ui/sc
 
 ### Tests for User Story 4 (test-first) ⚠️
 
-- [ ] T056 [P] [US4] Unit test objective evaluation + score breakdown (detect/ID/ROE/intercepts/weapons/survival) in `tests/unit/scoring.test.ts`
+- [X] T056 [P] [US4] Unit test objective evaluation + score breakdown (detect/ID/ROE/intercepts/weapons/survival) in `tests/unit/scoring.test.ts`
 
 ### Implementation for User Story 4
 
-- [ ] T057 [US4] Implement objectives + scoring + `ScoreRecord`, `SCENARIO_ENDED`, and terminal conditions (win/timeout/ownship lost) in `src/sim/scoring.ts` and `src/sim/world.ts`
-- [ ] T058 [US4] Implement the scenario-selection menu in `src/ui/menu.ts`
-- [ ] T059 [US4] Implement the pre-mission brief (situation/objectives/ROE) in `src/ui/brief.ts`
-- [ ] T060 [US4] Implement the post-mission debrief with per-objective and metric breakdown in `src/ui/debrief.ts`
-- [ ] T061 [US4] Implement the guided intro tutorial (step prompts) and an always-available controls/symbology legend overlay in `src/ui/tutorial.ts` and `src/render/legend.ts`
-- [ ] T062 [US4] Implement versioned `localStorage` persistence of best scores/progress/settings in `src/persistence/storage.ts`
-- [ ] T063 [US4] Author the scenario set (training → standard → advanced) plus the tutorial scenario and an index in `src/scenarios/index.ts`
+- [X] T057 [US4] Implement objectives + scoring + `ScoreRecord`, `SCENARIO_ENDED`, and terminal conditions (win/timeout/ownship lost) in `src/sim/scoring.ts` and `src/sim/world.ts`
+- [X] T058 [US4] Implement the scenario-selection menu in `src/ui/menu.ts`
+- [X] T059 [US4] Implement the pre-mission brief (situation/objectives/ROE) in `src/ui/brief.ts`
+- [X] T060 [US4] Implement the post-mission debrief with per-objective and metric breakdown in `src/ui/debrief.ts`
+- [X] T061 [US4] Implement the guided intro tutorial (step prompts) and an always-available controls/symbology legend overlay in `src/ui/tutorial.ts` and `src/render/legend.ts`
+- [X] T062 [US4] Implement versioned `localStorage` persistence of best scores/progress/settings in `src/persistence/storage.ts`
+- [X] T063 [US4] Author the scenario set (training → standard → advanced) plus the tutorial scenario and an index in `src/scenarios/index.ts`
 
 **Checkpoint**: The complete game — select, brief, fly the intercept, debrief, and persist — with onboarding.
 

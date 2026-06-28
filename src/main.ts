@@ -1,42 +1,127 @@
-/** Entry point: wire scenario → world → loop → render + input for the US1 milestone. */
-import { loadScenario } from './sim/scenario';
+/** Entry point: app-state machine (MENU → BRIEF → RUN → DEBRIEF) wiring sim + render + UI. */
+import { getScenario } from './scenarios/index';
 import { createWorld, view, type World } from './sim/world';
-import { createLoop } from './app/loop';
+import { createLoop, type Loop } from './app/loop';
 import { renderScope, screenToRadar, type ScopeStatus } from './render/scope';
 import { attachControls } from './input/controls';
 import { nextWeaponId } from './sim/weapons/weapon';
-import scenarioData from './scenarios/intercept-basic.json';
+import { renderMenu } from './ui/menu';
+import { renderBrief } from './ui/brief';
+import { renderDebrief } from './ui/debrief';
+import { tutorialHint } from './ui/tutorial';
+import { hide } from './ui/dom';
+import { recordScore, getSettings, saveSettings } from './persistence/storage';
+import type { ViewModel } from './sim/types';
 
 const canvas = document.getElementById('scope') as HTMLCanvasElement;
 const ctx = canvas.getContext('2d');
+const overlay = document.getElementById('overlay') as HTMLDivElement;
 if (!ctx) throw new Error('2D canvas context unavailable');
+const drawCtx: CanvasRenderingContext2D = ctx;
 
-const scenario = loadScenario(scenarioData);
-const world: World = createWorld(scenario, 0xc0ffee);
-const status: ScopeStatus = { paused: false, timeScale: 1 };
+type Phase = 'MENU' | 'BRIEF' | 'RUN' | 'DEBRIEF';
+let phase: Phase = 'MENU';
+let world: World | null = null;
+let loop: Loop | null = null;
+let currentScenarioId: string | null = null;
+let isTutorial = false;
 
-const loop = createLoop({
-  world,
-  onRender: (w) => renderScope(ctx, canvas, view(w), status),
-});
+const status: ScopeStatus = {
+  paused: false,
+  timeScale: 1,
+  showLegend: getSettings().showLegend,
+  hint: null,
+};
+
+const EMPTY_RADAR: ViewModel['radar'] = {
+  mode: 'RWS',
+  rangeScaleNm: 40,
+  azHalfWidthDeg: 60,
+  bars: 4,
+  antennaElevDeg: 0,
+  cursor: { rangeNm: 20, azimuthDeg: 0, readout: null },
+  scanAzimuthDeg: 0,
+};
+
+function toMenu(): void {
+  phase = 'MENU';
+  loop?.stop();
+  loop = null;
+  world = null;
+  renderMenu(overlay, (id) => toBrief(id));
+}
+
+function toBrief(id: string): void {
+  const entry = getScenario(id);
+  if (!entry) return;
+  phase = 'BRIEF';
+  currentScenarioId = id;
+  renderBrief(overlay, entry.data, () => startRun(id), () => toMenu());
+}
+
+function startRun(id: string): void {
+  const entry = getScenario(id);
+  if (!entry) return;
+  currentScenarioId = id;
+  isTutorial = entry.tutorial;
+  hide(overlay);
+  phase = 'RUN';
+  status.paused = false;
+  status.timeScale = 1;
+  status.hint = null;
+
+  world = createWorld(entry.data, 0xc0ffee);
+  loop = createLoop({
+    world,
+    onEvents: (events) => {
+      if (events.some((e) => e.kind === 'SCENARIO_ENDED')) toDebrief();
+    },
+    onRender: (w) => {
+      const vm = view(w);
+      status.hint = isTutorial ? tutorialHint(vm) : null;
+      renderScope(drawCtx, canvas, vm, status);
+    },
+  });
+  loop.start();
+}
+
+function toDebrief(): void {
+  if (!world?.score) return;
+  phase = 'DEBRIEF';
+  loop?.stop();
+  recordScore(world.score.scenarioId, world.score.totalScore);
+  renderDebrief(
+    overlay,
+    world.score,
+    () => currentScenarioId && startRun(currentScenarioId),
+    () => toMenu(),
+  );
+}
 
 attachControls({
-  emit: (cmd) => loop.queue(cmd),
+  isActive: () => phase === 'RUN',
+  emit: (cmd) => loop?.queue(cmd),
   togglePause: () => {
+    if (!loop) return;
     status.paused = !loop.isPaused();
     loop.setPaused(status.paused);
   },
   setTimeScale: (s) => {
-    loop.setTimeScale(s);
+    loop?.setTimeScale(s);
     status.timeScale = s;
   },
-  getRadar: () => view(world).radar,
+  toggleLegend: () => {
+    status.showLegend = !status.showLegend;
+    saveSettings({ showLegend: status.showLegend });
+  },
+  getRadar: () => (world ? view(world).radar : EMPTY_RADAR),
   canvas,
-  screenToRadar: (x, y) => screenToRadar(canvas, view(world), x, y),
+  screenToRadar: (x, y) => (world ? screenToRadar(canvas, view(world), x, y) : null),
   cycleWeapon: () => {
+    if (!world) return;
     const next = nextWeaponId(world.loadout, world.ownship.weaponSelectedId);
-    if (next) loop.queue({ kind: 'SELECT_WEAPON', weaponId: next });
+    if (next) loop?.queue({ kind: 'SELECT_WEAPON', weaponId: next });
   },
 });
 
-loop.start();
+toMenu();

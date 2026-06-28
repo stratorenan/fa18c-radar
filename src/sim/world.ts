@@ -29,6 +29,7 @@ import { computeWez, type Wez } from './weapons/wez';
 import { timeToImpactSec, killProbability, type Engagement } from './weapons/engagement';
 import { threatLevel, isWithinRwr, willLaunch } from './threats';
 import { ACM_MAX_RANGE_NM, inAcmCone, isAcmMode } from './radar/acm';
+import { buildScoreRecord, objectivePassed, type ScoreRecord } from './scoring';
 import { integrate, type Aircraft } from './aircraft';
 import { applyBehavior } from './behaviors';
 import type { Scenario } from './scenario';
@@ -73,6 +74,14 @@ export interface World {
   engagements: Engagement[];
   engCounter: number;
   hostileFired: Set<string>;
+  metrics: {
+    timeToDetectSec: number | null;
+    fratricideCount: number;
+    intercepts: number;
+    weaponsUsed: number;
+  };
+  identified: Set<string>;
+  score: ScoreRecord | null;
   detected: Set<string>;
   ended: 'WIN' | 'LOSE' | 'END' | null;
   events: SimEvent[];
@@ -114,6 +123,9 @@ export function createWorld(scenario: Scenario, seed: number): World {
     engagements: [],
     engCounter: 0,
     hostileFired: new Set(),
+    metrics: { timeToDetectSec: null, fratricideCount: 0, intercepts: 0, weaponsUsed: 0 },
+    identified: new Set(),
+    score: null,
     detected: new Set(),
     ended: null,
     events: [],
@@ -198,6 +210,13 @@ function breakLock(world: World, reason: 'GIMBAL' | 'NOTCH' | 'BREAK'): void {
   world.radar.lockedTrackId = null;
   world.radar.mode = 'TWS';
   world.events.push({ kind: 'LOCK_LOST', trackId: id, reason });
+}
+
+function endScenario(world: World, outcome: 'WIN' | 'LOSE' | 'END'): void {
+  if (world.ended) return;
+  world.ended = outcome;
+  world.score = buildScoreRecord(world, outcome);
+  world.events.push({ kind: 'SCENARIO_ENDED', outcome });
 }
 
 function nearestTrackToCursor(world: World): TrackFile | null {
@@ -304,6 +323,7 @@ function interrogate(world: World): void {
   const ac = aircraftById(world, tr.sourceAircraftId);
   if (!ac) return;
   tr.idState = resolveIdentity(ac);
+  world.identified.add(tr.trackId);
   world.events.push({ kind: 'ID_RESOLVED', trackId: tr.trackId, idState: tr.idState });
 }
 
@@ -367,6 +387,7 @@ function commitWeapon(world: World): void {
     weaponId: weapon.id,
     targetTrackId,
   });
+  world.metrics.weaponsUsed += 1;
 }
 
 function acmAcquire(world: World): void {
@@ -446,6 +467,8 @@ function stepEngagements(world: World, dtSec: number): void {
           ac.alive = false;
           if (world.tracks.has(ac.id)) dropTrack(world, ac.id, 'KILLED');
           e.state = 'TERMINAL_HIT';
+          if (e.roeViolation) world.metrics.fratricideCount += 1;
+          else world.metrics.intercepts += 1;
         } else {
           e.state = 'TERMINAL_MISS';
         }
@@ -469,8 +492,7 @@ function stepEngagements(world: World, dtSec: number): void {
         if (hit) {
           world.ownship.alive = false;
           world.events.push({ kind: 'OWNSHIP_HIT', engagementId: e.id });
-          world.ended = 'LOSE';
-          world.events.push({ kind: 'SCENARIO_ENDED', outcome: 'LOSE' });
+          endScenario(world, 'LOSE');
           e.state = 'TERMINAL_HIT';
         } else {
           e.state = 'TERMINAL_MISS';
@@ -645,6 +667,14 @@ export function step(world: World, dtSec: number, commands: Command[]): SimEvent
   }
   for (const id of toDrop) dropTrack(world, id, 'COAST');
 
+  // Record time-to-detect once every hostile is on the scope.
+  if (world.metrics.timeToDetectSec === null) {
+    const hostiles = world.aircraft.filter((a) => a.allegiance === 'HOSTILE');
+    if (hostiles.length > 0 && hostiles.every((h) => world.detected.has(h.id))) {
+      world.metrics.timeToDetectSec = world.time;
+    }
+  }
+
   // Weapons & threats: hostiles shoot back, missiles fly, outcomes resolve.
   generateThreats(world);
   stepEngagements(world, dtSec);
@@ -654,8 +684,7 @@ export function step(world: World, dtSec: number, commands: Command[]): SimEvent
     const hadHostiles = world.aircraft.some((a) => a.allegiance === 'HOSTILE');
     const anyHostileAlive = world.aircraft.some((a) => a.allegiance === 'HOSTILE' && a.alive);
     if (hadHostiles && !anyHostileAlive) {
-      world.ended = 'WIN';
-      world.events.push({ kind: 'SCENARIO_ENDED', outcome: 'WIN' });
+      endScenario(world, 'WIN');
     }
   }
 
@@ -669,9 +698,8 @@ export function step(world: World, dtSec: number, commands: Command[]): SimEvent
 
   world.time += dtSec;
 
-  if (world.time >= world.scenario.timeLimitSec) {
-    world.ended = world.scenario.terminal.onTimeout;
-    world.events.push({ kind: 'SCENARIO_ENDED', outcome: world.ended });
+  if (!world.ended && world.time >= world.scenario.timeLimitSec) {
+    endScenario(world, world.scenario.terminal.onTimeout);
   }
 
   return world.events;
@@ -790,6 +818,10 @@ export function view(world: World): ViewModel {
       })(),
       alive: world.ownship.alive,
     },
-    objectives: world.scenario.objectives.map((o) => ({ id: o.id, label: o.type, passed: false })),
+    objectives: world.scenario.objectives.map((o) => ({
+      id: o.id,
+      label: o.type,
+      passed: objectivePassed(world, o),
+    })),
   };
 }

@@ -26,11 +26,70 @@
         display: block;
         image-rendering: pixelated;
       }
+      #overlay {
+        position: absolute;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Courier New', ui-monospace, monospace;
+        color: #9fe6a0;
+      }
+      #overlay .panel {
+        background: rgba(8, 22, 14, 0.94);
+        border: 1px solid #3f8f57;
+        border-radius: 10px;
+        padding: 28px 34px;
+        max-width: 560px;
+        box-shadow: 0 0 24px rgba(0, 0, 0, 0.6);
+      }
+      #overlay h1 {
+        margin: 0 0 14px;
+        font-size: 20px;
+        letter-spacing: 2px;
+        color: #9fe6a0;
+      }
+      #overlay p {
+        line-height: 1.5;
+        color: #7fc890;
+      }
+      #overlay ul {
+        padding-left: 18px;
+        color: #7fc890;
+      }
+      #overlay .row {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+      }
+      #overlay button {
+        flex: 1;
+        background: #0c2016;
+        color: #9fe6a0;
+        border: 1px solid #3f8f57;
+        border-radius: 6px;
+        padding: 10px 14px;
+        font-family: inherit;
+        font-size: 14px;
+        letter-spacing: 1px;
+        cursor: pointer;
+      }
+      #overlay button:hover {
+        background: #143524;
+        border-color: #5fae5f;
+      }
+      #overlay .win {
+        color: #9fe6a0;
+      }
+      #overlay .lose {
+        color: #ff7d6f;
+      }
     </style>
   </head>
   <body>
     <div id="app">
       <canvas id="scope" width="800" height="800"></canvas>
+      <div id="overlay"></div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
