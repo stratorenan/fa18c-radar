@@ -1,0 +1,117 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://radar.local/contracts/scenario.schema.json",
+  "title": "F/A-18 Radar Sim Scenario",
+  "description": "Authoring contract for a scenario data file consumed by src/sim/scenario.ts. Distances in nautical miles, altitude in feet, speed in knots, angles in degrees (north-referenced).",
+  "type": "object",
+  "required": ["id", "title", "difficulty", "brief", "roe", "ownship", "contacts", "objectives", "timeLimitSec", "terminal"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "title": { "type": "string", "minLength": 1 },
+    "difficulty": { "type": "string", "enum": ["TRAINING", "STANDARD", "ADVANCED"] },
+    "brief": { "type": "string", "minLength": 1, "description": "Situation, objectives, and ROE shown before the run." },
+    "roe": {
+      "type": "object",
+      "required": ["engageUnknown", "requirePositiveId"],
+      "additionalProperties": false,
+      "properties": {
+        "engageUnknown": { "type": "boolean" },
+        "requirePositiveId": { "type": "boolean" }
+      }
+    },
+    "ownship": {
+      "type": "object",
+      "required": ["position", "headingDeg", "speedKn", "loadout"],
+      "additionalProperties": false,
+      "properties": {
+        "position": { "$ref": "#/definitions/vec3" },
+        "headingDeg": { "$ref": "#/definitions/heading" },
+        "speedKn": { "type": "number", "minimum": 0 },
+        "loadout": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/weapon" }
+        }
+      }
+    },
+    "contacts": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/aircraft" }
+    },
+    "objectives": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/objective" }
+    },
+    "timeLimitSec": { "type": "number", "exclusiveMinimum": 0 },
+    "terminal": {
+      "type": "object",
+      "required": ["onAllObjectives", "onTimeout", "onOwnshipLost"],
+      "additionalProperties": false,
+      "properties": {
+        "onAllObjectives": { "type": "string", "enum": ["WIN"] },
+        "onTimeout": { "type": "string", "enum": ["END", "LOSE"] },
+        "onOwnshipLost": { "type": "string", "enum": ["LOSE"] }
+      }
+    }
+  },
+  "definitions": {
+    "vec3": {
+      "type": "object",
+      "required": ["x", "y", "alt"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number", "description": "East offset (nm)." },
+        "y": { "type": "number", "description": "North offset (nm)." },
+        "alt": { "type": "number", "minimum": 0, "description": "Altitude (ft)." }
+      }
+    },
+    "heading": { "type": "number", "minimum": 0, "exclusiveMaximum": 360 },
+    "weapon": {
+      "type": "object",
+      "required": ["id", "name", "guidance", "rMaxRefNm", "rNeRefNm", "rMinNm", "supportRequirement", "rounds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "guidance": { "type": "string", "enum": ["ACTIVE", "SEMI_ACTIVE", "IR"] },
+        "rMaxRefNm": { "type": "number", "exclusiveMinimum": 0 },
+        "rNeRefNm": { "type": "number", "exclusiveMinimum": 0 },
+        "rMinNm": { "type": "number", "minimum": 0 },
+        "supportRequirement": { "type": "string", "enum": ["NONE", "STT_TO_IMPACT", "ACTIVE_HANDOFF"] },
+        "rounds": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "aircraft": {
+      "type": "object",
+      "required": ["id", "allegiance", "type", "rcsClass", "iffResponds", "position", "headingDeg", "speedKn", "behaviorId"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "allegiance": { "type": "string", "enum": ["FRIEND", "HOSTILE", "NEUTRAL"] },
+        "type": { "type": "string" },
+        "rcsClass": { "type": "string", "enum": ["SMALL", "MEDIUM", "LARGE"] },
+        "iffResponds": { "type": "boolean" },
+        "position": { "$ref": "#/definitions/vec3" },
+        "headingDeg": { "$ref": "#/definitions/heading" },
+        "speedKn": { "type": "number", "minimum": 0 },
+        "behaviorId": { "type": "string", "description": "Reference into the behavior table (e.g., inbound-raid, cap-orbit, airliner-transit)." }
+      }
+    },
+    "objective": {
+      "type": "object",
+      "required": ["id", "type", "weight"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["DETECT_ALL_HOSTILES", "ID_CONTACTS", "KILL_HOSTILES", "NO_FRATRICIDE", "SURVIVE"]
+        },
+        "params": { "type": "object", "description": "Type-specific parameters (e.g., target ids or counts)." },
+        "weight": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    }
+  }
+}
