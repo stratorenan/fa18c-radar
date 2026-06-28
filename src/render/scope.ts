@@ -8,6 +8,7 @@ import {
   drawElevCaret,
   drawReadout,
   drawOwnship,
+  drawTrack,
   label,
 } from './symbology';
 import type { ViewModel } from '../sim/types';
@@ -109,7 +110,7 @@ export function renderScope(
   // Scan line.
   drawScanLine(ctx, geo.x(vm.radar.scanAzimuthDeg), geo.top, geo.bottom, theme);
 
-  // Search returns.
+  // Search returns (RWS).
   ctx.save();
   ctx.shadowColor = theme.green;
   ctx.shadowBlur = theme.glow;
@@ -117,6 +118,12 @@ export function renderScope(
     drawBrick(ctx, geo.x(r.azimuthDeg), geo.y(r.rangeNm), r.ageFrames, theme);
   }
   ctx.restore();
+
+  // Track files (TWS/STT).
+  for (const t of vm.tracks) {
+    const relH = (((t.headingDeg - vm.ownship.headingDeg) % 360) + 360) % 360;
+    drawTrack(ctx, geo.x(t.azimuthDeg), geo.y(t.rangeNm), t, relH, theme);
+  }
 
   // Acquisition cursor + readout.
   const cx = geo.x(vm.radar.cursor.azimuthDeg);
@@ -155,6 +162,16 @@ function drawHud(ctx: Ctx, geo: ScopeGeo, vm: ViewModel, status: ScopeStatus): v
   const timeLabel = status.paused ? 'PAUSED' : `x${status.timeScale}`;
   label(ctx, timeLabel, geo.right, baseY, status.paused ? theme.amberBright : theme.green, theme, 'right', theme.fontSmall);
 
+  label(
+    ctx,
+    'R/T mode   click / Enter designate   Tab L&S   I interrogate   R-click undesignate',
+    geo.cx,
+    geo.canvasH - 30,
+    theme.textDim,
+    theme,
+    'center',
+    theme.fontSmall,
+  );
   label(
     ctx,
     '[ ] range   , . az   B bars   PgUp/PgDn tilt   arrows / mouse TDC   Space pause   1-4 time',

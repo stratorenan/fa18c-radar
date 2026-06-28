@@ -80,6 +80,29 @@ export function attachControls(cb: ControlCallbacks): () => void {
         cb.setTimeScale(TIME_SCALES[idx]);
         break;
       }
+      case 'Enter':
+        cb.emit({ kind: 'DESIGNATE' });
+        break;
+      case 'Backspace':
+        e.preventDefault();
+        cb.emit({ kind: 'UNDESIGNATE' });
+        break;
+      case 'Tab':
+        e.preventDefault();
+        cb.emit({ kind: 'STEP_LS' });
+        break;
+      case 'i':
+      case 'I':
+        cb.emit({ kind: 'INTERROGATE_IFF' });
+        break;
+      case 'r':
+      case 'R':
+        cb.emit({ kind: 'SET_MODE', mode: 'RWS' });
+        break;
+      case 't':
+      case 'T':
+        cb.emit({ kind: 'SET_MODE', mode: 'TWS' });
+        break;
       default:
         break;
     }
@@ -90,10 +113,26 @@ export function attachControls(cb: ControlCallbacks): () => void {
     if (pos) cb.emit({ kind: 'SET_CURSOR', rangeNm: pos.rangeNm, azimuthDeg: pos.azimuthDeg });
   };
 
+  // Left click: slew to the point and designate. Right click: undesignate.
+  const onClick = (e: MouseEvent): void => {
+    const pos = cb.screenToRadar(e.clientX, e.clientY);
+    if (!pos) return;
+    cb.emit({ kind: 'SET_CURSOR', rangeNm: pos.rangeNm, azimuthDeg: pos.azimuthDeg });
+    cb.emit({ kind: 'DESIGNATE' });
+  };
+  const onContextMenu = (e: MouseEvent): void => {
+    e.preventDefault();
+    cb.emit({ kind: 'UNDESIGNATE' });
+  };
+
   window.addEventListener('keydown', onKey);
   cb.canvas.addEventListener('mousemove', onMouseMove);
+  cb.canvas.addEventListener('click', onClick);
+  cb.canvas.addEventListener('contextmenu', onContextMenu);
   return () => {
     window.removeEventListener('keydown', onKey);
     cb.canvas.removeEventListener('mousemove', onMouseMove);
+    cb.canvas.removeEventListener('click', onClick);
+    cb.canvas.removeEventListener('contextmenu', onContextMenu);
   };
 }

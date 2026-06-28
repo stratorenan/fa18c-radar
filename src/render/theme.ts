@@ -17,6 +17,7 @@ export const theme = {
   amberBright: '#ffd27f',
   red: '#e2483a',
   redBright: '#ff7d6f',
+  neutral: '#9fb9c9',
   text: '#9fe6a0',
   textDim: '#4f8f5f',
   font: "12px 'Courier New', ui-monospace, monospace",

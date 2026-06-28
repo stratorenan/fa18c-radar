@@ -92,18 +92,18 @@ Single static web project at repository root: `src/` (app/sim/render/input/ui/sc
 
 ### Tests for User Story 2 (test-first) ⚠️
 
-- [ ] T032 [P] [US2] Unit test track lifecycle (init/update/coast/drop, gimbal break, Doppler notch) in `tests/unit/tracks.test.ts`
-- [ ] T033 [P] [US2] Unit test multi-source identification + positive-ID gating in `tests/unit/identification.test.ts`
+- [X] T032 [P] [US2] Unit test track lifecycle (init/update/coast/drop, gimbal break, Doppler notch) in `tests/unit/tracks.test.ts`
+- [X] T033 [P] [US2] Unit test multi-source identification + positive-ID gating in `tests/unit/identification.test.ts`
 
 ### Implementation for User Story 2
 
-- [ ] T034 [US2] Implement track files + TWS multi-track + STT lock + coast/drop/gimbal/notch in `src/sim/radar/tracks.ts` (extend modes for TWS/STT in `src/sim/radar/modes.ts`)
-- [ ] T035 [US2] Implement designation (`DESIGNATE`/`UNDESIGNATE`/`STEP_LS`) → DT/L&S and `LOCK_ACQUIRED`/`LOCK_LOST` events in `src/sim/radar/radar.ts`
-- [ ] T036 [US2] Implement multi-source identification (IFF/off-board/behavior), `INTERROGATE_IFF`, `ID_RESOLVED`, and positive-ID gating in `src/sim/identification.ts`
-- [ ] T037 [US2] Add `tracks` (with `idState`, `designation`, `state`, `quality`) to the view-model in `src/sim/world.ts`
-- [ ] T038 [US2] Render TWS/STT symbology — track blocks with allegiance fill (green/amber/red), altitude/heading, L&S star, DT diamond, STT lock — in `src/render/symbology.ts`
-- [ ] T039 [US2] Bind inputs for designate/lock/cycle-L&S/interrogate in `src/input/controls.ts`
-- [ ] T040 [US2] Author a US2 identification scenario (mixed allegiances with IFF/declaration data) in `src/scenarios/training-id.json`
+- [X] T034 [US2] Implement track files + TWS multi-track + STT lock + coast/drop/gimbal/notch in `src/sim/radar/tracks.ts` (extend modes for TWS/STT in `src/sim/radar/modes.ts`)
+- [X] T035 [US2] Implement designation (`DESIGNATE`/`UNDESIGNATE`/`STEP_LS`) → DT/L&S and `LOCK_ACQUIRED`/`LOCK_LOST` events in `src/sim/radar/radar.ts`
+- [X] T036 [US2] Implement multi-source identification (IFF/off-board/behavior), `INTERROGATE_IFF`, `ID_RESOLVED`, and positive-ID gating in `src/sim/identification.ts`
+- [X] T037 [US2] Add `tracks` (with `idState`, `designation`, `state`, `quality`) to the view-model in `src/sim/world.ts`
+- [X] T038 [US2] Render TWS/STT symbology — track blocks with allegiance fill (green/amber/red), altitude/heading, L&S star, DT diamond, STT lock — in `src/render/symbology.ts`
+- [X] T039 [US2] Bind inputs for designate/lock/cycle-L&S/interrogate in `src/input/controls.ts`
+- [X] T040 [US2] Author a US2 identification scenario (mixed allegiances with IFF/declaration data) in `src/scenarios/training-id.json`
 
 **Checkpoint**: US1 + US2 both work independently — identify and track multiple contacts, lock one.
 

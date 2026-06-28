@@ -1,5 +1,6 @@
 /** Radar symbology primitives drawn on the Canvas 2D context. Browser-facing. */
 import type { Theme } from './theme';
+import type { TrackView, Allegiance } from '../sim/types';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -97,4 +98,83 @@ export function drawOwnship(ctx: Ctx, x: number, y: number, theme: Theme): void 
   ctx.lineTo(x, y - 8);
   ctx.lineTo(x + 7, y + 7);
   ctx.stroke();
+}
+
+/** Allegiance fill color: green = friend, red = hostile, blue-grey = neutral, amber = unknown. */
+export function idColor(idState: Allegiance, theme: Theme): string {
+  switch (idState) {
+    case 'HOSTILE':
+      return theme.red;
+    case 'FRIEND':
+      return theme.green;
+    case 'NEUTRAL':
+      return theme.neutral;
+    default:
+      return theme.amber; // UNKNOWN
+  }
+}
+
+function drawStar(ctx: Ctx, x: number, y: number, color: string): void {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let i = 0; i < 3; i++) {
+    const a = (i * 60 * Math.PI) / 180;
+    ctx.moveTo(x - 5 * Math.cos(a), y - 5 * Math.sin(a));
+    ctx.lineTo(x + 5 * Math.cos(a), y + 5 * Math.sin(a));
+  }
+  ctx.stroke();
+}
+
+/** A TWS/STT track file: allegiance-filled block, heading vector, altitude, designation. */
+export function drawTrack(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  t: TrackView,
+  relHeadingDeg: number,
+  theme: Theme,
+): void {
+  const color = idColor(t.idState, theme);
+  ctx.save();
+  if (t.state === 'COASTING') ctx.globalAlpha = 0.45;
+
+  ctx.fillStyle = color;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = theme.lineMed;
+  ctx.fillRect(x - 5, y - 5, 10, 10);
+
+  // Heading velocity vector (up = same heading as ownship).
+  const rad = (relHeadingDeg * Math.PI) / 180;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + Math.sin(rad) * 16, y - Math.cos(rad) * 16);
+  ctx.stroke();
+
+  // Altitude in thousands of feet, to the right.
+  label(ctx, String(Math.round(t.altFt / 1000)), x + 9, y + 4, theme.text, theme, 'left', theme.fontSmall);
+
+  // Designation markers.
+  if (t.designation === 'L_AND_S') {
+    drawStar(ctx, x, y - 14, theme.amberBright);
+  } else if (t.designation === 'DT') {
+    ctx.strokeStyle = theme.amber;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 14);
+    ctx.lineTo(x - 5, y - 9);
+    ctx.lineTo(x, y - 4);
+    ctx.lineTo(x + 5, y - 9);
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  // STT lock ring.
+  if (t.state === 'STT') {
+    ctx.strokeStyle = theme.amberBright;
+    ctx.lineWidth = theme.lineMed;
+    ctx.beginPath();
+    ctx.arc(x, y, 12, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.restore();
 }

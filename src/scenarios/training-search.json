@@ -60,7 +60,7 @@
       "allegiance": "NEUTRAL",
       "type": "airliner",
       "rcsClass": "LARGE",
-      "iffResponds": true,
+      "iffResponds": false,
       "position": { "x": 24, "y": 19, "alt": 31000 },
       "headingDeg": 270,
       "speedKn": 440,
