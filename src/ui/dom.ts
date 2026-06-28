@@ -16,6 +16,7 @@ export function button(text: string, onClick: () => void): HTMLButtonElement {
 
 export function clear(overlay: HTMLElement): void {
   overlay.innerHTML = '';
+  overlay.classList.remove('menu-mode');
 }
 
 export function show(overlay: HTMLElement): void {

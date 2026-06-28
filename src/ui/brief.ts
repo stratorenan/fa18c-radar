@@ -11,6 +11,7 @@ export function renderBrief(
   clear(overlay);
   show(overlay);
   const panel = el('div', 'panel');
+  panel.appendChild(el('p', 'eyebrow', '// Mission Brief'));
   panel.appendChild(el('h1', undefined, scenario.title));
   panel.appendChild(el('p', undefined, scenario.brief));
 

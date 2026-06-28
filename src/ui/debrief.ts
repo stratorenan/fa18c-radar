@@ -11,6 +11,7 @@ export function renderDebrief(
   clear(overlay);
   show(overlay);
   const panel = el('div', 'panel');
+  panel.appendChild(el('p', 'eyebrow', '// Debrief'));
   const title =
     score.outcome === 'WIN'
       ? 'MISSION COMPLETE'

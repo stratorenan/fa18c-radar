@@ -1,25 +1,39 @@
 /** Scenario-selection menu overlay. Browser-facing. */
 import { SCENARIOS } from '../scenarios/index';
 import { getBestScore } from '../persistence/storage';
-import { el, button, clear, show } from './dom';
+import { el, clear, show } from './dom';
 
 export function renderMenu(overlay: HTMLElement, onSelect: (id: string) => void): void {
   clear(overlay);
   show(overlay);
+  overlay.classList.add('menu-mode');
   const panel = el('div', 'panel');
-  panel.appendChild(el('h1', undefined, 'F/A-18 RADAR OPERATOR'));
-  panel.appendChild(el('p', undefined, 'Study-level intercept trainer. Select a scenario:'));
 
+  panel.appendChild(el('p', 'eyebrow', '// Mission Select'));
+
+  const title = el('h1');
+  title.textContent = 'F/A-18';
+  title.appendChild(el('span', 'sub', 'RADAR OPERATOR'));
+  panel.appendChild(title);
+
+  panel.appendChild(el('p', 'tagline', 'Study-level intercept trainer'));
+
+  const list = el('div', 'missions');
   for (const s of SCENARIOS) {
     const best = getBestScore(s.id);
-    const tags = [s.difficulty, s.tutorial ? 'tutorial' : null, best != null ? `best ${best}` : null]
+    const tags = [s.difficulty, s.tutorial ? 'TUTORIAL' : null, best != null ? `BEST ${best}` : null]
       .filter(Boolean)
       .join('  ·  ');
-    const b = button(`${s.title}   ( ${tags} )`, () => onSelect(s.id));
-    b.style.display = 'block';
-    b.style.width = '100%';
-    b.style.marginBottom = '8px';
-    panel.appendChild(b);
+
+    const btn = document.createElement('button');
+    btn.className = 'mission';
+    btn.appendChild(el('span', 'name', s.title));
+    btn.appendChild(el('span', 'tags', tags));
+    btn.addEventListener('click', () => onSelect(s.id));
+    list.appendChild(btn);
   }
+  panel.appendChild(list);
+
+  panel.appendChild(el('p', 'hint', '> select a mission'));
   overlay.appendChild(panel);
 }

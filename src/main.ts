@@ -1,4 +1,6 @@
 /** Entry point: app-state machine (MENU → BRIEF → RUN → DEBRIEF) wiring sim + render + UI. */
+import '@fontsource/press-start-2p/latin-400.css';
+import '@fontsource/vt323/latin-400.css';
 import { getScenario } from './scenarios/index';
 import { createWorld, view, type World } from './sim/world';
 import { createLoop, type Loop } from './app/loop';
