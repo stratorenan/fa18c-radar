@@ -7,6 +7,7 @@
 const MENU_VIDEO = 'pDREJ_Fflac'; // Top Gun (NES) OST — Main Theme (menu)
 const MISSION_VIDEO = 'BRy-r2TzJb8'; // Aces High 8-bit — MrNintendocore (during mission)
 const WIN_VIDEO = 'lRs9Z7B1tk0'; // Danger Zone 8-bit — 8 Bit Universe (mission complete)
+const LOSE_VIDEO = 'pq9-qz6Ws3I'; // Brave New World 8-bit — Burd Turglar (mission failed)
 const VOLUME = 45;
 
 interface YTPlayer {
@@ -44,6 +45,7 @@ export interface Music {
   playMenu(): void;
   playMission(): void;
   playWin(): void;
+  playLose(): void;
   stop(): void;
 }
 
@@ -161,6 +163,9 @@ export function createMusic(enabled: boolean): Music {
     },
     playWin() {
       play(WIN_VIDEO);
+    },
+    playLose() {
+      play(LOSE_VIDEO);
     },
     stop() {
       desired = null;

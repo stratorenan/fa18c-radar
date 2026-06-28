@@ -119,7 +119,7 @@ function toDebrief(): void {
   loop?.stop();
   const won = world.score.outcome === 'WIN';
   if (won) music.playWin();
-  else music.playMenu();
+  else music.playLose();
   setOverlayBg(won ? winUrl : failedUrl);
   recordScore(world.score.scenarioId, world.score.totalScore);
   renderDebrief(
