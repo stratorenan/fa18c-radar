@@ -1,0 +1,45 @@
+/** Track files (TWS/STT) and lifecycle helpers. Pure, DOM-free. */
+import type { Allegiance, Vec3 } from '../types';
+
+export type TrackState = 'TRACKED' | 'COASTING' | 'STT' | 'DROPPED';
+
+export interface TrackFile {
+  trackId: string;
+  sourceAircraftId: string | null;
+  state: TrackState;
+  estPos: Vec3;
+  estHeadingDeg: number;
+  estSpeedKn: number;
+  estClosureKn: number;
+  idState: Allegiance;
+  designation: 'NONE' | 'DT' | 'L_AND_S';
+  lastUpdateTime: number;
+  quality: number;
+}
+
+/** Seconds since the last update before a track coasts. */
+export const COAST_TIME_SEC = 4;
+/** Seconds since the last update before a track drops. */
+export const DROP_TIME_SEC = 10;
+/** |Vc| (knots) below which a contact is rejected by the Doppler (notch) filter. */
+export const NOTCH_CLOSURE_KN = 18;
+/** Antenna gimbal limits (deg) for maintaining a lock. */
+export const GIMBAL_AZ_DEG = 70;
+export const GIMBAL_EL_DEG = 60;
+
+export const isNotched = (closureKn: number): boolean => Math.abs(closureKn) < NOTCH_CLOSURE_KN;
+export const exceedsAzGimbal = (relAzDeg: number): boolean => Math.abs(relAzDeg) > GIMBAL_AZ_DEG;
+export const exceedsElGimbal = (elevDeg: number): boolean => Math.abs(elevDeg) > GIMBAL_EL_DEG;
+
+/** Lifecycle state implied by time since the last update (for non-STT tracks). */
+export function ageState(timeSinceUpdateSec: number): 'TRACKED' | 'COASTING' | 'DROPPED' {
+  if (timeSinceUpdateSec >= DROP_TIME_SEC) return 'DROPPED';
+  if (timeSinceUpdateSec >= COAST_TIME_SEC) return 'COASTING';
+  return 'TRACKED';
+}
+
+/** Track confidence as it ages without updates (1 fresh → 0 at drop). */
+export function qualityForAge(timeSinceUpdateSec: number): number {
+  if (timeSinceUpdateSec <= 0) return 1;
+  return Math.max(0, 1 - timeSinceUpdateSec / DROP_TIME_SEC);
+}

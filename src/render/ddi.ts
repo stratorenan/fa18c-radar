@@ -1,0 +1,111 @@
+/** Radar attack-format frame: bezel, border, range/azimuth scales, corner labels. */
+import { theme } from './theme';
+import { label } from './symbology';
+import type { ScopeGeo } from './scope';
+import type { ViewModel } from '../sim/types';
+
+type Ctx = CanvasRenderingContext2D;
+
+function roundRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: number): void {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+export function drawFrame(ctx: Ctx, geo: ScopeGeo, vm: ViewModel): void {
+  // Bezel.
+  ctx.fillStyle = theme.bezel;
+  roundRect(ctx, 6, 6, geo.canvasW - 12, geo.canvasH - 12, 22);
+  ctx.fill();
+
+  // Bezel mounting hardware.
+  ctx.fillStyle = theme.greenDim;
+  const screws: [number, number][] = [
+    [28, 28],
+    [geo.canvasW - 28, 28],
+    [28, geo.canvasH - 28],
+    [geo.canvasW - 28, geo.canvasH - 28],
+    [geo.canvasW / 2, 16],
+    [geo.canvasW / 2, geo.canvasH - 16],
+    [16, geo.canvasH / 2],
+    [geo.canvasW - 16, geo.canvasH / 2],
+  ];
+  for (const [sx, sy] of screws) {
+    ctx.beginPath();
+    ctx.arc(sx, sy, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Scope border.
+  ctx.strokeStyle = theme.frame;
+  ctx.lineWidth = theme.lineMed;
+  ctx.strokeRect(geo.left, geo.top, geo.width, geo.height);
+
+  // Faint center azimuth reference.
+  ctx.save();
+  ctx.globalAlpha = 0.35;
+  ctx.strokeStyle = theme.greenDim;
+  ctx.setLineDash([4, 6]);
+  ctx.beginPath();
+  ctx.moveTo(geo.cx, geo.top);
+  ctx.lineTo(geo.cx, geo.bottom);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  // Range gridlines + numerals (left edge).
+  for (let i = 0; i <= 4; i++) {
+    const frac = i / 4;
+    const r = geo.rangeScale * frac;
+    const y = geo.y(r);
+    ctx.save();
+    ctx.globalAlpha = i === 0 || i === 4 ? 0.5 : 0.22;
+    ctx.strokeStyle = theme.greenDim;
+    ctx.beginPath();
+    ctx.moveTo(geo.left, y);
+    ctx.lineTo(geo.right, y);
+    ctx.stroke();
+    ctx.restore();
+    label(ctx, String(Math.round(r)), geo.left - 10, y + 4, theme.textDim, theme, 'right', theme.fontSmall);
+  }
+
+  // Azimuth ticks (top edge).
+  for (let k = -2; k <= 2; k++) {
+    const az = (k / 2) * geo.azHalf;
+    const x = geo.x(az);
+    ctx.strokeStyle = theme.greenDim;
+    ctx.beginPath();
+    ctx.moveTo(x, geo.top);
+    ctx.lineTo(x, geo.top - 7);
+    ctx.stroke();
+  }
+
+  // Corner labels.
+  label(ctx, vm.radar.mode, geo.left, geo.top - 16, theme.greenBright, theme, 'left', theme.fontLarge);
+  label(ctx, `${vm.radar.bars}B`, geo.left + 70, geo.top - 18, theme.green, theme, 'left');
+  label(ctx, `±${vm.radar.azHalfWidthDeg}°`, geo.left + 110, geo.top - 18, theme.green, theme, 'left');
+  if (vm.ownship.weaponLabel) {
+    label(ctx, vm.ownship.weaponLabel, geo.right, geo.top - 18, theme.green, theme, 'right');
+  }
+  label(ctx, 'MED', geo.left, geo.bottom + 22, theme.green, theme, 'left');
+
+  // Range scale max / min on the right edge.
+  label(ctx, String(geo.rangeScale), geo.right + 12, geo.top + 6, theme.green, theme, 'left');
+  label(ctx, '0', geo.right + 12, geo.bottom + 4, theme.green, theme, 'left');
+
+  // Antenna elevation readout (right side).
+  label(
+    ctx,
+    `EL ${vm.radar.antennaElevDeg >= 0 ? '+' : ''}${vm.radar.antennaElevDeg.toFixed(0)}°`,
+    geo.right + 12,
+    geo.cx > 0 ? (geo.top + geo.bottom) / 2 : 0,
+    theme.amber,
+    theme,
+    'left',
+    theme.fontSmall,
+  );
+}
