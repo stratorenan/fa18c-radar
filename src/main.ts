@@ -16,6 +16,7 @@ import { recordScore, getSettings, saveSettings } from './persistence/storage';
 import { createAudioCues } from './audio/cues';
 import { createMusic } from './audio/music';
 import splashUrl from './assets/splash.png';
+import winUrl from './assets/mission-complete.png';
 import type { ViewModel } from './sim/types';
 
 const canvas = document.getElementById('scope') as HTMLCanvasElement;
@@ -24,8 +25,11 @@ const overlay = document.getElementById('overlay') as HTMLDivElement;
 if (!ctx) throw new Error('2D canvas context unavailable');
 const drawCtx: CanvasRenderingContext2D = ctx;
 
-// Startup / menu artwork behind the overlay panels (tinted to keep text legible).
-overlay.style.background = `linear-gradient(rgba(5, 16, 10, 0.62), rgba(5, 16, 10, 0.72)), url(${splashUrl}) center / cover no-repeat`;
+// Artwork behind the overlay panels (tinted to keep text legible).
+function setOverlayBg(url: string): void {
+  overlay.style.background = `linear-gradient(rgba(5, 16, 10, 0.6), rgba(5, 16, 10, 0.72)), url(${url}) center / cover no-repeat`;
+}
+setOverlayBg(splashUrl);
 
 type Phase = 'MENU' | 'BRIEF' | 'RUN' | 'DEBRIEF';
 let phase: Phase = 'MENU';
@@ -62,6 +66,7 @@ function toMenu(): void {
   loop = null;
   world = null;
   music.playMenu();
+  setOverlayBg(splashUrl);
   renderMenu(overlay, (id) => toBrief(id));
 }
 
@@ -112,6 +117,7 @@ function toDebrief(): void {
   phase = 'DEBRIEF';
   loop?.stop();
   music.playMenu();
+  setOverlayBg(world.score.outcome === 'WIN' ? winUrl : splashUrl);
   recordScore(world.score.scenarioId, world.score.totalScore);
   renderDebrief(
     overlay,
