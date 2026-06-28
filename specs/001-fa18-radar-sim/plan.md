@@ -66,11 +66,11 @@ src/
 ├── main.ts                  # Bootstrap: canvas, loop, state machine wiring
 ├── app/
 │   ├── loop.ts              # Fixed-timestep loop; pause + time-acceleration (ticks/sec)
-│   ├── state.ts             # App state machine: MENU → BRIEF → RUN → DEBRIEF
-│   └── rng.ts               # Seeded deterministic PRNG
+│   └── state.ts             # App state machine: MENU → BRIEF → RUN → DEBRIEF
 ├── sim/                     # PURE simulation core — NO DOM imports
 │   ├── world.ts             # World state + step(dt, commands) → events
 │   ├── types.ts             # sim-core public types: Command / SimEvent / ViewModel
+│   ├── rng.ts               # seeded deterministic PRNG (pure; built from seed in createWorld)
 │   ├── units.ts             # nm / ft / kn / deg helpers, conversions
 │   ├── math.ts              # vectors, bearing/range/closure/aspect geometry
 │   ├── aircraft.ts          # truth-state contacts: kinematics, allegiance, type

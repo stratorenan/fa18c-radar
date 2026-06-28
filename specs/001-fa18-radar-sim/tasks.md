@@ -23,11 +23,11 @@ Single static web project at repository root: `src/` (app/sim/render/input/ui/sc
 
 **Purpose**: Project initialization, tooling, and the boundary that protects the pure sim core.
 
-- [ ] T001 Create the project directory tree per plan.md (`src/app/`, `src/sim/`, `src/sim/radar/`, `src/sim/weapons/`, `src/render/`, `src/input/`, `src/ui/`, `src/scenarios/`, `src/persistence/`, `tests/unit/`) at the repository root
-- [ ] T002 Initialize TypeScript (strict) + Vite + Vitest in `package.json`, `tsconfig.json`, `vite.config.ts` with scripts `dev`/`build`/`preview`/`test`/`test:watch`
-- [ ] T003 [P] Configure ESLint + Prettier and add a module-boundary rule forbidding `src/sim/**` from importing `src/render`, `src/input`, `src/ui`, or browser globals (`window`/`document`/`performance`) — enforces Constitution Principle I, in `.eslintrc.cjs`
-- [ ] T004 [P] Create `index.html` (full-window canvas host) and `src/main.ts` bootstrap stub that mounts the canvas and a loop placeholder
-- [ ] T005 [P] Define art-direction theme tokens in `src/render/theme.ts`: phosphor-green background/strokes, amber system/designated data, red hostile, monospaced character-generator font stack, line weights, and glow parameters (per research.md §11)
+- [X] T001 Create the project directory tree per plan.md (`src/app/`, `src/sim/`, `src/sim/radar/`, `src/sim/weapons/`, `src/render/`, `src/input/`, `src/ui/`, `src/scenarios/`, `src/persistence/`, `tests/unit/`) at the repository root
+- [X] T002 Initialize TypeScript (strict) + Vite + Vitest in `package.json`, `tsconfig.json`, `vite.config.ts` with scripts `dev`/`build`/`preview`/`test`/`test:watch`
+- [X] T003 [P] Configure ESLint + Prettier and add a module-boundary rule forbidding `src/sim/**` from importing `src/render`, `src/input`, `src/ui`, or browser globals (`window`/`document`/`performance`) — enforces Constitution Principle I, in `.eslintrc.cjs`
+- [X] T004 [P] Create `index.html` (full-window canvas host) and `src/main.ts` bootstrap stub that mounts the canvas and a loop placeholder
+- [X] T005 [P] Define art-direction theme tokens in `src/render/theme.ts`: phosphor-green background/strokes, amber system/designated data, red hostile, monospaced character-generator font stack, line weights, and glow parameters (per research.md §11)
 
 ---
 
@@ -37,23 +37,23 @@ Single static web project at repository root: `src/` (app/sim/render/input/ui/sc
 
 **⚠️ CRITICAL**: No user story work begins until this phase is complete.
 
-- [ ] T006 [P] Implement a seeded deterministic PRNG in `src/app/rng.ts`
-- [ ] T007 [P] Unit test PRNG reproducibility (same seed → same sequence) in `tests/unit/rng.test.ts`
-- [ ] T008 [P] Implement units & conversions (nm/ft/kn/deg/rad) in `src/sim/units.ts`
-- [ ] T009 [P] Unit test unit conversions in `tests/unit/units.test.ts`
-- [ ] T010 [P] Implement geometry math (`Vec3`, bearing/range/closure/aspect, ownship tangent-plane transforms) in `src/sim/math.ts`
-- [ ] T011 [P] Unit test geometry math (range/bearing/closure/aspect cases) in `tests/unit/math.test.ts`
-- [ ] T012 Define sim-core public types (`Command`, `SimEvent`, `ViewModel`, `Allegiance`, `RadarMode`, `Guidance`) in `src/sim/types.ts` exactly per `contracts/sim-core-api.md`
-- [ ] T013 Implement `World` plus `createWorld`/`step`/`view` skeleton (fixed `dt`, command drain, event collection, immutable view-model) in `src/sim/world.ts` (depends on T012)
-- [ ] T014 [P] Implement truth-aircraft kinematics integration (position/heading/speed, alive flag) in `src/sim/aircraft.ts`
-- [ ] T015 [P] Implement scripted AI behaviors base (routes + crank/defend/employ hooks) in `src/sim/behaviors.ts`
-- [ ] T016 Implement scenario types + JSON loader/validator against `contracts/scenario.schema.json` in `src/sim/scenario.ts` (depends on T012)
-- [ ] T017 [P] Unit test scenario validation with valid and invalid fixtures in `tests/unit/scenario.test.ts`
-- [ ] T018 Implement the fixed-timestep app loop with pause + time-acceleration (varying ticks/real-second, never `dt`) in `src/app/loop.ts` (depends on T013)
-- [ ] T019 [P] Unit test that simulation outcomes are identical across time-acceleration factors (determinism) in `tests/unit/loop.test.ts`
-- [ ] T020 Implement the app state machine `MENU → BRIEF → RUN → DEBRIEF` in `src/app/state.ts`
-- [ ] T021 Implement the Canvas DDI base frame (bezel + OSB legend slots, range rings, scan line, scale numerals, heading-up transform) in `src/render/ddi.ts` using theme tokens
-- [ ] T022 [P] Implement input plumbing: device events → `Command` mapping with default keybindings in `src/input/controls.ts` and `src/input/bindings.ts`
+- [X] T006 [P] Implement a seeded deterministic PRNG in `src/sim/rng.ts` (pure core utility built from the seed in `createWorld`)
+- [X] T007 [P] Unit test PRNG reproducibility (same seed → same sequence) in `tests/unit/rng.test.ts`
+- [X] T008 [P] Implement units & conversions (nm/ft/kn/deg/rad) in `src/sim/units.ts`
+- [X] T009 [P] Unit test unit conversions in `tests/unit/units.test.ts`
+- [X] T010 [P] Implement geometry math (`Vec3`, bearing/range/closure/aspect, ownship tangent-plane transforms) in `src/sim/math.ts`
+- [X] T011 [P] Unit test geometry math (range/bearing/closure/aspect cases) in `tests/unit/math.test.ts`
+- [X] T012 Define sim-core public types (`Command`, `SimEvent`, `ViewModel`, `Allegiance`, `RadarMode`, `Guidance`) in `src/sim/types.ts` exactly per `contracts/sim-core-api.md`
+- [X] T013 Implement `World` plus `createWorld`/`step`/`view` skeleton (fixed `dt`, command drain, event collection, immutable view-model) in `src/sim/world.ts` (depends on T012)
+- [X] T014 [P] Implement truth-aircraft kinematics integration (position/heading/speed, alive flag) in `src/sim/aircraft.ts`
+- [X] T015 [P] Implement scripted AI behaviors base (routes + crank/defend/employ hooks) in `src/sim/behaviors.ts`
+- [X] T016 Implement scenario types + JSON loader/validator against `contracts/scenario.schema.json` in `src/sim/scenario.ts` (depends on T012)
+- [X] T017 [P] Unit test scenario validation with valid and invalid fixtures in `tests/unit/scenario.test.ts`
+- [X] T018 Implement the fixed-timestep app loop with pause + time-acceleration (varying ticks/real-second, never `dt`) in `src/app/loop.ts` (depends on T013)
+- [X] T019 [P] Unit test that simulation outcomes are identical across time-acceleration factors (determinism) in `tests/unit/loop.test.ts`
+- [X] T020 Implement the app state machine `MENU → BRIEF → RUN → DEBRIEF` in `src/app/state.ts`
+- [X] T021 Implement the Canvas DDI base frame (bezel + OSB legend slots, range rings, scan line, scale numerals, heading-up transform) in `src/render/ddi.ts` using theme tokens
+- [X] T022 [P] Implement input plumbing: device events → `Command` mapping with default keybindings in `src/input/controls.ts` and `src/input/bindings.ts`
 
 **Checkpoint**: Deterministic core steps, a scenario loads, the loop runs with pause/time-accel, and a blank DDI frame renders — user stories can begin.
 
@@ -67,18 +67,18 @@ Single static web project at repository root: `src/` (app/sim/render/input/ui/sc
 
 ### Tests for User Story 1 (test-first, MUST fail before implementation) ⚠️
 
-- [ ] T023 [P] [US1] Unit test scan-volume geometry + frame-time model (azimuth width × bars affects coverage/refresh) in `tests/unit/scan.test.ts`
-- [ ] T024 [P] [US1] Unit test detection gating + probability + hit-history (in-volume vs out, range/RCS/aspect) in `tests/unit/detection.test.ts`
+- [X] T023 [P] [US1] Unit test scan-volume geometry + frame-time model (azimuth width × bars affects coverage/refresh) in `tests/unit/scan.test.ts`
+- [X] T024 [P] [US1] Unit test detection gating + probability + hit-history (in-volume vs out, range/RCS/aspect) in `tests/unit/detection.test.ts`
 
 ### Implementation for User Story 1
 
-- [ ] T025 [US1] Implement `RadarState` + RWS mode + config commands (`SET_MODE`/`SET_RANGE`/`SET_AZ_WIDTH`/`SET_BARS`/`SET_ANTENNA_ELEV`/`SLEW_CURSOR`) in `src/sim/radar/radar.ts` and `src/sim/radar/modes.ts`
-- [ ] T026 [US1] Implement scan-volume geometry + frame-time model in `src/sim/radar/scan.ts`
-- [ ] T027 [US1] Implement detection (volume gating + range/RCS/aspect probability + hit history) in `src/sim/radar/detection.ts`
-- [ ] T028 [US1] Emit `rawReturns`, `radar`, and cursor readout (range/bearing/closure/alt) from `view()` in `src/sim/world.ts`
-- [ ] T029 [US1] Render the RWS attack format — green aging search bricks, scan line, amber antenna-elevation carets, TDC cursor/TD box, range-scale numerals — in `src/render/scope.ts` and `src/render/symbology.ts`
-- [ ] T030 [US1] Bind inputs (range/azimuth/bars/tilt/cursor slew) to radar commands in `src/input/controls.ts` and `src/input/bindings.ts`
-- [ ] T031 [US1] Author a US1 search sandbox scenario (several contacts at varied range/altitude) in `src/scenarios/training-search.json`
+- [X] T025 [US1] Implement `RadarState` + RWS mode + config commands (`SET_MODE`/`SET_RANGE`/`SET_AZ_WIDTH`/`SET_BARS`/`SET_ANTENNA_ELEV`/`SLEW_CURSOR`) in `src/sim/radar/radar.ts` and `src/sim/radar/modes.ts`
+- [X] T026 [US1] Implement scan-volume geometry + frame-time model in `src/sim/radar/scan.ts`
+- [X] T027 [US1] Implement detection (volume gating + range/RCS/aspect probability + hit history) in `src/sim/radar/detection.ts`
+- [X] T028 [US1] Emit `rawReturns`, `radar`, and cursor readout (range/bearing/closure/alt) from `view()` in `src/sim/world.ts`
+- [X] T029 [US1] Render the RWS attack format — green aging search bricks, scan line, amber antenna-elevation carets, TDC cursor/TD box, range-scale numerals — in `src/render/scope.ts` and `src/render/symbology.ts`
+- [X] T030 [US1] Bind inputs (range/azimuth/bars/tilt/cursor slew) to radar commands in `src/input/controls.ts` and `src/input/bindings.ts`
+- [X] T031 [US1] Author a US1 search sandbox scenario (several contacts at varied range/altitude) in `src/scenarios/training-search.json`
 
 **Checkpoint**: A user can operate the scope and detect/read contacts — shippable MVP.
 

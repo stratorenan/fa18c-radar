@@ -1,0 +1,85 @@
+/** Radar state and operator-command handling. Pure, DOM-free. */
+import { clamp } from '../units';
+import { RANGE_SCALES, AZ_HALF_WIDTHS, BAR_COUNTS, ANTENNA_AZ_GIMBAL, ANTENNA_EL_GIMBAL } from './modes';
+import type {
+  RadarMode,
+  RangeScaleNm,
+  AzHalfWidthDeg,
+  BarCount,
+  Command,
+} from '../types';
+
+export interface RadarState {
+  mode: RadarMode;
+  rangeScaleNm: RangeScaleNm;
+  azHalfWidthDeg: AzHalfWidthDeg;
+  bars: BarCount;
+  antennaElevDeg: number;
+  cursor: { rangeNm: number; azimuthDeg: number };
+  lsTrackId: string | null;
+  lockedTrackId: string | null;
+}
+
+export function initialRadar(): RadarState {
+  return {
+    mode: 'RWS',
+    rangeScaleNm: 40,
+    azHalfWidthDeg: 60,
+    bars: 4,
+    antennaElevDeg: 0,
+    cursor: { rangeNm: 20, azimuthDeg: 0 },
+    lsTrackId: null,
+    lockedTrackId: null,
+  };
+}
+
+const stepEnum = <T>(values: readonly T[], current: T, dir: 1 | -1): T => {
+  const i = values.indexOf(current);
+  const next = clamp(i + dir, 0, values.length - 1);
+  return values[next];
+};
+
+function clampCursor(radar: RadarState): void {
+  radar.cursor.rangeNm = clamp(radar.cursor.rangeNm, 0, radar.rangeScaleNm);
+  radar.cursor.azimuthDeg = clamp(radar.cursor.azimuthDeg, -ANTENNA_AZ_GIMBAL, ANTENNA_AZ_GIMBAL);
+}
+
+/** Apply a radar-related command; returns a warning string if rejected, else null. */
+export function applyRadarCommand(radar: RadarState, cmd: Command): string | null {
+  switch (cmd.kind) {
+    case 'SET_MODE':
+      radar.mode = cmd.mode;
+      return null;
+    case 'SET_RANGE':
+      radar.rangeScaleNm = cmd.rangeNm;
+      clampCursor(radar);
+      return null;
+    case 'SET_AZ_WIDTH':
+      radar.azHalfWidthDeg = cmd.halfWidthDeg;
+      clampCursor(radar);
+      return null;
+    case 'SET_BARS':
+      radar.bars = cmd.bars;
+      return null;
+    case 'SET_ANTENNA_ELEV':
+      radar.antennaElevDeg = clamp(cmd.deg, -ANTENNA_EL_GIMBAL, ANTENNA_EL_GIMBAL);
+      return null;
+    case 'SLEW_CURSOR':
+      radar.cursor.rangeNm += cmd.dRangeNm;
+      radar.cursor.azimuthDeg += cmd.dAzDeg;
+      clampCursor(radar);
+      return null;
+    default:
+      return `Command ${cmd.kind} not handled by radar`;
+  }
+}
+
+/** Step the range scale up (dir=1) or down (dir=-1). */
+export const stepRange = (current: RangeScaleNm, dir: 1 | -1): RangeScaleNm =>
+  stepEnum(RANGE_SCALES, current, dir);
+export const stepAzWidth = (current: AzHalfWidthDeg, dir: 1 | -1): AzHalfWidthDeg =>
+  stepEnum(AZ_HALF_WIDTHS, current, dir);
+export const cycleBars = (current: BarCount): BarCount => {
+  const i = BAR_COUNTS.indexOf(current);
+  return BAR_COUNTS[(i + 1) % BAR_COUNTS.length];
+};
