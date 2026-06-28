@@ -12,6 +12,7 @@ import { tutorialHint } from './ui/tutorial';
 import { hide } from './ui/dom';
 import { recordScore, getSettings, saveSettings } from './persistence/storage';
 import { createAudioCues } from './audio/cues';
+import { createMusic } from './audio/music';
 import type { ViewModel } from './sim/types';
 
 const canvas = document.getElementById('scope') as HTMLCanvasElement;
@@ -36,6 +37,7 @@ const status: ScopeStatus = {
 };
 
 const cues = createAudioCues(getSettings().audioEnabled);
+const music = createMusic(getSettings().audioEnabled);
 let audioEnabled = getSettings().audioEnabled;
 
 const EMPTY_RADAR: ViewModel['radar'] = {
@@ -53,6 +55,7 @@ function toMenu(): void {
   loop?.stop();
   loop = null;
   world = null;
+  music.playMenu();
   renderMenu(overlay, (id) => toBrief(id));
 }
 
@@ -72,6 +75,7 @@ function startRun(id: string): void {
   hide(overlay);
   phase = 'RUN';
   cues.resume();
+  music.playMission();
   status.paused = false;
   status.timeScale = 1;
   status.hint = null;
@@ -101,6 +105,7 @@ function toDebrief(): void {
   if (!world?.score) return;
   phase = 'DEBRIEF';
   loop?.stop();
+  music.playMenu();
   recordScore(world.score.scenarioId, world.score.totalScore);
   renderDebrief(
     overlay,
@@ -133,6 +138,7 @@ attachControls({
   toggleAudio: () => {
     audioEnabled = !audioEnabled;
     cues.setEnabled(audioEnabled);
+    music.setEnabled(audioEnabled);
     saveSettings({ audioEnabled });
   },
   getRadar: () => (world ? view(world).radar : EMPTY_RADAR),

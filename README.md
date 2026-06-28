@@ -107,3 +107,11 @@ The full specification, plan, and design docs live in
 The simulation advances at a fixed 60 Hz timestep; all randomness flows through a single seeded
 PRNG. Pause and time-acceleration only change how many fixed ticks run per real second — never the
 outcome — so runs are reproducible and the scoring is fair.
+
+## Audio
+
+Sound effects use WebAudio. Background music is played through the **YouTube IFrame Player API** (a
+hidden player) so it streams from YouTube with the content owners' monetization intact — nothing is
+downloaded or bundled. The menu and mission tracks are Top Gun–themed chiptune covers; credit to
+their respective YouTube creators. All audio (cues + music) toggles with `M`.
+
