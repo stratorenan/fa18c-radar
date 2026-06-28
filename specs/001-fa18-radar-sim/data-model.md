@@ -136,8 +136,9 @@ A live or resolved weapon employment.
 | Field | Type | Rules |
 |-------|------|-------|
 | `id` | string | |
+| `attacker` | enum `OWNSHIP \| HOSTILE` | HOSTILE engagements are launched by AI against ownship (drive RWR + defense). |
 | `weaponId` | string | |
-| `targetTrackId` | string | Must be designated at launch. |
+| `targetTrackId` | string \| null | Ownship engagements: a designated track. HOSTILE engagements: target is ownship (null). |
 | `launchTime` | number | |
 | `launchParams` | `{ rangeNm, aspectDeg, closureKn }` | Snapshot for assessment. |
 | `state` | enum `LAUNCHED \| SUPPORTING \| TERMINAL_HIT \| TERMINAL_MISS \| ABORTED` | See lifecycle. |
@@ -151,6 +152,27 @@ LAUNCHED ──guidance handoff──▶ SUPPORTING ──tti=0 & in-envelope & 
 SUPPORTING ──support lost (semi-active) | target defeats WEZ──▶ TERMINAL_MISS
 LAUNCHED/SUPPORTING ──target killed by other shot | operator abort──▶ ABORTED
 ```
+
+### ThreatWarning (RWR)
+Operator-facing indication derived from hostile sensors/engagements (FR-026).
+
+| Field | Type | Rules |
+|-------|------|-------|
+| `bearingDeg` | number | Relative bearing to the emitter/threat. |
+| `level` | enum `SEARCH \| LOCK \| LAUNCH` | Escalation; `LAUNCH` implies an inbound weapon. |
+| `sourceAircraftId` | string \| null | Sim-internal; not exposed to the operator. |
+
+### IdentificationSource
+How a track's `idState` is resolved (FR-010).
+
+| Field | Type | Rules |
+|-------|------|-------|
+| `kind` | enum `IFF \| OFFBOARD \| BEHAVIOR` | IFF interrogation, AWACS/datalink declaration, or behavior/parameters. |
+| `result` | `Allegiance` | Contribution toward the resolved identity. |
+
+> **Time control is app-level, not world state.** Pause and time-acceleration (FR-029) are handled by
+> the app loop (`src/app/`) by varying how many fixed sim ticks run per real second; the simulation
+> world only ever advances by a fixed `dt`, so determinism is preserved regardless of the time factor.
 
 ---
 
@@ -219,3 +241,5 @@ Scenario 1───1 ScoreRecord (produced at end) ───persist──▶ loc
 - An Engagement may only be created against a **designated** track inside a valid WEZ (or the attempt is flagged, not scored as valid — edge case "weapon out of envelope").
 - Engaging a track whose `sourceAircraft.allegiance ∈ {FRIEND, NEUTRAL}` sets `roeViolation = true` and a fratricide penalty (FR-017, SC-004).
 - All randomness flows through the single seeded PRNG to preserve determinism (SC-005).
+- A `HOSTILE` engagement targets ownship; when its time-to-impact reaches zero and it has not been defeated (ownship not in a successful notch/drag geometry), ownship is lost and the scenario ends as a loss (FR-028).
+- When a scenario's ROE sets `requirePositiveId`, an engagement against a track is valid only after the track's `idState` is resolved to `HOSTILE` (FR-010).

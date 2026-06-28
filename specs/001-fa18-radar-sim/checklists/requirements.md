@@ -37,3 +37,7 @@
   intercept training scenarios with objectives and scoring. All other unknowns were resolved with
   documented reasonable defaults in the Assumptions section, so no [NEEDS CLARIFICATION] markers
   remain.
+- Clarify session 2026-06-28 resolved four further ambiguities (threat-to-ownship & defense,
+  time control, multi-source identification, onboarding scope) — see `spec.md` › Clarifications.
+  Changes were propagated to `plan.md`, `research.md`, `data-model.md`, and
+  `contracts/sim-core-api.md` to keep artifacts consistent.

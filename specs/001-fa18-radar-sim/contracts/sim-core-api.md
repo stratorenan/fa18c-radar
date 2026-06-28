@@ -50,6 +50,8 @@ type Command =
 
 Invalid commands (e.g., `COMMIT_WEAPON` with no L&S target, or `SET_MODE: STT` with nothing designated) are rejected and surfaced as a `WARNING` event rather than throwing.
 
+> **Self-defense** reuses `SET_MANEUVER` — `NOTCH` to beam an inbound threat and `EXTEND` to drag — so defeating a hostile shot is a timing/geometry decision, not a separate verb. **Time control** (pause, time-acceleration) is deliberately **not** a sim command: the app loop (`src/app/loop.ts`) varies how many fixed sim ticks run per real second, so `step` always advances by a fixed `dt` and outcomes/determinism are unaffected (FR-029).
+
 ## Events (sim → app/render/ui)
 
 ```ts
@@ -61,6 +63,9 @@ type SimEvent =
   | { kind: 'LOCK_LOST'; trackId: string; reason: 'GIMBAL' | 'NOTCH' | 'BREAK' }
   | { kind: 'WEAPON_LAUNCHED'; engagementId: string; weaponId: string; targetTrackId: string }
   | { kind: 'ENGAGEMENT_ASSESSED'; engagementId: string; result: 'HIT' | 'MISS'; roeViolation: boolean }
+  | { kind: 'THREAT_WARNING'; bearingDeg: number; level: 'SEARCH' | 'LOCK' | 'LAUNCH' }
+  | { kind: 'INCOMING_MISSILE'; engagementId: string; bearingDeg: number; ttiSec: number }
+  | { kind: 'OWNSHIP_HIT'; engagementId: string }
   | { kind: 'WARNING'; code: string; message: string }
   | { kind: 'OBJECTIVE_UPDATED'; objectiveId: string; passed: boolean }
   | { kind: 'SCENARIO_ENDED'; outcome: 'WIN' | 'LOSE' | 'END'; score: ScoreRecord };
@@ -95,8 +100,10 @@ interface ViewModel {
     quality: number;
   }>;
   wez: { shootCue: boolean; breakX: boolean; rMaxNm: number; rNeNm: number } | null;
+  rwr: ReadonlyArray<{ bearingDeg: number; level: 'SEARCH' | 'LOCK' | 'LAUNCH' }>;
+  incoming: ReadonlyArray<{ engagementId: string; bearingDeg: number; ttiSec: number }>;
   engagements: ReadonlyArray<{ engagementId: string; ttiSec: number; targetTrackId: string }>;
-  ownship: { headingDeg: number; speedKn: number; maneuver: string; weaponSelectedId: string | null };
+  ownship: { headingDeg: number; speedKn: number; maneuver: string; weaponSelectedId: string | null; alive: boolean };
   objectives: ReadonlyArray<{ id: string; label: string; passed: boolean }>;
 }
 ```

@@ -7,7 +7,7 @@
 
 Build a browser-based, study-level F/A-18 **air-to-air radar operator** trainer. The player operates a faithful radar attack display — search and track modes, accurate symbology, antenna/scan controls — to build and identify an air picture, run beyond-visual-range (BVR) intercepts within rules of engagement, support shots to impact, and earn a scored debrief across selectable scenarios.
 
-**Technical approach**: A framework-free **TypeScript** simulation core (deterministic, fixed-timestep: kinematics, radar scan + detection, track files, weapon-employment zones, engagement assessment, scoring) decoupled from an **HTML5 Canvas 2D** renderer and a keyboard/mouse input layer. Bundled with **Vite**, unit-tested with **Vitest**, shipped as a **static site** with `localStorage` persistence. No backend, accounts, or network play.
+**Technical approach**: A framework-free **TypeScript** simulation core (deterministic, fixed-timestep: kinematics, radar scan + detection, track files, weapon-employment zones, engagement assessment, scoring) decoupled from an **HTML5 Canvas 2D** renderer and a keyboard/mouse input layer. Bundled with **Vite**, unit-tested with **Vitest**, shipped as a **static site** with `localStorage` persistence. No backend, accounts, or network play. Because hostiles can shoot back, the player also reacts to radar-warning (RWR) cues and defends (notch/drag) to survive; runs support pause and time-acceleration, and a short guided introduction onboards new users.
 
 ## Technical Context
 
@@ -65,7 +65,7 @@ package.json                 # Scripts: dev / build / preview / test
 src/
 ├── main.ts                  # Bootstrap: canvas, loop, state machine wiring
 ├── app/
-│   ├── loop.ts              # Fixed-timestep accumulator loop (update/render split)
+│   ├── loop.ts              # Fixed-timestep loop; pause + time-acceleration (ticks/sec)
 │   ├── state.ts             # App state machine: MENU → BRIEF → RUN → DEBRIEF
 │   └── rng.ts               # Seeded deterministic PRNG
 ├── sim/                     # PURE simulation core — NO DOM imports
@@ -84,14 +84,16 @@ src/
 │   │   ├── weapon.ts        # weapon definitions (active / semi-active / IR)
 │   │   ├── wez.ts           # weapon-employment zone (Rmax / Rne / Rmin)
 │   │   └── engagement.ts    # launch, time-of-flight, support, assessment
-│   ├── identification.ts    # IFF / ROE identification logic
+│   ├── threats.ts           # hostile weapon employment + RWR threat warnings
+│   ├── identification.ts    # multi-source ID: IFF / off-board (AWACS) / behavior
 │   ├── scoring.ts           # objective evaluation + score breakdown
 │   └── scenario.ts          # scenario schema types + loader/validator/runner
-├── scenarios/               # Declarative scenario data (*.json) + index
+├── scenarios/               # Declarative scenario data (*.json) + index (incl. guided tutorial)
 ├── render/                  # Canvas 2D rendering — reads sim view-model only
 │   ├── ddi.ts               # display frame: range rings, scan lines, labels
 │   ├── scope.ts             # radar attack format: contacts/tracks placement
 │   ├── symbology.ts         # search bricks, track symbols, cursor, TD box, cues
+│   ├── rwr.ts               # radar-warning threat ring + incoming-missile cues
 │   └── theme.ts             # phosphor palette, fonts, line weights
 ├── input/
 │   ├── controls.ts          # device events → sim/app commands
@@ -105,7 +107,7 @@ src/
 
 tests/
 └── unit/                    # Vitest: math, scan/detection, tracks, wez,
-                             # engagement, identification, scoring
+                             # engagement, threats/defense, identification, scoring
 ```
 
 **Structure Decision**: Single static web project. The decisive boundary is `src/sim/` (pure, deterministic, DOM-free, the bulk of the "study-level" fidelity and the primary unit-test target) versus `src/render/`, `src/input/`, and `src/ui/` (browser-facing). The renderer consumes an immutable view-model produced by the sim each tick and never mutates simulation state, which keeps the radar logic testable in isolation and the rendering swappable.

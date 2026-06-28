@@ -5,6 +5,15 @@
 **Status**: Draft  
 **Input**: User description: "Create an HTML game that simulates an F/A-18 radar operator: a study-level intercept training simulator with high-fidelity AN/APG-73 radar modes, accurate symbology and procedures."
 
+## Clarifications
+
+### Session 2026-06-28
+
+- Q: How can ownship be threatened/lost in a scenario? → A: Hostiles employ BVR weapons against ownship; the player must use radar-warning cues and defensive maneuvers (notch/drag/extend) to defeat incoming missiles and survive.
+- Q: How should simulation time be controlled during a scenario? → A: Real time, with the ability to pause and select time-acceleration (up to at least 8×), without changing simulation outcomes or determinism.
+- Q: How should contacts be identified (friendly/hostile/unknown)? → A: Multi-source — IFF interrogation, off-board declaration (AWACS/datalink), and contact behavior/parameters; a positive ID gates engagement when ROE requires it.
+- Q: What level of in-product onboarding should the first version include? → A: A lightweight guided introduction (a short tutorial scenario with step prompts) plus an always-available controls/symbology legend.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Operate the radar and build the air picture (Priority: P1)
@@ -55,6 +64,7 @@ As a radar operator running a mission, I prioritize the highest threat, employ t
 2. **Given** a semi-active weapon in flight, **When** the operator breaks the required single-target track before impact, **Then** the engagement fails (missile goes stupid) and the result is scored as a miss.
 3. **Given** an active fire-and-forget weapon launched from a multi-target track, **When** the missile reaches the target inside its no-escape envelope, **Then** the engagement is assessed as a probable kill and the target is removed from the threat picture.
 4. **Given** a friendly or neutral contact, **When** the operator attempts to engage it, **Then** the system records a rules-of-engagement violation and reflects it in scoring.
+5. **Given** ownship is targeted by a hostile that launches a BVR weapon, **When** the operator reacts to the radar-warning cue with a timely defensive maneuver (notch/drag), **Then** the incoming weapon is defeated and ownship survives; failing to react in time results in ownship loss.
 
 ---
 
@@ -84,6 +94,9 @@ As a learner, I choose from scenarios of increasing difficulty, read a pre-missi
 - **Weapon out of envelope**: When the operator attempts to employ a weapon outside its valid launch zone, the system must prevent or clearly flag the invalid shot rather than scoring it as valid.
 - **Empty airspace / no threats**: A scenario with no hostiles should still resolve to a valid outcome (e.g., correct "no engagement" decision) rather than stalling.
 - **Simultaneous threats exceeding capacity**: When more contacts exist than can be tracked or engaged at once, the operator must be able to prioritize, and overflow must degrade gracefully.
+- **Incoming missile defense**: When a hostile weapon is inbound, the operator must receive a warning in time to react, and failing to defend before impact must result in ownship loss.
+- **Defensive tradeoff**: When the operator notches/beams to defeat a threat, the same maneuver may degrade or break ownship's own track on that target (zero-closure rejection), forcing a re-acquire afterward.
+- **Time-acceleration near critical events**: When time is accelerated and a time-critical event occurs (e.g., an inbound missile or a shoot cue), the system must keep the event perceivable (e.g., reduce acceleration or force an attention cue) so it is not missed.
 
 ## Requirements *(mandatory)*
 
@@ -101,7 +114,7 @@ As a learner, I choose from scenarios of increasing difficulty, read a pre-missi
 - **FR-007**: The system MUST provide a multiple-target track mode that maintains persistent track files (retaining identity, heading, speed, and altitude across scan frames) while continuing to scan.
 - **FR-008**: The system MUST provide a single-target track mode that dedicates the radar to one target with a continuously updated, high-quality track.
 - **FR-009**: Users MUST be able to slew the acquisition cursor over a contact and designate it, transitioning it from a search return to a track and/or the priority (launch-and-steering) target.
-- **FR-010**: The system MUST allow the operator to identify contacts as friendly, hostile, or unknown, and MUST visually distinguish these states using accurate symbology.
+- **FR-010**: The system MUST allow the operator to identify contacts as friendly, hostile, or unknown using multiple sources — IFF interrogation, off-board declaration (AWACS/datalink), and contact behavior/parameters — and MUST visually distinguish these states using accurate symbology. When a scenario's rules of engagement require positive identification, the system MUST withhold a valid-engagement indication for a contact until it is positively identified as hostile.
 - **FR-011**: The system MUST display per-contact data appropriate to the mode, including range, bearing, altitude, heading/aspect, and closure, using accurate symbology and readouts.
 - **FR-012**: The system MUST break track/lock and alert the operator when a target exceeds gimbal limits, notches the radar, or otherwise meets loss-of-track conditions, and MUST coast then drop tracks that stop updating.
 
@@ -121,13 +134,24 @@ As a learner, I choose from scenarios of increasing difficulty, read a pre-missi
 - **FR-023**: The system MUST give immediate, legible feedback for operator actions (mode changes, designations, launches, warnings) consistent with how the real workflow communicates state.
 - **FR-024**: The system MUST run in a standard modern web browser without installation and MUST present the controls and labeling needed to learn the radar workflow without external documentation.
 
+**Survivability, time control, and onboarding**
+- **FR-025**: Hostile aircraft MUST be able to employ beyond-visual-range weapons against ownship under scenario/AI control.
+- **FR-026**: The system MUST warn the operator of hostile targeting and inbound weapons through radar-warning cues that convey threat presence and relative direction.
+- **FR-027**: Users MUST be able to defeat an incoming weapon through defensive actions (e.g., notching/beaming, dragging/extending), with the outcome determined by the timing and geometry of the reaction.
+- **FR-028**: The system MUST end the scenario as a loss when ownship is struck by a hostile weapon that has not been defeated.
+- **FR-029**: Users MUST be able to pause the simulation and select a time-acceleration factor (up to at least 8×); changing the time factor MUST NOT alter simulation outcomes or determinism, and time-critical warnings MUST remain perceivable.
+- **FR-030**: The system MUST provide a short guided introduction (a tutorial scenario with step-by-step prompts) and an always-available controls/symbology reference, so a new user can learn the workflow without external documentation.
+
 ### Key Entities *(include if feature involves data)*
 
 - **Contact / Aircraft**: A simulated aircraft in the airspace with truth state (position, altitude, heading, speed), an allegiance (friendly/hostile/neutral), and a type. The source of radar returns.
 - **Track File**: The operator-visible record the radar maintains for a contact, including estimated kinematics, identification state, designation status, and freshness (live/coasting/dropped).
 - **Radar State**: The current mode, range scale, azimuth scan width, bar count, antenna elevation, cursor position, and the designated/locked target(s).
 - **Weapon**: An employable air-to-air weapon defined by guidance type (active/semi-active/IR), employment zone, support requirements, and flight/assessment behavior.
-- **Engagement**: An instance of weapon employment against a target, tracking launch parameters, support status, time-to-impact, and assessed outcome.
+- **Engagement**: An instance of weapon employment against a target — launched either by ownship or by a hostile against ownship — tracking launch parameters, support status, time-to-impact, defensive reaction, and assessed outcome.
+- **Threat Warning (RWR cue)**: An operator-facing indication of hostile targeting or an inbound weapon, conveying threat presence and relative direction.
+- **Identification Source**: The means by which a contact's identity is resolved — IFF interrogation, off-board declaration (AWACS/datalink), or behavior/parameters — feeding the track's identification state.
+- **Time Control**: The current run-time state (paused or running) and the active time-acceleration factor, which scales wall-clock pacing without altering simulation outcomes.
 - **Scenario**: A configured exercise defining the initial set of contacts, objectives, rules of engagement, difficulty, briefing, and terminal conditions.
 - **Score / Debrief Record**: The performance summary produced at scenario end, aggregating detection, identification, procedure, engagement, and survival results.
 
@@ -142,10 +166,11 @@ As a learner, I choose from scenarios of increasing difficulty, read a pre-missi
 - **SC-005**: Every scenario reliably reaches a terminal condition and produces a debrief with a per-objective result and score in 100% of runs (no stuck or unresolved states).
 - **SC-006**: The radar picture updates smoothly enough to operate the workflow in real time (no perceptible stutter during normal scenarios) on a typical modern laptop.
 - **SC-007**: Subject-matter reviewers rate the radar modes, symbology, and procedures as recognizably faithful to real F/A-18 air-to-air radar operation (target: at least 4 of 5 on a faithfulness rating).
+- **SC-008**: After completing the guided introduction, users defeat at least one inbound hostile weapon through a correct defensive reaction in at least 70% of attempts in which a warning was given.
 
 ## Assumptions
 
-- **Single-seat framing**: The F/A-18 is single-seat; "radar operator" here means the player performs the air-to-air sensor and weapons-employment tasks. Flying the aircraft (stick-and-rudder) is abstracted; ownship maneuvers relevant to the intercept (e.g., crank/notch/extend) are available as operator-selectable actions rather than full flight control.
+- **Single-seat framing**: The F/A-18 is single-seat; "radar operator" here means the player performs the air-to-air sensor and weapons-employment tasks. Flying the aircraft (stick-and-rudder) is abstracted; ownship maneuvers relevant to the intercept and to self-defense (e.g., crank, notch/beam, drag/extend) are available as operator-selectable actions rather than full flight control. Ownship is vulnerable to modeled hostile BVR weapons and can be lost.
 - **Modes in scope**: Air-to-air radar only. The simulation models a search mode, a multiple-target track mode, a single-target track mode, and close-range auto-acquisition; air-to-ground radar modes are out of scope.
 - **Weapons in scope**: A representative BVR active weapon and a BVR semi-active weapon (plus an IR within-visual-range weapon for the secondary close-range case). Exact real-world performance numbers are approximated for training value, not classified fidelity.
 - **Realism boundary**: "Study-level" means faithful modes, symbology, procedures, and cause-and-effect relationships using unclassified public references. It does not require classified data or exact weapon-system performance.
@@ -153,4 +178,7 @@ As a learner, I choose from scenarios of increasing difficulty, read a pre-missi
 - **Single ownship vs. AI contacts**: One player-controlled ownship against scripted/AI contacts; no human opponents.
 - **Persistence**: Progress/scores persist locally on the user's device at most; no backend storage is assumed.
 - **Audio**: Visual feedback is required; audio cues (e.g., radar warning tones) are desirable but optional for the first version.
+- **Identification sources**: Contact identity is resolved through IFF interrogation, off-board declaration (AWACS/datalink), and contact behavior/parameters; no electro-optical/visual identification is modeled in the first version.
+- **Time control**: Scenarios run in real time with pause and selectable time-acceleration (up to at least 8×); acceleration scales wall-clock pacing only and preserves the fixed-step deterministic simulation.
+- **Onboarding scope**: Onboarding is a lightweight guided introduction plus an always-available reference; a full step-by-step procedure-trainer mode is out of scope for the first version.
 - **Reference basis**: Content is derived from publicly available, unclassified descriptions of the F/A-18 and its air-to-air radar.
