@@ -4,8 +4,9 @@
  * with the content owners. Plays muted until the first user gesture, then unmutes.
  */
 
-const MENU_VIDEO = 'pDREJ_Fflac'; // Top Gun (NES) OST — Main Theme
-const MISSION_VIDEO = 'lRs9Z7B1tk0'; // Danger Zone (Top Gun) 8-bit cover — 8 Bit Universe
+const MENU_VIDEO = 'pDREJ_Fflac'; // Top Gun (NES) OST — Main Theme (menu)
+const MISSION_VIDEO = 'BRy-r2TzJb8'; // Aces High 8-bit — MrNintendocore (during mission)
+const WIN_VIDEO = 'lRs9Z7B1tk0'; // Danger Zone 8-bit — 8 Bit Universe (mission complete)
 const VOLUME = 45;
 
 interface YTPlayer {
@@ -42,6 +43,7 @@ export interface Music {
   setEnabled(on: boolean): void;
   playMenu(): void;
   playMission(): void;
+  playWin(): void;
   stop(): void;
 }
 
@@ -156,6 +158,9 @@ export function createMusic(enabled: boolean): Music {
     },
     playMission() {
       play(MISSION_VIDEO);
+    },
+    playWin() {
+      play(WIN_VIDEO);
     },
     stop() {
       desired = null;

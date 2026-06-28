@@ -17,6 +17,7 @@ import { createAudioCues } from './audio/cues';
 import { createMusic } from './audio/music';
 import splashUrl from './assets/splash.png';
 import winUrl from './assets/mission-complete.png';
+import failedUrl from './assets/mission-failed.png';
 import type { ViewModel } from './sim/types';
 
 const canvas = document.getElementById('scope') as HTMLCanvasElement;
@@ -116,8 +117,10 @@ function toDebrief(): void {
   if (!world?.score) return;
   phase = 'DEBRIEF';
   loop?.stop();
-  music.playMenu();
-  setOverlayBg(world.score.outcome === 'WIN' ? winUrl : splashUrl);
+  const won = world.score.outcome === 'WIN';
+  if (won) music.playWin();
+  else music.playMenu();
+  setOverlayBg(won ? winUrl : failedUrl);
   recordScore(world.score.scenarioId, world.score.totalScore);
   renderDebrief(
     overlay,
