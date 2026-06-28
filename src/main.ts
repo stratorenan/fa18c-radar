@@ -13,6 +13,7 @@ import { hide } from './ui/dom';
 import { recordScore, getSettings, saveSettings } from './persistence/storage';
 import { createAudioCues } from './audio/cues';
 import { createMusic } from './audio/music';
+import splashUrl from './assets/splash.png';
 import type { ViewModel } from './sim/types';
 
 const canvas = document.getElementById('scope') as HTMLCanvasElement;
@@ -20,6 +21,9 @@ const ctx = canvas.getContext('2d');
 const overlay = document.getElementById('overlay') as HTMLDivElement;
 if (!ctx) throw new Error('2D canvas context unavailable');
 const drawCtx: CanvasRenderingContext2D = ctx;
+
+// Startup / menu artwork behind the overlay panels (tinted to keep text legible).
+overlay.style.background = `linear-gradient(rgba(5, 16, 10, 0.62), rgba(5, 16, 10, 0.72)), url(${splashUrl}) center / cover no-repeat`;
 
 type Phase = 'MENU' | 'BRIEF' | 'RUN' | 'DEBRIEF';
 let phase: Phase = 'MENU';
