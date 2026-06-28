@@ -15,6 +15,7 @@ import {
 } from './symbology';
 import { drawRwr } from './rwr';
 import { drawLegend } from './legend';
+import { drawCrt } from './crt';
 import type { ViewModel } from '../sim/types';
 
 type Ctx = CanvasRenderingContext2D;
@@ -91,6 +92,7 @@ export interface ScopeStatus {
   paused: boolean;
   timeScale: number;
   showLegend: boolean;
+  colorblind: boolean;
   hint: string | null;
 }
 
@@ -128,7 +130,7 @@ export function renderScope(
   // Track files (TWS/STT).
   for (const t of vm.tracks) {
     const relH = (((t.headingDeg - vm.ownship.headingDeg) % 360) + 360) % 360;
-    drawTrack(ctx, geo.x(t.azimuthDeg), geo.y(t.rangeNm), t, relH, theme);
+    drawTrack(ctx, geo.x(t.azimuthDeg), geo.y(t.rangeNm), t, relH, theme, status.colorblind);
   }
 
   // Launch & Steering target: DLZ staple, shoot cue, break-X, time-to-impact.
@@ -189,6 +191,9 @@ export function renderScope(
 
   // Legend overlay.
   if (status.showLegend) drawLegend(ctx, geo);
+
+  // CRT/phosphor post-processing.
+  drawCrt(ctx, canvas.width, canvas.height);
 }
 
 function drawHud(ctx: Ctx, geo: ScopeGeo, vm: ViewModel, status: ScopeStatus): void {

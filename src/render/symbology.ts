@@ -134,6 +134,7 @@ export function drawTrack(
   t: TrackView,
   relHeadingDeg: number,
   theme: Theme,
+  colorblind: boolean,
 ): void {
   const color = idColor(t.idState, theme);
   ctx.save();
@@ -153,6 +154,11 @@ export function drawTrack(
 
   // Altitude in thousands of feet, to the right.
   label(ctx, String(Math.round(t.altFt / 1000)), x + 9, y + 4, theme.text, theme, 'left', theme.fontSmall);
+
+  // Colorblind-safe allegiance letter (H/F/N/U) below the block.
+  if (colorblind) {
+    label(ctx, t.idState.charAt(0), x, y + 17, color, theme, 'center', theme.fontSmall);
+  }
 
   // Designation markers.
   if (t.designation === 'L_AND_S') {

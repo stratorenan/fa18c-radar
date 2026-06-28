@@ -11,6 +11,7 @@ import { renderDebrief } from './ui/debrief';
 import { tutorialHint } from './ui/tutorial';
 import { hide } from './ui/dom';
 import { recordScore, getSettings, saveSettings } from './persistence/storage';
+import { createAudioCues } from './audio/cues';
 import type { ViewModel } from './sim/types';
 
 const canvas = document.getElementById('scope') as HTMLCanvasElement;
@@ -30,8 +31,12 @@ const status: ScopeStatus = {
   paused: false,
   timeScale: 1,
   showLegend: getSettings().showLegend,
+  colorblind: getSettings().colorblind,
   hint: null,
 };
+
+const cues = createAudioCues(getSettings().audioEnabled);
+let audioEnabled = getSettings().audioEnabled;
 
 const EMPTY_RADAR: ViewModel['radar'] = {
   mode: 'RWS',
@@ -66,6 +71,7 @@ function startRun(id: string): void {
   isTutorial = entry.tutorial;
   hide(overlay);
   phase = 'RUN';
+  cues.resume();
   status.paused = false;
   status.timeScale = 1;
   status.hint = null;
@@ -74,6 +80,12 @@ function startRun(id: string): void {
   loop = createLoop({
     world,
     onEvents: (events) => {
+      for (const e of events) {
+        if (e.kind === 'CONTACT_DETECTED') cues.detect();
+        else if (e.kind === 'LOCK_ACQUIRED') cues.lock();
+        else if (e.kind === 'WEAPON_LAUNCHED') cues.shoot();
+        else if (e.kind === 'INCOMING_MISSILE' || e.kind === 'THREAT_WARNING') cues.threat();
+      }
       if (events.some((e) => e.kind === 'SCENARIO_ENDED')) toDebrief();
     },
     onRender: (w) => {
@@ -113,6 +125,15 @@ attachControls({
   toggleLegend: () => {
     status.showLegend = !status.showLegend;
     saveSettings({ showLegend: status.showLegend });
+  },
+  toggleColorblind: () => {
+    status.colorblind = !status.colorblind;
+    saveSettings({ colorblind: status.colorblind });
+  },
+  toggleAudio: () => {
+    audioEnabled = !audioEnabled;
+    cues.setEnabled(audioEnabled);
+    saveSettings({ audioEnabled });
   },
   getRadar: () => (world ? view(world).radar : EMPTY_RADAR),
   canvas,

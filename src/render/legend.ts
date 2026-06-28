@@ -12,7 +12,7 @@ const CONTROL_LINES = [
   'click / Enter  designate    Tab  cycle L&S',
   'I identify    W weapon    Space FIRE',
   'N notch   X extend   H hot   P pause',
-  '1-4 time accel    L toggle legend',
+  '1-4 time accel    L legend    K colorblind    M audio',
 ];
 
 const COLOR_KEY: { color: keyof typeof theme; text: string }[] = [

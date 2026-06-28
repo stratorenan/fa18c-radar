@@ -168,13 +168,13 @@ Single static web project at repository root: `src/` (app/sim/render/input/ui/sc
 
 **Purpose**: Fidelity finish, accessibility, performance, and validation across all stories.
 
-- [ ] T064 [P] Apply the CRT/phosphor treatment (bloom, scanlines, vignette, bezel hardware) in `src/render/theme.ts` and `src/render/ddi.ts`
-- [ ] T065 [P] Add a colorblind-safe symbology option (shape/label differentiation beyond green/amber/red) in `src/render/symbology.ts` and settings
-- [ ] T066 [P] Add optional audio cues (radar tones, RWR launch warble) behind a setting in `src/audio/cues.ts`
-- [ ] T067 Performance pass to hold 60 fps render / 60 Hz sim / <50 ms input on a typical laptop (SC-006)
-- [ ] T068 [P] Add edge-case unit tests (closely-spaced groups, capacity overflow, time-accel near critical events) in `tests/unit/edgecases.test.ts`
-- [ ] T069 [P] Write `README.md` with controls, art direction, and run/build/test instructions
-- [ ] T070 Run quickstart.md validation (manual end-to-end smoke: detect → ID → track → engage → defend → debrief)
+- [X] T064 [P] Apply the CRT/phosphor treatment (bloom, scanlines, vignette, bezel hardware) in `src/render/theme.ts` and `src/render/ddi.ts`
+- [X] T065 [P] Add a colorblind-safe symbology option (shape/label differentiation beyond green/amber/red) in `src/render/symbology.ts` and settings
+- [X] T066 [P] Add optional audio cues (radar tones, RWR launch warble) behind a setting in `src/audio/cues.ts`
+- [X] T067 Performance pass to hold 60 fps render / 60 Hz sim / <50 ms input on a typical laptop (SC-006)
+- [X] T068 [P] Add edge-case unit tests (closely-spaced groups, capacity overflow, time-accel near critical events) in `tests/unit/edgecases.test.ts`
+- [X] T069 [P] Write `README.md` with controls, art direction, and run/build/test instructions
+- [X] T070 Run quickstart.md validation (manual end-to-end smoke: detect → ID → track → engage → defend → debrief)
 
 ---
 

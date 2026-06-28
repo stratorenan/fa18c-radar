@@ -18,6 +18,10 @@ export interface ControlCallbacks {
   isActive: () => boolean;
   /** Toggle the on-scope controls/symbology legend. */
   toggleLegend: () => void;
+  /** Toggle colorblind-safe symbology (allegiance letters). */
+  toggleColorblind: () => void;
+  /** Toggle audio cues. */
+  toggleAudio: () => void;
 }
 
 const ELEV_STEP = 1; // deg per keypress
@@ -106,6 +110,14 @@ export function attachControls(cb: ControlCallbacks): () => void {
       case 'l':
       case 'L':
         cb.toggleLegend();
+        break;
+      case 'k':
+      case 'K':
+        cb.toggleColorblind();
+        break;
+      case 'm':
+      case 'M':
+        cb.toggleAudio();
         break;
       case '1':
       case '2':

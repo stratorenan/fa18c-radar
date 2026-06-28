@@ -22,6 +22,24 @@ export function drawFrame(ctx: Ctx, geo: ScopeGeo, vm: ViewModel): void {
   roundRect(ctx, 6, 6, geo.canvasW - 12, geo.canvasH - 12, 22);
   ctx.fill();
 
+  // Bezel mounting hardware.
+  ctx.fillStyle = theme.greenDim;
+  const screws: [number, number][] = [
+    [28, 28],
+    [geo.canvasW - 28, 28],
+    [28, geo.canvasH - 28],
+    [geo.canvasW - 28, geo.canvasH - 28],
+    [geo.canvasW / 2, 16],
+    [geo.canvasW / 2, geo.canvasH - 16],
+    [16, geo.canvasH / 2],
+    [geo.canvasW - 16, geo.canvasH / 2],
+  ];
+  for (const [sx, sy] of screws) {
+    ctx.beginPath();
+    ctx.arc(sx, sy, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   // Scope border.
   ctx.strokeStyle = theme.frame;
   ctx.lineWidth = theme.lineMed;

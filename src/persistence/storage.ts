@@ -4,6 +4,8 @@ const KEY = 'fa18radar.v1';
 
 export interface Settings {
   showLegend: boolean;
+  colorblind: boolean;
+  audioEnabled: boolean;
 }
 
 interface SaveData {
@@ -12,7 +14,11 @@ interface SaveData {
   settings: Settings;
 }
 
-const DEFAULT: SaveData = { version: 1, bestScores: {}, settings: { showLegend: false } };
+const DEFAULT: SaveData = {
+  version: 1,
+  bestScores: {},
+  settings: { showLegend: false, colorblind: false, audioEnabled: true },
+};
 
 function load(): SaveData {
   try {
