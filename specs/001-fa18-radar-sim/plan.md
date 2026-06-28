@@ -70,6 +70,7 @@ src/
 │   └── rng.ts               # Seeded deterministic PRNG
 ├── sim/                     # PURE simulation core — NO DOM imports
 │   ├── world.ts             # World state + step(dt, commands) → events
+│   ├── types.ts             # sim-core public types: Command / SimEvent / ViewModel
 │   ├── units.ts             # nm / ft / kn / deg helpers, conversions
 │   ├── math.ts              # vectors, bearing/range/closure/aspect geometry
 │   ├── aircraft.ts          # truth-state contacts: kinematics, allegiance, type
@@ -79,7 +80,8 @@ src/
 │   │   ├── modes.ts         # RWS / TWS / STT / ACM definitions
 │   │   ├── scan.ts          # scan-volume geometry + frame-time model
 │   │   ├── detection.ts     # gating + simplified detection probability
-│   │   └── tracks.ts        # track files: init, update, coast, drop, gimbal
+│   │   ├── tracks.ts        # track files: init, update, coast, drop, gimbal
+│   │   └── acm.ts           # ACM close-range auto-acquisition (boresight/vert/wide)
 │   ├── weapons/
 │   │   ├── weapon.ts        # weapon definitions (active / semi-active / IR)
 │   │   ├── wez.ts           # weapon-employment zone (Rmax / Rne / Rmin)
@@ -94,6 +96,7 @@ src/
 │   ├── scope.ts             # radar attack format: contacts/tracks placement
 │   ├── symbology.ts         # search bricks, track symbols, cursor, TD box, cues
 │   ├── rwr.ts               # radar-warning threat ring + incoming-missile cues
+│   ├── legend.ts            # always-available controls/symbology legend overlay
 │   └── theme.ts             # phosphor palette, fonts, line weights
 ├── input/
 │   ├── controls.ts          # device events → sim/app commands
@@ -101,12 +104,15 @@ src/
 ├── ui/                      # DOM overlays (outside the scope canvas)
 │   ├── menu.ts              # scenario select
 │   ├── brief.ts             # pre-mission brief
-│   └── debrief.ts           # post-mission score breakdown
+│   ├── debrief.ts           # post-mission score breakdown
+│   └── tutorial.ts          # guided intro step prompts (onboarding)
+├── audio/                   # Optional sound cues (behind a setting)
+│   └── cues.ts              # radar tones, RWR launch warble
 └── persistence/
     └── storage.ts           # localStorage scores/progress/settings (versioned)
 
 tests/
-└── unit/                    # Vitest: math, scan/detection, tracks, wez,
+└── unit/                    # Vitest: math, scan/detection, tracks, acm, wez,
                              # engagement, threats/defense, identification, scoring
 ```
 

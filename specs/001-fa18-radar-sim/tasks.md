@@ -133,6 +133,8 @@ Single static web project at repository root: `src/` (app/sim/render/input/ui/sc
 - [ ] T051 [US3] Render the AMRAAM DLZ staple, shoot cue, break-X, TTI, `Vc` closure, and the RWR threat ring + incoming-missile cues in `src/render/symbology.ts` and `src/render/rwr.ts`
 - [ ] T052 [US3] Bind inputs for weapon select/commit and maneuvers (crank/notch/extend) in `src/input/controls.ts`
 - [ ] T053 [US3] Author an intercept scenario (hostile shooters + friendlies, positive-ID ROE) in `src/scenarios/intercept-basic.json`
+- [ ] T054 [P] [US3] Unit test ACM auto-acquisition (boresight/vertical/wide) lock-on and IR (AIM-9) within-visual-range employment in `tests/unit/acm.test.ts`
+- [ ] T055 [US3] Implement ACM close-range auto-acquisition modes (boresight/vertical/wide) and IR WVR employment for targets inside minimum BVR range (FR-018) in `src/sim/radar/acm.ts`, `src/sim/radar/modes.ts`, and `src/sim/weapons/engagement.ts`
 
 **Checkpoint**: The full two-sided intercept loop works — engage hostiles, respect ROE, and defend to survive.
 
@@ -146,17 +148,17 @@ Single static web project at repository root: `src/` (app/sim/render/input/ui/sc
 
 ### Tests for User Story 4 (test-first) ⚠️
 
-- [ ] T054 [P] [US4] Unit test objective evaluation + score breakdown (detect/ID/ROE/intercepts/weapons/survival) in `tests/unit/scoring.test.ts`
+- [ ] T056 [P] [US4] Unit test objective evaluation + score breakdown (detect/ID/ROE/intercepts/weapons/survival) in `tests/unit/scoring.test.ts`
 
 ### Implementation for User Story 4
 
-- [ ] T055 [US4] Implement objectives + scoring + `ScoreRecord`, `SCENARIO_ENDED`, and terminal conditions (win/timeout/ownship lost) in `src/sim/scoring.ts` and `src/sim/world.ts`
-- [ ] T056 [US4] Implement the scenario-selection menu in `src/ui/menu.ts`
-- [ ] T057 [US4] Implement the pre-mission brief (situation/objectives/ROE) in `src/ui/brief.ts`
-- [ ] T058 [US4] Implement the post-mission debrief with per-objective and metric breakdown in `src/ui/debrief.ts`
-- [ ] T059 [US4] Implement the guided intro tutorial (step prompts) and an always-available controls/symbology legend overlay in `src/ui/tutorial.ts` and `src/render/legend.ts`
-- [ ] T060 [US4] Implement versioned `localStorage` persistence of best scores/progress/settings in `src/persistence/storage.ts`
-- [ ] T061 [US4] Author the scenario set (training → standard → advanced) plus the tutorial scenario and an index in `src/scenarios/index.ts`
+- [ ] T057 [US4] Implement objectives + scoring + `ScoreRecord`, `SCENARIO_ENDED`, and terminal conditions (win/timeout/ownship lost) in `src/sim/scoring.ts` and `src/sim/world.ts`
+- [ ] T058 [US4] Implement the scenario-selection menu in `src/ui/menu.ts`
+- [ ] T059 [US4] Implement the pre-mission brief (situation/objectives/ROE) in `src/ui/brief.ts`
+- [ ] T060 [US4] Implement the post-mission debrief with per-objective and metric breakdown in `src/ui/debrief.ts`
+- [ ] T061 [US4] Implement the guided intro tutorial (step prompts) and an always-available controls/symbology legend overlay in `src/ui/tutorial.ts` and `src/render/legend.ts`
+- [ ] T062 [US4] Implement versioned `localStorage` persistence of best scores/progress/settings in `src/persistence/storage.ts`
+- [ ] T063 [US4] Author the scenario set (training → standard → advanced) plus the tutorial scenario and an index in `src/scenarios/index.ts`
 
 **Checkpoint**: The complete game — select, brief, fly the intercept, debrief, and persist — with onboarding.
 
@@ -166,13 +168,13 @@ Single static web project at repository root: `src/` (app/sim/render/input/ui/sc
 
 **Purpose**: Fidelity finish, accessibility, performance, and validation across all stories.
 
-- [ ] T062 [P] Apply the CRT/phosphor treatment (bloom, scanlines, vignette, bezel hardware) in `src/render/theme.ts` and `src/render/ddi.ts`
-- [ ] T063 [P] Add a colorblind-safe symbology option (shape/label differentiation beyond green/amber/red) in `src/render/symbology.ts` and settings
-- [ ] T064 [P] Add optional audio cues (radar tones, RWR launch warble) behind a setting in `src/audio/cues.ts`
-- [ ] T065 Performance pass to hold 60 fps render / 60 Hz sim / <50 ms input on a typical laptop (SC-006)
-- [ ] T066 [P] Add edge-case unit tests (closely-spaced groups, capacity overflow, time-accel near critical events) in `tests/unit/edgecases.test.ts`
-- [ ] T067 [P] Write `README.md` with controls, art direction, and run/build/test instructions
-- [ ] T068 Run quickstart.md validation (manual end-to-end smoke: detect → ID → track → engage → defend → debrief)
+- [ ] T064 [P] Apply the CRT/phosphor treatment (bloom, scanlines, vignette, bezel hardware) in `src/render/theme.ts` and `src/render/ddi.ts`
+- [ ] T065 [P] Add a colorblind-safe symbology option (shape/label differentiation beyond green/amber/red) in `src/render/symbology.ts` and settings
+- [ ] T066 [P] Add optional audio cues (radar tones, RWR launch warble) behind a setting in `src/audio/cues.ts`
+- [ ] T067 Performance pass to hold 60 fps render / 60 Hz sim / <50 ms input on a typical laptop (SC-006)
+- [ ] T068 [P] Add edge-case unit tests (closely-spaced groups, capacity overflow, time-accel near critical events) in `tests/unit/edgecases.test.ts`
+- [ ] T069 [P] Write `README.md` with controls, art direction, and run/build/test instructions
+- [ ] T070 Run quickstart.md validation (manual end-to-end smoke: detect → ID → track → engage → defend → debrief)
 
 ---
 
