@@ -12,6 +12,8 @@ export interface ControlCallbacks {
   canvas: HTMLCanvasElement;
   /** Map a mouse event to radar (range, azimuth), or null when outside the scope. */
   screenToRadar: (clientX: number, clientY: number) => { rangeNm: number; azimuthDeg: number } | null;
+  /** Cycle the selected weapon in the loadout. */
+  cycleWeapon: () => void;
 }
 
 const ELEV_STEP = 1; // deg per keypress
@@ -70,7 +72,31 @@ export function attachControls(cb: ControlCallbacks): () => void {
         break;
       case ' ':
         e.preventDefault();
+        cb.emit({ kind: 'COMMIT_WEAPON' });
+        break;
+      case 'p':
+      case 'P':
         cb.togglePause();
+        break;
+      case 'w':
+      case 'W':
+        cb.cycleWeapon();
+        break;
+      case 'n':
+      case 'N':
+        cb.emit({ kind: 'SET_MANEUVER', maneuver: 'NOTCH' });
+        break;
+      case 'x':
+      case 'X':
+        cb.emit({ kind: 'SET_MANEUVER', maneuver: 'EXTEND' });
+        break;
+      case 'c':
+      case 'C':
+        cb.emit({ kind: 'SET_MANEUVER', maneuver: 'CRANK_L' });
+        break;
+      case 'h':
+      case 'H':
+        cb.emit({ kind: 'SET_MANEUVER', maneuver: 'HOT' });
         break;
       case '1':
       case '2':
@@ -102,6 +128,10 @@ export function attachControls(cb: ControlCallbacks): () => void {
       case 't':
       case 'T':
         cb.emit({ kind: 'SET_MODE', mode: 'TWS' });
+        break;
+      case 'a':
+      case 'A':
+        cb.emit({ kind: 'SET_MODE', mode: 'ACM_BORE' });
         break;
       default:
         break;

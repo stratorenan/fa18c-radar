@@ -70,6 +70,9 @@ export function drawFrame(ctx: Ctx, geo: ScopeGeo, vm: ViewModel): void {
   label(ctx, vm.radar.mode, geo.left, geo.top - 16, theme.greenBright, theme, 'left', theme.fontLarge);
   label(ctx, `${vm.radar.bars}B`, geo.left + 70, geo.top - 18, theme.green, theme, 'left');
   label(ctx, `±${vm.radar.azHalfWidthDeg}°`, geo.left + 110, geo.top - 18, theme.green, theme, 'left');
+  if (vm.ownship.weaponLabel) {
+    label(ctx, vm.ownship.weaponLabel, geo.right, geo.top - 18, theme.green, theme, 'right');
+  }
   label(ctx, 'MED', geo.left, geo.bottom + 22, theme.green, theme, 'left');
 
   // Range scale max / min on the right edge.

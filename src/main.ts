@@ -4,7 +4,8 @@ import { createWorld, view, type World } from './sim/world';
 import { createLoop } from './app/loop';
 import { renderScope, screenToRadar, type ScopeStatus } from './render/scope';
 import { attachControls } from './input/controls';
-import scenarioData from './scenarios/training-search.json';
+import { nextWeaponId } from './sim/weapons/weapon';
+import scenarioData from './scenarios/intercept-basic.json';
 
 const canvas = document.getElementById('scope') as HTMLCanvasElement;
 const ctx = canvas.getContext('2d');
@@ -32,6 +33,10 @@ attachControls({
   getRadar: () => view(world).radar,
   canvas,
   screenToRadar: (x, y) => screenToRadar(canvas, view(world), x, y),
+  cycleWeapon: () => {
+    const next = nextWeaponId(world.loadout, world.ownship.weaponSelectedId);
+    if (next) loop.queue({ kind: 'SELECT_WEAPON', weaponId: next });
+  },
 });
 
 loop.start();

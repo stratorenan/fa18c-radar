@@ -1,0 +1,98 @@
+{
+  "id": "intercept-basic",
+  "title": "Basic Intercept",
+  "difficulty": "STANDARD",
+  "brief": "Two hostiles inbound with a friendly and a neutral in the mix. Sort, ID (I), and engage the hostiles within the WEZ (Space). Hold STT to impact for the AIM-7. They shoot back — react to RWR with a notch (N) to defeat inbound missiles. Do not commit fratricide.",
+  "roe": { "engageUnknown": false, "requirePositiveId": true },
+  "ownship": {
+    "position": { "x": 0, "y": 0, "alt": 20000 },
+    "headingDeg": 0,
+    "speedKn": 420,
+    "loadout": [
+      {
+        "id": "aim120",
+        "name": "AIM-120",
+        "guidance": "ACTIVE",
+        "rMaxRefNm": 30,
+        "rNeRefNm": 15,
+        "rMinNm": 2,
+        "supportRequirement": "NONE",
+        "rounds": 6
+      },
+      {
+        "id": "aim7",
+        "name": "AIM-7",
+        "guidance": "SEMI_ACTIVE",
+        "rMaxRefNm": 25,
+        "rNeRefNm": 12,
+        "rMinNm": 3,
+        "supportRequirement": "STT_TO_IMPACT",
+        "rounds": 4
+      },
+      {
+        "id": "aim9",
+        "name": "AIM-9",
+        "guidance": "IR",
+        "rMaxRefNm": 8,
+        "rNeRefNm": 5,
+        "rMinNm": 0.5,
+        "supportRequirement": "NONE",
+        "rounds": 2
+      }
+    ]
+  },
+  "contacts": [
+    {
+      "id": "h1",
+      "allegiance": "HOSTILE",
+      "type": "fighter",
+      "rcsClass": "MEDIUM",
+      "iffResponds": false,
+      "position": { "x": -6, "y": 23, "alt": 20000 },
+      "headingDeg": 195,
+      "speedKn": 450,
+      "behaviorId": "inbound"
+    },
+    {
+      "id": "h2",
+      "allegiance": "HOSTILE",
+      "type": "fighter",
+      "rcsClass": "MEDIUM",
+      "iffResponds": false,
+      "position": { "x": 10, "y": 27, "alt": 20000 },
+      "headingDeg": 190,
+      "speedKn": 440,
+      "behaviorId": "inbound"
+    },
+    {
+      "id": "f1",
+      "allegiance": "FRIEND",
+      "type": "fighter",
+      "rcsClass": "MEDIUM",
+      "iffResponds": true,
+      "position": { "x": -20, "y": 18, "alt": 20000 },
+      "headingDeg": 150,
+      "speedKn": 420,
+      "behaviorId": "inbound"
+    },
+    {
+      "id": "n1",
+      "allegiance": "NEUTRAL",
+      "type": "airliner",
+      "rcsClass": "LARGE",
+      "iffResponds": false,
+      "position": { "x": 21, "y": 16, "alt": 20000 },
+      "headingDeg": 250,
+      "speedKn": 460,
+      "behaviorId": "inbound"
+    }
+  ],
+  "objectives": [
+    { "id": "detect", "type": "DETECT_ALL_HOSTILES", "weight": 1 },
+    { "id": "kill", "type": "KILL_HOSTILES", "weight": 2 },
+    { "id": "safe", "type": "NO_FRATRICIDE", "weight": 2 },
+    { "id": "survive", "type": "SURVIVE", "weight": 1 }
+  ],
+  "timeLimitSec": 900,
+  "terminal": { "onAllObjectives": "WIN", "onTimeout": "END", "onOwnshipLost": "LOSE" }
+}

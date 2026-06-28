@@ -100,7 +100,7 @@ interface ViewModel {
     state: 'TRACKED' | 'COASTING' | 'STT';
     quality: number;
   }>;
-  wez: { shootCue: boolean; breakX: boolean; rMaxNm: number; rNeNm: number } | null;
+  wez: { shootCue: boolean; breakX: boolean; rMaxNm: number; rNeNm: number; rMinNm: number } | null;
   rwr: ReadonlyArray<{ bearingDeg: number; level: 'SEARCH' | 'LOCK' | 'LAUNCH' }>;
   incoming: ReadonlyArray<{ engagementId: string; bearingDeg: number; ttiSec: number }>;
   engagements: ReadonlyArray<{ engagementId: string; ttiSec: number; targetTrackId: string }>;

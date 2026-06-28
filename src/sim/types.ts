@@ -99,7 +99,7 @@ export interface ViewModel {
   };
   rawReturns: readonly RawReturnView[];
   tracks: readonly TrackView[];
-  wez: { shootCue: boolean; breakX: boolean; rMaxNm: number; rNeNm: number } | null;
+  wez: { shootCue: boolean; breakX: boolean; rMaxNm: number; rNeNm: number; rMinNm: number } | null;
   rwr: readonly { bearingDeg: number; level: 'SEARCH' | 'LOCK' | 'LAUNCH' }[];
   incoming: readonly { engagementId: string; bearingDeg: number; ttiSec: number }[];
   engagements: readonly { engagementId: string; ttiSec: number; targetTrackId: string }[];
@@ -108,6 +108,7 @@ export interface ViewModel {
     speedKn: number;
     maneuver: string;
     weaponSelectedId: string | null;
+    weaponLabel: string | null;
     alive: boolean;
   };
   objectives: readonly { id: string; label: string; passed: boolean }[];

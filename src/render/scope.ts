@@ -9,8 +9,11 @@ import {
   drawReadout,
   drawOwnship,
   drawTrack,
+  drawDlz,
+  drawBreakX,
   label,
 } from './symbology';
+import { drawRwr } from './rwr';
 import type { ViewModel } from '../sim/types';
 
 type Ctx = CanvasRenderingContext2D;
@@ -125,6 +128,37 @@ export function renderScope(
     drawTrack(ctx, geo.x(t.azimuthDeg), geo.y(t.rangeNm), t, relH, theme);
   }
 
+  // Launch & Steering target: DLZ staple, shoot cue, break-X, time-to-impact.
+  const ls = vm.tracks.find((t) => t.designation === 'L_AND_S');
+  if (ls && vm.wez) {
+    const lx = geo.x(ls.azimuthDeg);
+    const ly = geo.y(ls.rangeNm);
+    drawDlz(
+      ctx,
+      lx - 18,
+      geo.y(vm.wez.rMaxNm),
+      geo.y(vm.wez.rNeNm),
+      geo.y(vm.wez.rMinNm),
+      ly,
+      theme,
+    );
+    if (vm.wez.breakX) drawBreakX(ctx, lx, ly, theme);
+    if (vm.wez.shootCue) label(ctx, 'SHOOT', lx + 12, ly - 10, theme.greenBright, theme, 'left');
+    const eng = vm.engagements.find((e) => e.targetTrackId === ls.trackId);
+    if (eng) {
+      label(
+        ctx,
+        `TTI ${Math.max(0, eng.ttiSec).toFixed(0)}`,
+        lx + 12,
+        ly + 14,
+        theme.amberBright,
+        theme,
+        'left',
+        theme.fontSmall,
+      );
+    }
+  }
+
   // Acquisition cursor + readout.
   const cx = geo.x(vm.radar.cursor.azimuthDeg);
   const cy = geo.y(vm.radar.cursor.rangeNm);
@@ -139,6 +173,9 @@ export function renderScope(
   // Ownship.
   drawOwnship(ctx, geo.cx, geo.bottom + 2, theme);
 
+  // Radar-warning + incoming-missile cues.
+  drawRwr(ctx, geo, vm);
+
   // HUD.
   drawHud(ctx, geo, vm, status);
 }
@@ -148,12 +185,13 @@ function drawHud(ctx: Ctx, geo: ScopeGeo, vm: ViewModel, status: ScopeStatus): v
   const hdg = Math.round(((vm.ownship.headingDeg % 360) + 360) % 360)
     .toString()
     .padStart(3, '0');
+  const man = vm.ownship.maneuver === 'HOT' ? '' : `  [${vm.ownship.maneuver}]`;
   label(
     ctx,
-    `HDG ${hdg}  M${(vm.ownship.speedKn / 660).toFixed(1)}  T+${vm.time.toFixed(0)}s`,
+    `HDG ${hdg}  M${(vm.ownship.speedKn / 660).toFixed(1)}  T+${vm.time.toFixed(0)}s${man}`,
     geo.left,
     baseY,
-    theme.green,
+    man ? theme.amberBright : theme.green,
     theme,
     'left',
     theme.fontSmall,
@@ -164,7 +202,7 @@ function drawHud(ctx: Ctx, geo: ScopeGeo, vm: ViewModel, status: ScopeStatus): v
 
   label(
     ctx,
-    'R/T mode   click / Enter designate   Tab L&S   I interrogate   R-click undesignate',
+    '[ ] range  , . az  B bars  PgUp/PgDn tilt  arrows/mouse TDC  P pause  1-4 time',
     geo.cx,
     geo.canvasH - 30,
     theme.textDim,
@@ -174,7 +212,7 @@ function drawHud(ctx: Ctx, geo: ScopeGeo, vm: ViewModel, status: ScopeStatus): v
   );
   label(
     ctx,
-    '[ ] range   , . az   B bars   PgUp/PgDn tilt   arrows / mouse TDC   Space pause   1-4 time',
+    'R/T/A mode  click/Enter desig  Tab L&S  I id  W weapon  Space FIRE  N notch  X extend  H hot',
     geo.cx,
     geo.canvasH - 16,
     theme.textDim,

@@ -117,24 +117,24 @@ Single static web project at repository root: `src/` (app/sim/render/input/ui/sc
 
 ### Tests for User Story 3 (test-first) ⚠️
 
-- [ ] T041 [P] [US3] Unit test WEZ (Rmax/Rne/Rmin vs aspect/closure, shoot cue, break-X) in `tests/unit/wez.test.ts`
-- [ ] T042 [P] [US3] Unit test engagement assessment (active fire-and-forget vs semi-active STT-to-impact; support lost → miss) in `tests/unit/engagement.test.ts`
-- [ ] T043 [P] [US3] Unit test hostile weapon employment + defensive defeat (notch/drag) + ownship loss on undefeated hit in `tests/unit/threats.test.ts`
+- [X] T041 [P] [US3] Unit test WEZ (Rmax/Rne/Rmin vs aspect/closure, shoot cue, break-X) in `tests/unit/wez.test.ts`
+- [X] T042 [P] [US3] Unit test engagement assessment (active fire-and-forget vs semi-active STT-to-impact; support lost → miss) in `tests/unit/engagement.test.ts`
+- [X] T043 [P] [US3] Unit test hostile weapon employment + defensive defeat (notch/drag) + ownship loss on undefeated hit in `tests/unit/threats.test.ts`
 
 ### Implementation for User Story 3
 
-- [ ] T044 [US3] Implement weapons (active/semi-active/IR) with loadout/rounds in `src/sim/weapons/weapon.ts`
-- [ ] T045 [US3] Implement WEZ computation + shoot cue/break-X and `view().wez` in `src/sim/weapons/wez.ts`
-- [ ] T046 [US3] Implement engagement lifecycle (`SELECT_WEAPON`/`COMMIT_WEAPON`, launch/support/assess, TTI) + `WEAPON_LAUNCHED`/`ENGAGEMENT_ASSESSED` events in `src/sim/weapons/engagement.ts`
-- [ ] T047 [US3] Implement ROE enforcement + fratricide flagging (`roeViolation`) in `src/sim/weapons/engagement.ts` and `src/sim/identification.ts`
-- [ ] T048 [US3] Implement hostile weapon employment, RWR threat warnings, incoming missiles, and ownship hit/loss (`THREAT_WARNING`/`INCOMING_MISSILE`/`OWNSHIP_HIT`) in `src/sim/threats.ts`
-- [ ] T049 [US3] Implement defensive maneuvers (`SET_MANEUVER` crank/notch/extend) affecting own track and incoming-missile defeat in `src/sim/radar/tracks.ts` and `src/sim/threats.ts`
-- [ ] T050 [US3] Add `wez`/`rwr`/`incoming`/`engagements`/`ownship.alive` to the view-model in `src/sim/world.ts`
-- [ ] T051 [US3] Render the AMRAAM DLZ staple, shoot cue, break-X, TTI, `Vc` closure, and the RWR threat ring + incoming-missile cues in `src/render/symbology.ts` and `src/render/rwr.ts`
-- [ ] T052 [US3] Bind inputs for weapon select/commit and maneuvers (crank/notch/extend) in `src/input/controls.ts`
-- [ ] T053 [US3] Author an intercept scenario (hostile shooters + friendlies, positive-ID ROE) in `src/scenarios/intercept-basic.json`
-- [ ] T054 [P] [US3] Unit test ACM auto-acquisition (boresight/vertical/wide) lock-on and IR (AIM-9) within-visual-range employment in `tests/unit/acm.test.ts`
-- [ ] T055 [US3] Implement ACM close-range auto-acquisition modes (boresight/vertical/wide) and IR WVR employment for targets inside minimum BVR range (FR-018) in `src/sim/radar/acm.ts`, `src/sim/radar/modes.ts`, and `src/sim/weapons/engagement.ts`
+- [X] T044 [US3] Implement weapons (active/semi-active/IR) with loadout/rounds in `src/sim/weapons/weapon.ts`
+- [X] T045 [US3] Implement WEZ computation + shoot cue/break-X and `view().wez` in `src/sim/weapons/wez.ts`
+- [X] T046 [US3] Implement engagement lifecycle (`SELECT_WEAPON`/`COMMIT_WEAPON`, launch/support/assess, TTI) + `WEAPON_LAUNCHED`/`ENGAGEMENT_ASSESSED` events in `src/sim/weapons/engagement.ts`
+- [X] T047 [US3] Implement ROE enforcement + fratricide flagging (`roeViolation`) in `src/sim/weapons/engagement.ts` and `src/sim/identification.ts`
+- [X] T048 [US3] Implement hostile weapon employment, RWR threat warnings, incoming missiles, and ownship hit/loss (`THREAT_WARNING`/`INCOMING_MISSILE`/`OWNSHIP_HIT`) in `src/sim/threats.ts`
+- [X] T049 [US3] Implement defensive maneuvers (`SET_MANEUVER` crank/notch/extend) affecting own track and incoming-missile defeat in `src/sim/radar/tracks.ts` and `src/sim/threats.ts`
+- [X] T050 [US3] Add `wez`/`rwr`/`incoming`/`engagements`/`ownship.alive` to the view-model in `src/sim/world.ts`
+- [X] T051 [US3] Render the AMRAAM DLZ staple, shoot cue, break-X, TTI, `Vc` closure, and the RWR threat ring + incoming-missile cues in `src/render/symbology.ts` and `src/render/rwr.ts`
+- [X] T052 [US3] Bind inputs for weapon select/commit and maneuvers (crank/notch/extend) in `src/input/controls.ts`
+- [X] T053 [US3] Author an intercept scenario (hostile shooters + friendlies, positive-ID ROE) in `src/scenarios/intercept-basic.json`
+- [X] T054 [P] [US3] Unit test ACM auto-acquisition (boresight/vertical/wide) lock-on and IR (AIM-9) within-visual-range employment in `tests/unit/acm.test.ts`
+- [X] T055 [US3] Implement ACM close-range auto-acquisition modes (boresight/vertical/wide) and IR WVR employment for targets inside minimum BVR range (FR-018) in `src/sim/radar/acm.ts`, `src/sim/radar/modes.ts`, and `src/sim/weapons/engagement.ts`
 
 **Checkpoint**: The full two-sided intercept loop works — engage hostiles, respect ROE, and defend to survive.
 

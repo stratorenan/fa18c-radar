@@ -178,3 +178,54 @@ export function drawTrack(
   }
   ctx.restore();
 }
+
+/** The AMRAAM dynamic-launch-zone (DLZ) staple with an Rne tick and a target-range caret. */
+export function drawDlz(
+  ctx: Ctx,
+  x: number,
+  yRmax: number,
+  yRne: number,
+  yRmin: number,
+  yTgt: number,
+  theme: Theme,
+): void {
+  ctx.save();
+  ctx.strokeStyle = theme.amber;
+  ctx.lineWidth = theme.lineMed;
+  ctx.beginPath();
+  ctx.moveTo(x, yRmax);
+  ctx.lineTo(x, yRmin);
+  ctx.moveTo(x - 4, yRmax);
+  ctx.lineTo(x + 4, yRmax);
+  ctx.moveTo(x - 4, yRmin);
+  ctx.lineTo(x + 4, yRmin);
+  ctx.stroke();
+  // No-escape tick.
+  ctx.lineWidth = theme.lineThick;
+  ctx.beginPath();
+  ctx.moveTo(x - 5, yRne);
+  ctx.lineTo(x + 1, yRne);
+  ctx.stroke();
+  // Target-range caret.
+  ctx.fillStyle = theme.amberBright;
+  ctx.beginPath();
+  ctx.moveTo(x + 3, yTgt - 4);
+  ctx.lineTo(x + 9, yTgt);
+  ctx.lineTo(x + 3, yTgt + 4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+/** Break-X over a target that is inside minimum range. */
+export function drawBreakX(ctx: Ctx, x: number, y: number, theme: Theme): void {
+  ctx.strokeStyle = theme.red;
+  ctx.lineWidth = theme.lineThick;
+  const s = 9;
+  ctx.beginPath();
+  ctx.moveTo(x - s, y - s);
+  ctx.lineTo(x + s, y + s);
+  ctx.moveTo(x + s, y - s);
+  ctx.lineTo(x - s, y + s);
+  ctx.stroke();
+}

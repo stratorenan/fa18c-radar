@@ -24,6 +24,11 @@ import {
   type TrackFile,
 } from './radar/tracks';
 import { resolveIdentity } from './identification';
+import { cloneLoadout, findWeapon, type WeaponState } from './weapons/weapon';
+import { computeWez, type Wez } from './weapons/wez';
+import { timeToImpactSec, killProbability, type Engagement } from './weapons/engagement';
+import { threatLevel, isWithinRwr, willLaunch } from './threats';
+import { ACM_MAX_RANGE_NM, inAcmCone, isAcmMode } from './radar/acm';
 import { integrate, type Aircraft } from './aircraft';
 import { applyBehavior } from './behaviors';
 import type { Scenario } from './scenario';
@@ -64,6 +69,10 @@ export interface World {
   scan: ScanState;
   bricks: Map<string, Brick[]>;
   tracks: Map<string, TrackFile>;
+  loadout: WeaponState[];
+  engagements: Engagement[];
+  engCounter: number;
+  hostileFired: Set<string>;
   detected: Set<string>;
   ended: 'WIN' | 'LOSE' | 'END' | null;
   events: SimEvent[];
@@ -101,6 +110,10 @@ export function createWorld(scenario: Scenario, seed: number): World {
     scan: initialScan(radar),
     bricks: new Map(),
     tracks: new Map(),
+    loadout: cloneLoadout(scenario.ownship.loadout),
+    engagements: [],
+    engCounter: 0,
+    hostileFired: new Set(),
     detected: new Set(),
     ended: null,
     events: [],
@@ -294,6 +307,195 @@ function interrogate(world: World): void {
   world.events.push({ kind: 'ID_RESOLVED', trackId: tr.trackId, idState: tr.idState });
 }
 
+// ----------------------------------------------------------------------------
+// Weapons & threats
+// ----------------------------------------------------------------------------
+
+function commitWeapon(world: World): void {
+  const targetTrackId = world.radar.lockedTrackId ?? world.radar.lsTrackId;
+  if (!targetTrackId) {
+    world.events.push({ kind: 'WARNING', code: 'WPN', message: 'No target designated' });
+    return;
+  }
+  const weapon = findWeapon(world.loadout, world.ownship.weaponSelectedId);
+  if (!weapon) {
+    world.events.push({ kind: 'WARNING', code: 'WPN', message: 'No weapon selected' });
+    return;
+  }
+  if (weapon.rounds <= 0) {
+    world.events.push({ kind: 'WARNING', code: 'WPN', message: `${weapon.name} winchester` });
+    return;
+  }
+  const tr = world.tracks.get(targetTrackId);
+  const ac = tr?.sourceAircraftId ? aircraftById(world, tr.sourceAircraftId) : undefined;
+  if (!tr || !ac || !ac.alive) {
+    world.events.push({ kind: 'WARNING', code: 'WPN', message: 'Invalid target' });
+    return;
+  }
+  const g = contactGeom(world, ac);
+  const wez = computeWez(weapon, g.rangeNm, g.closureKn);
+  if (!wez.shootCue) {
+    world.events.push({ kind: 'WARNING', code: 'WEZ', message: 'Out of envelope' });
+    return;
+  }
+  if (
+    weapon.supportRequirement === 'STT_TO_IMPACT' &&
+    !(world.radar.mode === 'STT' && world.radar.lockedTrackId === targetTrackId)
+  ) {
+    world.events.push({ kind: 'WARNING', code: 'WPN', message: 'STT lock required' });
+    return;
+  }
+  weapon.rounds -= 1;
+  const eng: Engagement = {
+    id: `E${++world.engCounter}`,
+    attacker: 'OWNSHIP',
+    weaponId: weapon.id,
+    guidance: weapon.guidance,
+    targetId: ac.id,
+    launchTime: world.time,
+    launchRangeNm: g.rangeNm,
+    launchInRne: g.rangeNm <= wez.rNeNm,
+    bearingDeg: g.relAzDeg,
+    ttiSec: timeToImpactSec(g.rangeNm, g.closureKn),
+    state: weapon.supportRequirement === 'STT_TO_IMPACT' ? 'SUPPORTING' : 'LAUNCHED',
+    roeViolation: ac.allegiance !== 'HOSTILE',
+  };
+  world.engagements.push(eng);
+  world.events.push({
+    kind: 'WEAPON_LAUNCHED',
+    engagementId: eng.id,
+    weaponId: weapon.id,
+    targetTrackId,
+  });
+}
+
+function acmAcquire(world: World): void {
+  let best: { ac: Aircraft; range: number } | null = null;
+  for (const ac of world.aircraft) {
+    if (!ac.alive) continue;
+    const g = contactGeom(world, ac);
+    if (g.rangeNm > ACM_MAX_RANGE_NM) continue;
+    if (!inAcmCone(world.radar.mode, g.relAzDeg, g.elevDeg)) continue;
+    if (!best || g.rangeNm < best.range) best = { ac, range: g.rangeNm };
+  }
+  if (!best) return;
+  if (!world.detected.has(best.ac.id)) {
+    world.detected.add(best.ac.id);
+    world.events.push({ kind: 'CONTACT_DETECTED', trackId: best.ac.id });
+  }
+  lockSTT(world, upsertTrack(world, best.ac));
+}
+
+function generateThreats(world: World): void {
+  for (const ac of world.aircraft) {
+    if (ac.allegiance !== 'HOSTILE' || !ac.alive || world.hostileFired.has(ac.id)) continue;
+    const g = contactGeom(world, ac);
+    if (!willLaunch(g.rangeNm)) continue;
+    world.hostileFired.add(ac.id);
+    const eng: Engagement = {
+      id: `H${++world.engCounter}`,
+      attacker: 'HOSTILE',
+      weaponId: 'aa-missile',
+      guidance: 'ACTIVE',
+      targetId: 'OWNSHIP',
+      launchTime: world.time,
+      launchRangeNm: g.rangeNm,
+      launchInRne: g.rangeNm <= 12,
+      bearingDeg: g.relAzDeg,
+      ttiSec: timeToImpactSec(g.rangeNm, Math.max(g.closureKn, 300)),
+      state: 'LAUNCHED',
+      roeViolation: false,
+    };
+    world.engagements.push(eng);
+    world.events.push({ kind: 'THREAT_WARNING', bearingDeg: g.relAzDeg, level: 'LAUNCH' });
+    world.events.push({
+      kind: 'INCOMING_MISSILE',
+      engagementId: eng.id,
+      bearingDeg: g.relAzDeg,
+      ttiSec: eng.ttiSec,
+    });
+  }
+}
+
+function stepEngagements(world: World, dtSec: number): void {
+  for (const e of world.engagements) {
+    if (e.state !== 'LAUNCHED' && e.state !== 'SUPPORTING') continue;
+    if (e.attacker === 'OWNSHIP') {
+      const ac = aircraftById(world, e.targetId);
+      if (!ac || !ac.alive) {
+        e.state = 'ABORTED';
+        continue;
+      }
+      if (e.guidance === 'SEMI_ACTIVE') {
+        const supported = world.radar.mode === 'STT' && world.radar.lockedTrackId === e.targetId;
+        if (!supported) {
+          e.state = 'TERMINAL_MISS';
+          world.events.push({
+            kind: 'ENGAGEMENT_ASSESSED',
+            engagementId: e.id,
+            result: 'MISS',
+            roeViolation: e.roeViolation,
+          });
+          continue;
+        }
+      }
+      e.ttiSec -= dtSec;
+      if (e.ttiSec <= 0) {
+        const hit = world.rng() < killProbability(e.launchInRne, false);
+        if (hit) {
+          ac.alive = false;
+          if (world.tracks.has(ac.id)) dropTrack(world, ac.id, 'KILLED');
+          e.state = 'TERMINAL_HIT';
+        } else {
+          e.state = 'TERMINAL_MISS';
+        }
+        world.events.push({
+          kind: 'ENGAGEMENT_ASSESSED',
+          engagementId: e.id,
+          result: hit ? 'HIT' : 'MISS',
+          roeViolation: e.roeViolation,
+        });
+      }
+    } else {
+      // Hostile missile inbound on ownship.
+      if (world.ownship.maneuver === 'NOTCH') {
+        e.state = 'TERMINAL_MISS'; // defeated by the notch
+        continue;
+      }
+      e.ttiSec -= dtSec * (world.ownship.maneuver === 'EXTEND' ? 0.85 : 1);
+      if (e.ttiSec <= 0) {
+        const defending = world.ownship.maneuver === 'EXTEND';
+        const hit = world.rng() < killProbability(e.launchInRne, defending);
+        if (hit) {
+          world.ownship.alive = false;
+          world.events.push({ kind: 'OWNSHIP_HIT', engagementId: e.id });
+          world.ended = 'LOSE';
+          world.events.push({ kind: 'SCENARIO_ENDED', outcome: 'LOSE' });
+          e.state = 'TERMINAL_HIT';
+        } else {
+          e.state = 'TERMINAL_MISS';
+        }
+      }
+    }
+  }
+  world.engagements = world.engagements.filter(
+    (e) => e.state === 'LAUNCHED' || e.state === 'SUPPORTING',
+  );
+}
+
+function ownshipWez(world: World): Wez | null {
+  const targetTrackId = world.radar.lockedTrackId ?? world.radar.lsTrackId;
+  const weapon = findWeapon(world.loadout, world.ownship.weaponSelectedId);
+  if (!targetTrackId || !weapon) return null;
+  const tr = world.tracks.get(targetTrackId);
+  const ac = tr?.sourceAircraftId ? aircraftById(world, tr.sourceAircraftId) : undefined;
+  if (!tr || !ac || !ac.alive) return null;
+  const g = contactGeom(world, ac);
+  const wez = computeWez(weapon, g.rangeNm, g.closureKn);
+  const idOk = tr.idState === 'HOSTILE' || !world.scenario.roe.requirePositiveId;
+  return { ...wez, shootCue: wez.shootCue && idOk };
+}
+
 function applyCommand(world: World, cmd: Command): void {
   switch (cmd.kind) {
     case 'SET_MODE':
@@ -309,6 +511,14 @@ function applyCommand(world: World, cmd: Command): void {
     }
     case 'SET_MANEUVER':
       world.ownship.maneuver = cmd.maneuver;
+      // Defensive tradeoff: beaming to defend breaks an active STT lock.
+      if (cmd.maneuver === 'NOTCH' && world.radar.mode === 'STT') breakLock(world, 'NOTCH');
+      break;
+    case 'SELECT_WEAPON':
+      if (findWeapon(world.loadout, cmd.weaponId)) world.ownship.weaponSelectedId = cmd.weaponId;
+      break;
+    case 'COMMIT_WEAPON':
+      commitWeapon(world);
       break;
     case 'DESIGNATE':
       designate(world);
@@ -323,7 +533,6 @@ function applyCommand(world: World, cmd: Command): void {
       interrogate(world);
       break;
     default:
-      // Weapons commands are implemented in later phases.
       break;
   }
 }
@@ -359,8 +568,10 @@ export function step(world: World, dtSec: number, commands: Command[]): SimEvent
     integrate(ac, dtSec);
   }
 
-  // Antenna sweep + detection (search modes). STT is dedicated and handled below.
-  if (world.radar.mode !== 'STT') {
+  // Sensor update: ACM auto-acquisition, or volume search (RWS/TWS). STT handled below.
+  if (isAcmMode(world.radar.mode)) {
+    acmAcquire(world);
+  } else if (world.radar.mode !== 'STT') {
     const sweep = advanceScan(world.scan, world.radar, dtSec);
     const own = world.ownship.pos;
     for (const ac of world.aircraft) {
@@ -433,6 +644,20 @@ export function step(world: World, dtSec: number, commands: Command[]): SimEvent
     }
   }
   for (const id of toDrop) dropTrack(world, id, 'COAST');
+
+  // Weapons & threats: hostiles shoot back, missiles fly, outcomes resolve.
+  generateThreats(world);
+  stepEngagements(world, dtSec);
+
+  // Win when every hostile is down.
+  if (!world.ended) {
+    const hadHostiles = world.aircraft.some((a) => a.allegiance === 'HOSTILE');
+    const anyHostileAlive = world.aircraft.some((a) => a.allegiance === 'HOSTILE' && a.alive);
+    if (hadHostiles && !anyHostileAlive) {
+      world.ended = 'WIN';
+      world.events.push({ kind: 'SCENARIO_ENDED', outcome: 'WIN' });
+    }
+  }
 
   // Age and expire bricks.
   for (const [id, list] of world.bricks) {
@@ -510,6 +735,21 @@ export function view(world: World): ViewModel {
     });
   }
 
+  const wezVm = ownshipWez(world);
+  const rwr: { bearingDeg: number; level: 'SEARCH' | 'LOCK' | 'LAUNCH' }[] = [];
+  for (const ac of world.aircraft) {
+    if (ac.allegiance !== 'HOSTILE' || !ac.alive) continue;
+    const g = contactGeom(world, ac);
+    if (!isWithinRwr(g.rangeNm)) continue;
+    rwr.push({ bearingDeg: g.relAzDeg, level: threatLevel(g.rangeNm, false) });
+  }
+  const incoming = world.engagements
+    .filter((e) => e.attacker === 'HOSTILE')
+    .map((e) => ({ engagementId: e.id, bearingDeg: e.bearingDeg, ttiSec: e.ttiSec }));
+  const engagements = world.engagements
+    .filter((e) => e.attacker === 'OWNSHIP')
+    .map((e) => ({ engagementId: e.id, ttiSec: e.ttiSec, targetTrackId: e.targetId }));
+
   return {
     time: world.time,
     radar: {
@@ -527,15 +767,27 @@ export function view(world: World): ViewModel {
     },
     rawReturns,
     tracks,
-    wez: null,
-    rwr: [],
-    incoming: [],
-    engagements: [],
+    wez: wezVm
+      ? {
+          shootCue: wezVm.shootCue,
+          breakX: wezVm.breakX,
+          rMaxNm: wezVm.rMaxNm,
+          rNeNm: wezVm.rNeNm,
+          rMinNm: wezVm.rMinNm,
+        }
+      : null,
+    rwr,
+    incoming,
+    engagements,
     ownship: {
       headingDeg: world.ownship.headingDeg,
       speedKn: world.ownship.speedKn,
       maneuver: world.ownship.maneuver,
       weaponSelectedId: world.ownship.weaponSelectedId,
+      weaponLabel: (() => {
+        const w = findWeapon(world.loadout, world.ownship.weaponSelectedId);
+        return w ? `${w.name} ${w.rounds}` : null;
+      })(),
       alive: world.ownship.alive,
     },
     objectives: world.scenario.objectives.map((o) => ({ id: o.id, label: o.type, passed: false })),
