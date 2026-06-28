@@ -110,6 +110,19 @@
         padding-left: 20px;
         margin: 8px 0;
       }
+      /* main-menu category buttons (Training / Missions) */
+      #overlay .cat-btn {
+        padding: 16px;
+        gap: 5px;
+      }
+      #overlay .cat-btn .name {
+        font-size: 26px;
+      }
+      #overlay .cat-btn .blurb {
+        font-size: 16px;
+        color: #8fd0a0;
+        letter-spacing: 0.5px;
+      }
       /* mission option buttons */
       #overlay .missions {
         display: flex;
@@ -232,6 +245,52 @@
         font-size: clamp(7px, 0.95vw, 11px);
         letter-spacing: 4px;
         color: #e8a13a;
+      }
+      /* Title / start screen (shown before the main menu). */
+      #overlay .start {
+        text-align: center;
+        padding: 0 24px;
+        pointer-events: none;
+      }
+      #overlay .start .logo {
+        font-family: 'Press Start 2P', monospace;
+        color: #9fe6a0;
+        text-shadow:
+          0 0 12px rgba(95, 174, 95, 0.6),
+          0 0 30px rgba(95, 174, 95, 0.35);
+      }
+      #overlay .start .logo .top {
+        display: block;
+        font-size: clamp(40px, 9vw, 104px);
+        letter-spacing: 6px;
+        line-height: 1.05;
+      }
+      #overlay .start .logo .bottom {
+        display: block;
+        font-size: clamp(16px, 3.6vw, 44px);
+        letter-spacing: 10px;
+        margin-top: 20px;
+        color: #7fc98c;
+      }
+      #overlay .start .start-sub {
+        font-family: 'Press Start 2P', monospace;
+        font-size: clamp(8px, 1.1vw, 13px);
+        letter-spacing: 4px;
+        color: #e8a13a;
+        margin: 26px 0 0;
+      }
+      #overlay .start .prompt {
+        font-family: 'Press Start 2P', monospace;
+        font-size: clamp(10px, 1.6vw, 18px);
+        letter-spacing: 3px;
+        color: #9fe6a0;
+        margin: 64px 0 0;
+        animation: blink 1.15s steps(1, end) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
       }
     </style>
   </head>

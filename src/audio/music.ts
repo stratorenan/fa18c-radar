@@ -54,12 +54,18 @@ export function createMusic(enabled: boolean): Music {
   let ready = false;
   let on = enabled;
   let desired: string | null = null;
+  let loaded: string | null = null;
   let userGestured = false;
   let gestureArmed = false;
 
   function startDesired(): void {
     if (!on || !ready || !player || !desired) return;
-    player.loadVideoById(desired);
+    // Only (re)load when the track actually changes, so re-entering a screen
+    // with the same track keeps playing instead of restarting from zero.
+    if (loaded !== desired) {
+      player.loadVideoById(desired);
+      loaded = desired;
+    }
     player.setVolume(VOLUME);
     if (userGestured) player.unMute();
     else player.mute();
@@ -173,6 +179,7 @@ export function createMusic(enabled: boolean): Music {
     },
     stop() {
       desired = null;
+      loaded = null;
       player?.stopVideo();
     },
   };
