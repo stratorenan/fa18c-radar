@@ -19,11 +19,11 @@ describe('scope geometry inverse (mouse TDC)', () => {
     }
   });
 
-  it('maps the scope-box corners to the azimuth/range extents', () => {
+  it('maps the inner scan-area corners to the azimuth/range extents', () => {
     const geo = makeGeo(canvas, vmWith(20, 80));
-    expect(geo.invX(geo.left)).toBeCloseTo(-20, 6);
-    expect(geo.invX(geo.right)).toBeCloseTo(20, 6);
-    expect(geo.invY(geo.bottom)).toBeCloseTo(0, 6);
-    expect(geo.invY(geo.top)).toBeCloseTo(80, 6);
+    expect(geo.invX(geo.iLeft)).toBeCloseTo(-20, 6);
+    expect(geo.invX(geo.iRight)).toBeCloseTo(20, 6);
+    expect(geo.invY(geo.iBottom)).toBeCloseTo(0, 6);
+    expect(geo.invY(geo.iTop)).toBeCloseTo(80, 6);
   });
 });

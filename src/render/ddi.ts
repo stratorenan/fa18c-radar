@@ -16,6 +16,23 @@ function roundRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: numb
   ctx.closePath();
 }
 
+/** Brighter L-shaped brackets at the four corners of the inner scan rectangle. */
+function drawCornerBrackets(ctx: Ctx, geo: ScopeGeo): void {
+  const s = 22;
+  ctx.strokeStyle = theme.frame;
+  ctx.lineWidth = theme.lineThick;
+  ctx.beginPath();
+  // Top-left.
+  ctx.moveTo(geo.iLeft, geo.iTop + s); ctx.lineTo(geo.iLeft, geo.iTop); ctx.lineTo(geo.iLeft + s, geo.iTop);
+  // Top-right.
+  ctx.moveTo(geo.iRight - s, geo.iTop); ctx.lineTo(geo.iRight, geo.iTop); ctx.lineTo(geo.iRight, geo.iTop + s);
+  // Bottom-left.
+  ctx.moveTo(geo.iLeft, geo.iBottom - s); ctx.lineTo(geo.iLeft, geo.iBottom); ctx.lineTo(geo.iLeft + s, geo.iBottom);
+  // Bottom-right.
+  ctx.moveTo(geo.iRight - s, geo.iBottom); ctx.lineTo(geo.iRight, geo.iBottom); ctx.lineTo(geo.iRight, geo.iBottom - s);
+  ctx.stroke();
+}
+
 export function drawFrame(ctx: Ctx, geo: ScopeGeo, vm: ViewModel): void {
   // Bezel.
   ctx.fillStyle = theme.bezel;
@@ -79,19 +96,25 @@ export function drawFrame(ctx: Ctx, geo: ScopeGeo, vm: ViewModel): void {
   roundRect(ctx, geo.left - 6, geo.top - 6, geo.width + 12, geo.height + 12, 14);
   ctx.stroke();
 
+  // Inner scan rectangle (the "scope within the screen") with corner brackets.
+  ctx.strokeStyle = theme.frame;
+  ctx.lineWidth = theme.lineThin;
+  ctx.strokeRect(geo.iLeft, geo.iTop, geo.iWidth, geo.iHeight);
+  drawCornerBrackets(ctx, geo);
+
   // Faint center azimuth reference.
   ctx.save();
   ctx.globalAlpha = 0.35;
   ctx.strokeStyle = theme.greenDim;
   ctx.setLineDash([4, 6]);
   ctx.beginPath();
-  ctx.moveTo(geo.cx, geo.top);
-  ctx.lineTo(geo.cx, geo.bottom);
+  ctx.moveTo(geo.icx, geo.iTop);
+  ctx.lineTo(geo.icx, geo.iBottom);
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.restore();
 
-  // Range gridlines + numerals (left edge).
+  // Range gridlines (inside the scan area) + numerals (just left of it).
   for (let i = 0; i <= 4; i++) {
     const frac = i / 4;
     const r = geo.rangeScale * frac;
@@ -100,21 +123,21 @@ export function drawFrame(ctx: Ctx, geo: ScopeGeo, vm: ViewModel): void {
     ctx.globalAlpha = i === 0 || i === 4 ? 0.5 : 0.22;
     ctx.strokeStyle = theme.greenDim;
     ctx.beginPath();
-    ctx.moveTo(geo.left, y);
-    ctx.lineTo(geo.right, y);
+    ctx.moveTo(geo.iLeft, y);
+    ctx.lineTo(geo.iRight, y);
     ctx.stroke();
     ctx.restore();
-    label(ctx, String(Math.round(r)), geo.left - 10, y + 4, theme.textDim, theme, 'right', theme.fontSmall);
+    if (i > 0) label(ctx, String(Math.round(r)), geo.iLeft + 6, y + 16, theme.textDim, theme, 'left', theme.fontSmall);
   }
 
-  // Azimuth ticks (top edge).
+  // Azimuth ticks (top edge of the scan area).
   for (let k = -2; k <= 2; k++) {
     const az = (k / 2) * geo.azHalf;
     const x = geo.x(az);
     ctx.strokeStyle = theme.greenDim;
     ctx.beginPath();
-    ctx.moveTo(x, geo.top);
-    ctx.lineTo(x, geo.top - 7);
+    ctx.moveTo(x, geo.iTop);
+    ctx.lineTo(x, geo.iTop - 7);
     ctx.stroke();
   }
 
@@ -127,16 +150,12 @@ export function drawFrame(ctx: Ctx, geo: ScopeGeo, vm: ViewModel): void {
   }
   label(ctx, 'MED', geo.left + 8, geo.bottom - 10, theme.green, theme, 'left');
 
-  // Range scale max / min inside the right edge.
-  label(ctx, String(geo.rangeScale), geo.right - 10, geo.top + 16, theme.green, theme, 'right', theme.fontSmall);
-  label(ctx, '0', geo.right - 10, geo.bottom - 8, theme.green, theme, 'right', theme.fontSmall);
-
-  // Antenna elevation readout (right side).
+  // Antenna elevation readout (bottom-right margin corner).
   label(
     ctx,
     `EL ${vm.radar.antennaElevDeg >= 0 ? '+' : ''}${vm.radar.antennaElevDeg.toFixed(0)}°`,
     geo.right - 10,
-    (geo.top + geo.bottom) / 2,
+    geo.bottom - 10,
     theme.amber,
     theme,
     'right',

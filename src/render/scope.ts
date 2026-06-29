@@ -25,6 +25,7 @@ type Ctx = CanvasRenderingContext2D;
 export interface ScopeGeo {
   canvasW: number;
   canvasH: number;
+  // Outer display screen (green phosphor area; labels live around its inner edges).
   left: number;
   top: number;
   right: number;
@@ -32,6 +33,14 @@ export interface ScopeGeo {
   width: number;
   height: number;
   cx: number;
+  // Inner scan area (bracketed rectangle the radar picture is drawn into).
+  iLeft: number;
+  iTop: number;
+  iRight: number;
+  iBottom: number;
+  iWidth: number;
+  iHeight: number;
+  icx: number;
   azHalf: number;
   rangeScale: number;
   x(relAzDeg: number): number;
@@ -48,6 +57,18 @@ export function makeGeo(canvas: HTMLCanvasElement, vm: ViewModel): ScopeGeo {
   const width = right - left;
   const height = bottom - top;
   const cx = (left + right) / 2;
+  // Inset the scan area so button/scale labels sit in the margin, outside it.
+  const mL = 62;
+  const mR = 62;
+  const mT = 58;
+  const mB = 40;
+  const iLeft = left + mL;
+  const iTop = top + mT;
+  const iRight = right - mR;
+  const iBottom = bottom - mB;
+  const iWidth = iRight - iLeft;
+  const iHeight = iBottom - iTop;
+  const icx = (iLeft + iRight) / 2;
   const azHalf = vm.radar.azHalfWidthDeg;
   const rangeScale = vm.radar.rangeScaleNm;
   return {
@@ -60,12 +81,19 @@ export function makeGeo(canvas: HTMLCanvasElement, vm: ViewModel): ScopeGeo {
     width,
     height,
     cx,
+    iLeft,
+    iTop,
+    iRight,
+    iBottom,
+    iWidth,
+    iHeight,
+    icx,
     azHalf,
     rangeScale,
-    x: (relAz: number) => left + ((relAz + azHalf) / (2 * azHalf)) * width,
-    y: (r: number) => bottom - (r / rangeScale) * height,
-    invX: (px: number) => ((px - left) / width) * (2 * azHalf) - azHalf,
-    invY: (py: number) => ((bottom - py) / height) * rangeScale,
+    x: (relAz: number) => iLeft + ((relAz + azHalf) / (2 * azHalf)) * iWidth,
+    y: (r: number) => iBottom - (r / rangeScale) * iHeight,
+    invX: (px: number) => ((px - iLeft) / iWidth) * (2 * azHalf) - azHalf,
+    invY: (py: number) => ((iBottom - py) / iHeight) * rangeScale,
   };
 }
 
@@ -85,7 +113,7 @@ export function screenToRadar(
   const px = ((clientX - rect.left) * canvas.width) / rect.width;
   const py = ((clientY - rect.top) * canvas.height) / rect.height;
   const geo = makeGeo(canvas, vm);
-  if (px < geo.left || px > geo.right || py < geo.top || py > geo.bottom) return null;
+  if (px < geo.iLeft || px > geo.iRight || py < geo.iTop || py > geo.iBottom) return null;
   return { rangeNm: geo.invY(py), azimuthDeg: geo.invX(px) };
 }
 
@@ -125,14 +153,14 @@ export function renderScope(
   drawFrame(ctx, geo, vm);
   drawMfd(ctx, geo, vm);
 
-  // Clip contacts/cursor to the scope box.
+  // Clip contacts/cursor to the inner scan area.
   ctx.save();
   ctx.beginPath();
-  ctx.rect(geo.left, geo.top, geo.width, geo.height);
+  ctx.rect(geo.iLeft, geo.iTop, geo.iWidth, geo.iHeight);
   ctx.clip();
 
   // Scan line.
-  drawScanLine(ctx, geo.x(vm.radar.scanAzimuthDeg), geo.top, geo.bottom, theme);
+  drawScanLine(ctx, geo.x(vm.radar.scanAzimuthDeg), geo.iTop, geo.iBottom, theme);
 
   // Search returns (RWS).
   ctx.save();
@@ -193,11 +221,11 @@ export function renderScope(
 
   ctx.restore(); // unclip
 
-  // Antenna elevation caret at the top center.
-  drawElevCaret(ctx, geo.cx, geo.top - 2, vm.radar.antennaElevDeg.toFixed(0), theme);
+  // Antenna elevation caret at the top center of the scan area.
+  drawElevCaret(ctx, geo.icx, geo.iTop - 2, vm.radar.antennaElevDeg.toFixed(0), theme);
 
   // Ownship.
-  drawOwnship(ctx, geo.cx, geo.bottom + 2, theme);
+  drawOwnship(ctx, geo.icx, geo.iBottom + 2, theme);
 
   // Radar-warning + incoming-missile cues.
   drawRwr(ctx, geo, vm);
@@ -207,7 +235,7 @@ export function renderScope(
 
   // Tutorial hint.
   if (status.hint) {
-    label(ctx, status.hint, geo.cx, geo.top + 62, theme.amberBright, theme, 'center');
+    label(ctx, status.hint, geo.icx, geo.iTop + 22, theme.amberBright, theme, 'center');
   }
 
   // Legend overlay.
