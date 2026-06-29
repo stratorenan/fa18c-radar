@@ -100,7 +100,9 @@ function knob(ctx: Ctx, x: number, y: number, text: string): void {
 }
 
 export function drawMfd(ctx: Ctx, geo: ScopeGeo, vm: ViewModel): void {
+  let bi = 0;
   for (const b of mfdButtons(geo, vm)) {
+    bi++;
     const pressed = isPressed(b.action);
     // Physical pushbutton: identical raised look at rest; pressed = recessed + brighter.
     ctx.fillStyle = pressed ? theme.greenDim : '#0a1a10';
@@ -115,6 +117,8 @@ export function drawMfd(ctx: Ctx, geo: ScopeGeo, vm: ViewModel): void {
     ctx.strokeStyle = pressed ? theme.green : theme.greenDim;
     ctx.lineWidth = theme.lineThin;
     ctx.stroke();
+    // TEMP(test): number every button 1..20 inside the cap — remove when done.
+    label(ctx, String(bi), b.x + b.w / 2, b.y + b.h / 2 + 9, theme.amberBright, theme, 'center', theme.fontLarge);
     if (!b.label) continue;
     // On-screen label, tucked just inside the edge next to the button.
     const c = pressed ? theme.greenBright : theme.green;
