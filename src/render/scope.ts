@@ -16,7 +16,7 @@ import {
 import { drawRwr } from './rwr';
 import { drawLegend } from './legend';
 import { drawCrt } from './crt';
-import { drawMfd, mfdButtonAt, type MfdAction } from './mfd';
+import { drawMfd, mfdButtonAt } from './mfd';
 import type { ViewModel } from '../sim/types';
 
 type Ctx = CanvasRenderingContext2D;
@@ -123,12 +123,12 @@ export function screenToMfd(
   vm: ViewModel,
   clientX: number,
   clientY: number,
-): MfdAction | null {
+): number | null {
   const rect = canvas.getBoundingClientRect();
   if (rect.width === 0 || rect.height === 0) return null;
   const px = ((clientX - rect.left) * canvas.width) / rect.width;
   const py = ((clientY - rect.top) * canvas.height) / rect.height;
-  return mfdButtonAt(makeGeo(canvas, vm), vm, px, py);
+  return mfdButtonAt(makeGeo(canvas, vm), px, py);
 }
 
 export interface ScopeStatus {

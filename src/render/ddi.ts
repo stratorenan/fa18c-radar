@@ -142,20 +142,21 @@ export function drawFrame(ctx: Ctx, geo: ScopeGeo, vm: ViewModel): void {
   }
 
   // Corner labels (inside the screen, like the reference).
+  // Mode is shown big in the top-left corner (authentic DDI); bars now live on
+  // button 1, so only the azimuth width is annotated here.
   label(ctx, vm.radar.mode, geo.left + 8, geo.top + 18, theme.greenBright, theme, 'left', theme.fontLarge);
-  label(ctx, `${vm.radar.bars}B`, geo.left + 70, geo.top + 16, theme.green, theme, 'left');
-  label(ctx, `±${vm.radar.azHalfWidthDeg}°`, geo.left + 110, geo.top + 16, theme.green, theme, 'left');
+  label(ctx, `±${vm.radar.azHalfWidthDeg}°`, geo.left + 90, geo.top + 16, theme.green, theme, 'left');
   if (vm.ownship.weaponLabel) {
     label(ctx, vm.ownship.weaponLabel, geo.right - 8, geo.top + 16, theme.green, theme, 'right');
   }
   label(ctx, 'MED', geo.left + 8, geo.bottom - 10, theme.green, theme, 'left');
 
-  // Antenna elevation readout (bottom-right margin corner).
+  // Antenna elevation readout (mid-right inner edge; clear of button 11's label).
   label(
     ctx,
     `EL ${vm.radar.antennaElevDeg >= 0 ? '+' : ''}${vm.radar.antennaElevDeg.toFixed(0)}°`,
-    geo.right - 10,
-    geo.bottom - 10,
+    geo.iRight - 8,
+    (geo.iTop + geo.iBottom) / 2,
     theme.amber,
     theme,
     'right',

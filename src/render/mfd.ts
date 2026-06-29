@@ -1,4 +1,17 @@
-/** MFD bezel pushbuttons (20, 5 per side) + BRT/CONT knobs. Authentic F/A-18 DDI layout. */
+/**
+ * MFD bezel pushbuttons (20, 5 per side) + BRT/CONT knobs.
+ *
+ * Buttons are numbered 1-20 clockwise from the top-left, matching the F/A-18 DDI:
+ *   top    1-5   (left → right)
+ *   right  6-10  (top → bottom)
+ *   bottom 11-15 (right → left)
+ *   left   16-20 (bottom → top)
+ *
+ * Functions are bound by button NUMBER in DEFS below, so buttons can be defined
+ * incrementally. A button with no entry renders only its number (dim) and does
+ * nothing when clicked. Defined buttons additionally show a function label tucked
+ * just inside the screen edge next to the button.
+ */
 import { theme } from './theme';
 import { label } from './symbology';
 import type { ScopeGeo } from './scope';
@@ -6,16 +19,26 @@ import type { ViewModel } from '../sim/types';
 
 type Ctx = CanvasRenderingContext2D;
 
-export type MfdAction =
-  | 'RWS' | 'TWS' | 'RNG_DN' | 'RNG_UP' | 'BARS'
-  | 'AZ_DN' | 'AZ_UP' | 'AUTO' | 'HITS' | 'DT2'
-  | 'ID' | 'WPN' | 'FIRE';
+export type MfdAction = 'BARS' | 'MODE' | 'RNG_UP' | 'RNG_DN';
 
 type Side = 'top' | 'bottom' | 'left' | 'right';
 
+interface MfdDef {
+  action: MfdAction;
+  /** Dynamic on-screen label for the button (reflects current radar state). */
+  label: (vm: ViewModel) => string;
+}
+
+/** Button-number → function map. Extend as more buttons are defined. */
+const DEFS: Record<number, MfdDef> = {
+  1: { action: 'BARS', label: (vm) => `${vm.radar.bars}B` },
+  11: { action: 'MODE', label: (vm) => vm.radar.mode },
+  16: { action: 'RNG_DN', label: () => 'RNG-' },
+  17: { action: 'RNG_UP', label: () => 'RNG+' },
+};
+
 export interface MfdButton {
-  action: MfdAction | null; // null = inert/decorative pushbutton
-  label: string;
+  number: number; // DDI bezel number, clockwise from top-left (1-20)
   side: Side;
   x: number;
   y: number;
@@ -24,64 +47,48 @@ export interface MfdButton {
 }
 
 const SQ = 60; // square pushbutton edge
-const PRESS_MS = 180; // how long the momentary pressed look lasts
+const PRESS_MS = 180; // momentary pressed-flash duration
 
-// These are physical (analog) pushbuttons: they have no persistent on/off state,
-// only a brief mechanical "pressed" flash when clicked. State is shown by the
-// on-screen labels/HUD, not by the buttons themselves.
-const pressedUntil = new Map<MfdAction, number>();
+// Physical (analog) pushbuttons: no persistent on/off state, only a brief
+// mechanical pressed flash on click. State is shown by the on-screen labels.
+const pressedUntil = new Map<number, number>();
 
 /** Flash a button as momentarily pressed (called from the click handler). */
-export function flashMfd(a: MfdAction): void {
-  pressedUntil.set(a, performance.now() + PRESS_MS);
+export function flashMfd(n: number): void {
+  pressedUntil.set(n, performance.now() + PRESS_MS);
 }
 
-function isPressed(a: MfdAction | null): boolean {
-  if (!a) return false;
-  const t = pressedUntil.get(a);
+function isPressed(n: number): boolean {
+  const t = pressedUntil.get(n);
   return t !== undefined && performance.now() < t;
 }
 
-/** 20 bezel pushbuttons (5/side); functional ones carry an action + on-screen label. */
-export function mfdButtons(geo: ScopeGeo, vm: ViewModel): MfdButton[] {
-  const r = vm.radar;
-  const btns: MfdButton[] = [];
+/** The function action bound to a button number, or null if undefined. */
+export function mfdActionFor(n: number): MfdAction | null {
+  return DEFS[n]?.action ?? null;
+}
+
+/** The 20 bezel pushbuttons with their DDI numbers and canvas-space rectangles. */
+export function mfdButtons(geo: ScopeGeo): MfdButton[] {
   const slot = (a: number, b: number, i: number): number => a + ((i + 0.5) / 5) * (b - a);
-
-  const top: { action: MfdAction | null; label: string }[] = [
-    { action: 'RWS', label: 'RWS' },
-    { action: 'TWS', label: 'TWS' },
-    { action: null, label: 'STT' },
-    { action: 'BARS', label: `${r.bars}B` },
-    { action: null, label: '' },
-  ];
-  top.forEach((b, i) => btns.push({ ...b, side: 'top', w: SQ, h: SQ, x: slot(geo.left, geo.right, i) - SQ / 2, y: geo.top / 2 - SQ / 2 }));
-  const bottom: { action: MfdAction | null; label: string }[] = [
-    { action: null, label: '' },
-    { action: 'ID', label: 'ID' },
-    { action: 'WPN', label: 'WPN' },
-    { action: 'FIRE', label: 'FIRE' },
-    { action: null, label: '' },
-  ];
-  bottom.forEach((b, i) => btns.push({ ...b, side: 'bottom', w: SQ, h: SQ, x: slot(geo.left, geo.right, i) - SQ / 2, y: (geo.bottom + geo.canvasH) / 2 - SQ / 2 }));
-
-  const left: { action: MfdAction | null; label: string }[] = [
-    { action: 'RNG_UP', label: 'RNG+' },
-    { action: 'RNG_DN', label: 'RNG-' },
-    { action: null, label: '' },
-    { action: 'HITS', label: 'HITS' },
-    { action: 'DT2', label: 'DT2' },
-  ];
-  left.forEach((b, i) => btns.push({ ...b, side: 'left', w: SQ, h: SQ, x: geo.left / 2 - SQ / 2, y: slot(geo.top, geo.bottom, i) - SQ / 2 }));
-  const right: { action: MfdAction | null; label: string }[] = [
-    { action: 'AZ_UP', label: 'AZ+' },
-    { action: 'AZ_DN', label: 'AZ-' },
-    { action: 'AUTO', label: r.scanCentering },
-    { action: null, label: '' },
-    { action: null, label: '' },
-  ];
-  right.forEach((b, i) => btns.push({ ...b, side: 'right', w: SQ, h: SQ, x: (geo.right + geo.canvasW) / 2 - SQ / 2, y: slot(geo.top, geo.bottom, i) - SQ / 2 }));
-  return btns;
+  const out: MfdButton[] = [];
+  // Top 1-5 (left → right).
+  for (let i = 0; i < 5; i++) {
+    out.push({ number: i + 1, side: 'top', x: slot(geo.left, geo.right, i) - SQ / 2, y: geo.top / 2 - SQ / 2, w: SQ, h: SQ });
+  }
+  // Right 6-10 (top → bottom).
+  for (let i = 0; i < 5; i++) {
+    out.push({ number: 6 + i, side: 'right', x: (geo.right + geo.canvasW) / 2 - SQ / 2, y: slot(geo.top, geo.bottom, i) - SQ / 2, w: SQ, h: SQ });
+  }
+  // Bottom 11-15 (right → left); visual slot i is left→right, so number = 15 - i.
+  for (let i = 0; i < 5; i++) {
+    out.push({ number: 15 - i, side: 'bottom', x: slot(geo.left, geo.right, i) - SQ / 2, y: (geo.bottom + geo.canvasH) / 2 - SQ / 2, w: SQ, h: SQ });
+  }
+  // Left 16-20 (bottom → top); visual slot i is top→bottom, so number = 20 - i.
+  for (let i = 0; i < 5; i++) {
+    out.push({ number: 20 - i, side: 'left', x: geo.left / 2 - SQ / 2, y: slot(geo.top, geo.bottom, i) - SQ / 2, w: SQ, h: SQ });
+  }
+  return out;
 }
 
 function knob(ctx: Ctx, x: number, y: number, text: string): void {
@@ -100,42 +107,43 @@ function knob(ctx: Ctx, x: number, y: number, text: string): void {
 }
 
 export function drawMfd(ctx: Ctx, geo: ScopeGeo, vm: ViewModel): void {
-  let bi = 0;
-  for (const b of mfdButtons(geo, vm)) {
-    bi++;
-    const pressed = isPressed(b.action);
+  for (const b of mfdButtons(geo)) {
+    const def = DEFS[b.number];
+    const pressed = isPressed(b.number);
     // Physical pushbutton: identical raised look at rest; pressed = recessed + brighter.
     ctx.fillStyle = pressed ? theme.greenDim : '#0a1a10';
     ctx.strokeStyle = pressed ? theme.greenBright : theme.greenDim;
     ctx.lineWidth = pressed ? theme.lineThick : theme.lineMed;
     ctx.fillRect(b.x, b.y, b.w, b.h);
     ctx.strokeRect(b.x, b.y, b.w, b.h);
-    // Center notch (mechanical detent).
+    // Mechanical centre detent.
     ctx.beginPath();
     if (b.side === 'top' || b.side === 'bottom') { ctx.moveTo(b.x + b.w / 2, b.y + 4); ctx.lineTo(b.x + b.w / 2, b.y + b.h - 4); }
     else { ctx.moveTo(b.x + 4, b.y + b.h / 2); ctx.lineTo(b.x + b.w - 4, b.y + b.h / 2); }
     ctx.strokeStyle = pressed ? theme.green : theme.greenDim;
     ctx.lineWidth = theme.lineThin;
     ctx.stroke();
-    // TEMP(test): number every button 1..20 inside the cap — remove when done.
-    label(ctx, String(bi), b.x + b.w / 2, b.y + b.h / 2 + 9, theme.amberBright, theme, 'center', theme.fontLarge);
-    if (!b.label) continue;
-    // On-screen label, tucked just inside the edge next to the button.
+
+    // Bezel button number in the cap (brighter when the button has a function).
+    label(ctx, String(b.number), b.x + b.w / 2, b.y + b.h / 2 + 9, def ? theme.amberBright : theme.textDim, theme, 'center', theme.fontLarge);
+    if (!def) continue;
+
+    // Function label, tucked just inside the screen edge next to the button.
+    const text = def.label(vm);
     const c = pressed ? theme.greenBright : theme.green;
-    if (b.side === 'top') label(ctx, b.label, b.x + b.w / 2, geo.top + 36, c, theme, 'center', theme.fontSmall);
-    else if (b.side === 'bottom') label(ctx, b.label, b.x + b.w / 2, geo.bottom - 8, c, theme, 'center', theme.fontSmall);
-    else if (b.side === 'left') label(ctx, b.label, geo.left + 6, b.y + b.h / 2 + 4, c, theme, 'left', theme.fontSmall);
-    else label(ctx, b.label, geo.right - 6, b.y + b.h / 2 + 4, c, theme, 'right', theme.fontSmall);
+    if (b.side === 'top') label(ctx, text, b.x + b.w / 2, geo.top + 36, c, theme, 'center', theme.fontSmall);
+    else if (b.side === 'bottom') label(ctx, text, b.x + b.w / 2, geo.bottom - 8, c, theme, 'center', theme.fontSmall);
+    else if (b.side === 'left') label(ctx, text, geo.left + 6, b.y + b.h / 2 + 4, c, theme, 'left', theme.fontSmall);
+    else label(ctx, text, geo.right - 6, b.y + b.h / 2 + 4, c, theme, 'right', theme.fontSmall);
   }
   knob(ctx, geo.left / 2, geo.bottom + 36, 'BRT');
   knob(ctx, (geo.right + geo.canvasW) / 2, geo.bottom + 36, 'CONT');
 }
 
-/** Hit-test a canvas-space point; returns the pressed action or null. */
-export function mfdButtonAt(geo: ScopeGeo, vm: ViewModel, px: number, py: number): MfdAction | null {
-  for (const b of mfdButtons(geo, vm)) {
-    if (!b.action) continue;
-    if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) return b.action;
+/** Hit-test a canvas-space point; returns the pressed button number or null. */
+export function mfdButtonAt(geo: ScopeGeo, px: number, py: number): number | null {
+  for (const b of mfdButtons(geo)) {
+    if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) return b.number;
   }
   return null;
 }
