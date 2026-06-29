@@ -305,19 +305,33 @@ function designate(world: World): void {
   if (mode === 'RWS') {
     const ac = nearestContactToCursor(world);
     if (!ac) {
-      world.events.push({ kind: 'WARNING', code: 'ACQ', message: 'No contact under cursor' });
+      recenterScanOnCursor(world);
       return;
     }
     lockSTT(world, upsertTrack(world, ac));
   } else if (mode === 'TWS') {
     const tr = nearestTrackToCursor(world);
     if (!tr) {
-      world.events.push({ kind: 'WARNING', code: 'ACQ', message: 'No track under cursor' });
+      recenterScanOnCursor(world);
       return;
     }
     if (world.radar.lsTrackId !== tr.trackId) setLandS(world, tr);
     else lockSTT(world, tr);
   }
+}
+
+/**
+ * MAN scan centering: clicking empty space recenters the azimuth scan on the
+ * cursor's azimuth, clamped so the swept volume stays within the antenna gimbal.
+ * (At full width there is no room to offset, so it only takes effect once the
+ * azimuth scan is narrowed.) In AUTO the computer owns the scan center, so
+ * empty-space clicks are ignored.
+ */
+function recenterScanOnCursor(world: World): void {
+  const r = world.radar;
+  if (r.scanCentering !== 'MAN') return;
+  const maxOffset = Math.max(0, GIMBAL_AZ_DEG - r.azHalfWidthDeg);
+  r.scanCenterAzDeg = Math.max(-maxOffset, Math.min(maxOffset, r.cursor.azimuthDeg));
 }
 
 function undesignate(world: World): void {

@@ -79,3 +79,37 @@ describe('HITS raw-return toggle', () => {
     expect(view(w).rawReturns.length).toBeGreaterThan(0);
   });
 });
+
+describe('MAN azimuth scan recentering (click empty space)', () => {
+  it('recenters the scan on the cursor azimuth in MAN when narrowed, ignores in AUTO', () => {
+    const w = createWorld(baseScenario(), 5);
+    // Narrow the scan so there is gimbal room to offset the centre.
+    step(w, DT, [{ kind: 'SET_AZ_WIDTH', halfWidthDeg: 20 }]);
+
+    // Click empty space at +30° azimuth → scan recenters there (clamped).
+    step(w, DT, [
+      { kind: 'SET_CURSOR', rangeNm: 20, azimuthDeg: 30 },
+      { kind: 'DESIGNATE' },
+    ]);
+    expect(view(w).radar.scanCenterAzDeg).toBeCloseTo(30, 6);
+
+    // Switch to AUTO: empty-space clicks no longer move the centre.
+    step(w, DT, [{ kind: 'TOGGLE_SCAN_CENTER' }]); // MAN → AUTO
+    const before = view(w).radar.scanCenterAzDeg;
+    step(w, DT, [
+      { kind: 'SET_CURSOR', rangeNm: 20, azimuthDeg: -25 },
+      { kind: 'DESIGNATE' },
+    ]);
+    expect(view(w).radar.scanCenterAzDeg).toBe(before);
+  });
+
+  it('clamps the manual scan centre to the gimbal (no offset at full width)', () => {
+    const w = createWorld(baseScenario(), 5); // default full width (±70)
+    step(w, DT, [
+      { kind: 'SET_CURSOR', rangeNm: 20, azimuthDeg: 60 },
+      { kind: 'DESIGNATE' },
+    ]);
+    // At full width there is no room to offset, so the centre stays at boresight.
+    expect(view(w).radar.scanCenterAzDeg).toBe(0);
+  });
+});
