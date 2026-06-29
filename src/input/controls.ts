@@ -231,14 +231,33 @@ export function attachControls(cb: ControlCallbacks): () => void {
     cb.emit({ kind: 'UNDESIGNATE' });
   };
 
+  // Mouse wheel: scroll up raises antenna elevation, scroll down lowers it.
+  // Accumulate deltaY so it takes a deliberate scroll to move one step (wheel
+  // events fire rapidly, so a 1:1 mapping is far too sensitive).
+  let wheelAccum = 0;
+  const WHEEL_THRESHOLD = 120; // one notch on most mice ≈ 100–120 deltaY
+  const onWheel = (e: WheelEvent): void => {
+    if (!cb.isActive()) return;
+    e.preventDefault();
+    wheelAccum += e.deltaY;
+    if (Math.abs(wheelAccum) < WHEEL_THRESHOLD) return;
+    const steps = Math.trunc(wheelAccum / WHEEL_THRESHOLD);
+    wheelAccum -= steps * WHEEL_THRESHOLD;
+    const radar = cb.getRadar();
+    // deltaY > 0 is scroll down → lower elevation.
+    cb.emit({ kind: 'SET_ANTENNA_ELEV', deg: radar.antennaElevDeg - steps * ELEV_STEP });
+  };
+
   window.addEventListener('keydown', onKey);
   cb.canvas.addEventListener('mousemove', onMouseMove);
   cb.canvas.addEventListener('click', onClick);
   cb.canvas.addEventListener('contextmenu', onContextMenu);
+  cb.canvas.addEventListener('wheel', onWheel, { passive: false });
   return () => {
     window.removeEventListener('keydown', onKey);
     cb.canvas.removeEventListener('mousemove', onMouseMove);
     cb.canvas.removeEventListener('click', onClick);
     cb.canvas.removeEventListener('contextmenu', onContextMenu);
+    cb.canvas.removeEventListener('wheel', onWheel);
   };
 }
