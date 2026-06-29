@@ -40,7 +40,7 @@ export function mfdButtons(geo: ScopeGeo, vm: ViewModel): MfdButton[] {
     { action: 'BARS', label: `${r.bars}B`, active: false },
     { action: null, label: '', active: false },
   ];
-  top.forEach((b, i) => btns.push({ ...b, side: 'top', w: PB, h: PT, x: slot(geo.left, geo.right, i) - PB / 2, y: geo.top - 18 }));
+  top.forEach((b, i) => btns.push({ ...b, side: 'top', w: PB, h: PT, x: slot(geo.left, geo.right, i) - PB / 2, y: geo.top - 28 }));
   const bottom: { action: MfdAction | null; label: string; active: boolean }[] = [
     { action: null, label: '', active: false },
     { action: 'ID', label: 'ID', active: false },
@@ -48,7 +48,7 @@ export function mfdButtons(geo: ScopeGeo, vm: ViewModel): MfdButton[] {
     { action: 'FIRE', label: 'FIRE', active: false },
     { action: null, label: '', active: false },
   ];
-  bottom.forEach((b, i) => btns.push({ ...b, side: 'bottom', w: PB, h: PT, x: slot(geo.left, geo.right, i) - PB / 2, y: geo.bottom + 6 }));
+  bottom.forEach((b, i) => btns.push({ ...b, side: 'bottom', w: PB, h: PT, x: slot(geo.left, geo.right, i) - PB / 2, y: geo.bottom + 16 }));
 
   const left: { action: MfdAction | null; label: string; active: boolean }[] = [
     { action: 'RNG_UP', label: 'RNG+', active: false },
@@ -57,7 +57,7 @@ export function mfdButtons(geo: ScopeGeo, vm: ViewModel): MfdButton[] {
     { action: 'HITS', label: 'HITS', active: r.showBricks },
     { action: 'DT2', label: 'DT2', active: false },
   ];
-  left.forEach((b, i) => btns.push({ ...b, side: 'left', w: PT, h: PB, x: geo.left - 18, y: slot(geo.top, geo.bottom, i) - PB / 2 }));
+  left.forEach((b, i) => btns.push({ ...b, side: 'left', w: PT, h: PB, x: geo.left - 30, y: slot(geo.top, geo.bottom, i) - PB / 2 }));
   const right: { action: MfdAction | null; label: string; active: boolean }[] = [
     { action: 'AZ_UP', label: 'AZ+', active: false },
     { action: 'AZ_DN', label: 'AZ-', active: false },
@@ -65,7 +65,7 @@ export function mfdButtons(geo: ScopeGeo, vm: ViewModel): MfdButton[] {
     { action: null, label: '', active: false },
     { action: null, label: '', active: false },
   ];
-  right.forEach((b, i) => btns.push({ ...b, side: 'right', w: PT, h: PB, x: geo.right + 6, y: slot(geo.top, geo.bottom, i) - PB / 2 }));
+  right.forEach((b, i) => btns.push({ ...b, side: 'right', w: PT, h: PB, x: geo.right + 18, y: slot(geo.top, geo.bottom, i) - PB / 2 }));
   return btns;
 }
 
