@@ -138,6 +138,18 @@ export function attachControls(cb: ControlCallbacks): () => void {
         e.preventDefault();
         cb.emit({ kind: 'STEP_LS' });
         break;
+      case 'd':
+      case 'D':
+        cb.emit({ kind: 'SET_DT2' });
+        break;
+      case 'g':
+      case 'G':
+        cb.emit({ kind: 'TOGGLE_SCAN_CENTER' });
+        break;
+      case 'j':
+      case 'J':
+        cb.emit({ kind: 'TOGGLE_HITS' });
+        break;
       case 'i':
       case 'I':
         cb.emit({ kind: 'INTERROGATE_IFF' });

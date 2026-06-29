@@ -169,6 +169,11 @@ export function renderScope(
   const cy = geo.y(vm.radar.cursor.rangeNm);
   drawCursor(ctx, cx, cy, theme);
   if (vm.radar.cursor.readout) drawReadout(ctx, cx, cy, vm.radar.cursor.readout, theme);
+  // Altitude coverage limits (thousands ft) at the cursor, TWS/STT only.
+  if (vm.radar.mode === 'TWS' || vm.radar.mode === 'STT') {
+    label(ctx, String(vm.radar.cursor.altHiK), cx, cy - 14, theme.textDim, theme, 'center', theme.fontSmall);
+    label(ctx, String(vm.radar.cursor.altLoK), cx, cy + 22, theme.textDim, theme, 'center', theme.fontSmall);
+  }
 
   ctx.restore(); // unclip
 
@@ -216,6 +221,21 @@ function drawHud(ctx: Ctx, geo: ScopeGeo, vm: ViewModel, status: ScopeStatus): v
   const timeLabel = status.paused ? 'PAUSED' : `x${status.timeScale}`;
   label(ctx, timeLabel, geo.right, baseY, status.paused ? theme.amberBright : theme.green, theme, 'right', theme.fontSmall);
 
+  // TWS status: mode, scan-center, frame time, track count, HITS state.
+  if (vm.radar.mode === 'TWS') {
+    const hits = vm.radar.showBricks ? 'HITS' : 'hits';
+    label(
+      ctx,
+      `TWS  ${vm.radar.scanCentering}  ${vm.radar.frameTimeSec.toFixed(1)}s  ${vm.tracks.length}/10  ${hits}`,
+      geo.cx,
+      baseY,
+      theme.amberBright,
+      theme,
+      'center',
+      theme.fontSmall,
+    );
+  }
+
   label(
     ctx,
     '[ ] range  , . az  B bars  PgUp/PgDn tilt  arrows/mouse TDC  P pause  1-4 time',
@@ -228,7 +248,7 @@ function drawHud(ctx: Ctx, geo: ScopeGeo, vm: ViewModel, status: ScopeStatus): v
   );
   label(
     ctx,
-    'R/T/A mode  click/Enter desig  Tab L&S  I id  W weapon  Space FIRE  N notch  X extend  H hot',
+    'R/T/A mode  click/Enter desig  Tab L&S  D DT2  G AUTO  J HITS  I id  W weapon  Space FIRE  N notch',
     geo.cx,
     geo.canvasH - 16,
     theme.textDim,

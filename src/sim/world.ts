@@ -11,9 +11,10 @@ import {
   azCrossed,
   inAzCoverage,
   inBarElevation,
+  frameTimeSec,
   type ScanState,
 } from './radar/scan';
-import { detectionRangeNm, MAX_BRICK_AGE_SEC, MAX_BRICKS_PER_CONTACT } from './radar/modes';
+import { detectionRangeNm, MAX_BRICK_AGE_SEC, MAX_BRICKS_PER_CONTACT, BAR_DEG } from './radar/modes';
 import { detectionProbability, rollDetection } from './radar/detection';
 import {
   isNotched,
@@ -21,6 +22,8 @@ import {
   exceedsElGimbal,
   ageState,
   qualityForAge,
+  MAX_TRACKFILES,
+  GIMBAL_AZ_DEG,
   type TrackFile,
 } from './radar/tracks';
 import { resolveIdentity } from './identification';
@@ -162,10 +165,34 @@ const trackGeom = (world: World, tr: TrackFile): ContactGeom =>
 const aircraftById = (world: World, id: string): Aircraft | undefined =>
   world.aircraft.find((a) => a.id === id);
 
+/** Protect L&S, DT2, and the STT lock; evict the weakest other track when at capacity. */
+function evictIfFull(world: World): void {
+  if (world.tracks.size < MAX_TRACKFILES) return;
+  const r = world.radar;
+  let worst: TrackFile | null = null;
+  for (const t of world.tracks.values()) {
+    if (t.trackId === r.lsTrackId || t.trackId === r.dt2TrackId || t.trackId === r.lockedTrackId) continue;
+    if (!worst || t.quality < worst.quality) worst = t;
+  }
+  if (worst) dropTrack(world, worst.trackId, 'COAST');
+}
+
+/** Dead-reckon every non-fresh, non-STT track by its last velocity (jumps when re-detected). */
+function extrapolateTracks(world: World, dtSec: number): void {
+  for (const tr of world.tracks.values()) {
+    if (tr.state === 'STT' || tr.lastUpdateTime === world.time) continue;
+    const rad = (tr.estHeadingDeg * Math.PI) / 180;
+    const nm = (tr.estSpeedKn * dtSec) / 3600;
+    tr.estPos.x += Math.sin(rad) * nm;
+    tr.estPos.y += Math.cos(rad) * nm;
+  }
+}
+
 function upsertTrack(world: World, ac: Aircraft): TrackFile {
   const g = contactGeom(world, ac);
   let tr = world.tracks.get(ac.id);
   if (!tr) {
+    evictIfFull(world);
     tr = {
       trackId: ac.id,
       sourceAircraftId: ac.id,
@@ -195,6 +222,7 @@ function upsertTrack(world: World, ac: Aircraft): TrackFile {
 function dropTrack(world: World, id: string, reason: 'COAST' | 'GIMBAL' | 'NOTCH' | 'KILLED'): void {
   world.tracks.delete(id);
   if (world.radar.lsTrackId === id) world.radar.lsTrackId = null;
+  if (world.radar.dt2TrackId === id) world.radar.dt2TrackId = null;
   if (world.radar.lockedTrackId === id) {
     world.radar.lockedTrackId = null;
     world.radar.mode = 'TWS';
@@ -311,6 +339,45 @@ function stepLandS(world: World): void {
   const idx = cur ? ids.indexOf(cur) : -1;
   const next = world.tracks.get(ids[(idx + 1) % ids.length]);
   if (next) setLandS(world, next);
+}
+
+/** Designate the track under the cursor as the secondary target (DT2). Toggles off if same. */
+function setDt2(world: World): void {
+  if (world.radar.mode !== 'TWS') return;
+  const tr = nearestTrackToCursor(world);
+  if (!tr) {
+    world.events.push({ kind: 'WARNING', code: 'ACQ', message: 'No track under cursor' });
+    return;
+  }
+  if (tr.trackId === world.radar.lsTrackId) return; // can't be both L&S and DT2
+  if (world.radar.dt2TrackId === tr.trackId) {
+    tr.designation = 'NONE';
+    world.radar.dt2TrackId = null;
+    return;
+  }
+  for (const t of world.tracks.values()) if (t.designation === 'DT') t.designation = 'NONE';
+  tr.designation = 'DT';
+  world.radar.dt2TrackId = tr.trackId;
+}
+
+/** AUTO keeps L&S/DT2 in the volume; MAN scans about boresight. */
+function toggleScanCenter(world: World): void {
+  world.radar.scanCentering = world.radar.scanCentering === 'AUTO' ? 'MAN' : 'AUTO';
+  if (world.radar.scanCentering === 'MAN') world.radar.scanCenterAzDeg = 0;
+}
+
+/** In AUTO, slew the scan center toward the midpoint of L&S and DT2 (if any). */
+function updateScanCenter(world: World): void {
+  const r = world.radar;
+  if (r.scanCentering !== 'AUTO' || r.mode !== 'TWS') return;
+  const azs: number[] = [];
+  for (const id of [r.lsTrackId, r.dt2TrackId]) {
+    const tr = id ? world.tracks.get(id) : null;
+    if (tr) azs.push(trackGeom(world, tr).relAzDeg);
+  }
+  if (azs.length === 0) return;
+  const mid = azs.reduce((s, a) => s + a, 0) / azs.length;
+  r.scanCenterAzDeg = Math.max(-GIMBAL_AZ_DEG + r.azHalfWidthDeg, Math.min(GIMBAL_AZ_DEG - r.azHalfWidthDeg, mid));
 }
 
 function interrogate(world: World): void {
@@ -551,6 +618,15 @@ function applyCommand(world: World, cmd: Command): void {
     case 'STEP_LS':
       stepLandS(world);
       break;
+    case 'SET_DT2':
+      setDt2(world);
+      break;
+    case 'TOGGLE_SCAN_CENTER':
+      toggleScanCenter(world);
+      break;
+    case 'TOGGLE_HITS':
+      world.radar.showBricks = !world.radar.showBricks;
+      break;
     case 'INTERROGATE_IFF':
       interrogate(world);
       break;
@@ -590,11 +666,18 @@ export function step(world: World, dtSec: number, commands: Command[]): SimEvent
     integrate(ac, dtSec);
   }
 
+  // Trackfile dead-reckoning between sweeps.
+  extrapolateTracks(world, dtSec);
+
+  // AUTO centering steers the scan to bracket L&S/DT2; MAN stays on boresight.
+  updateScanCenter(world);
+
   // Sensor update: ACM auto-acquisition, or volume search (RWS/TWS). STT handled below.
   if (isAcmMode(world.radar.mode)) {
     acmAcquire(world);
   } else if (world.radar.mode !== 'STT') {
     const sweep = advanceScan(world.scan, world.radar, dtSec);
+    const center = world.radar.scanCenterAzDeg;
     const own = world.ownship.pos;
     for (const ac of world.aircraft) {
       if (!ac.alive) continue;
@@ -602,10 +685,11 @@ export function step(world: World, dtSec: number, commands: Command[]): SimEvent
       if (range > world.radar.rangeScaleNm) continue;
       const absB = bearingDeg(own, ac.pos);
       const relAz = relativeAzDeg(world.ownship.headingDeg, absB);
-      if (!inAzCoverage(relAz, world.radar.azHalfWidthDeg)) continue;
+      const scanAz = relAz - center;
+      if (!inAzCoverage(scanAz, world.radar.azHalfWidthDeg)) continue;
       const elev = elevationDeg(own, ac.pos);
       if (!inBarElevation(elev, world.radar.antennaElevDeg, sweep.bar, world.radar.bars)) continue;
-      if (!azCrossed(relAz, sweep.from, sweep.to)) continue;
+      if (!azCrossed(scanAz, sweep.from, sweep.to)) continue;
 
       const asp = aspectDeg(own, ac.pos, ac.headingDeg);
       const p = detectionProbability(range, detectionRangeNm(ac.rcsClass), asp);
@@ -709,6 +793,15 @@ export function step(world: World, dtSec: number, commands: Command[]): SimEvent
 // View
 // ----------------------------------------------------------------------------
 
+/** Upper (dir=1) / lower (dir=-1) altitude limit (thousands ft) the beam covers at cursor range. */
+function cursorAltK(world: World, dir: 1 | -1): number {
+  const halfBeamDeg = (world.radar.bars * BAR_DEG) / 2;
+  const edgeDeg = world.radar.antennaElevDeg + dir * halfBeamDeg;
+  const rangeFt = world.radar.cursor.rangeNm * 6076;
+  const alt = world.ownship.pos.alt + rangeFt * Math.tan((edgeDeg * Math.PI) / 180);
+  return Math.round(alt / 1000);
+}
+
 function cursorReadout(world: World): ViewModel['radar']['cursor']['readout'] {
   if (world.radar.mode === 'RWS') {
     const ac = nearestContactToCursor(world);
@@ -734,14 +827,16 @@ function cursorReadout(world: World): ViewModel['radar']['cursor']['readout'] {
 
 export function view(world: World): ViewModel {
   const rawReturns: RawReturnView[] = [];
-  for (const list of world.bricks.values()) {
-    for (const b of list) {
-      rawReturns.push({
-        rangeNm: b.rangeNm,
-        azimuthDeg: b.az,
-        strength: b.strength,
-        ageFrames: Math.round(b.ageSec * 60),
-      });
+  if (world.radar.showBricks) {
+    for (const list of world.bricks.values()) {
+      for (const b of list) {
+        rawReturns.push({
+          rangeNm: b.rangeNm,
+          azimuthDeg: b.az,
+          strength: b.strength,
+          ageFrames: Math.round(b.ageSec * 60),
+        });
+      }
     }
   }
 
@@ -790,8 +885,14 @@ export function view(world: World): ViewModel {
         rangeNm: world.radar.cursor.rangeNm,
         azimuthDeg: world.radar.cursor.azimuthDeg,
         readout: cursorReadout(world),
+        altHiK: cursorAltK(world, 1),
+        altLoK: cursorAltK(world, -1),
       },
-      scanAzimuthDeg: world.scan.azDeg,
+      scanAzimuthDeg: world.scan.azDeg + world.radar.scanCenterAzDeg,
+      scanCenterAzDeg: world.radar.scanCenterAzDeg,
+      scanCentering: world.radar.scanCentering,
+      frameTimeSec: frameTimeSec({ bars: world.radar.bars, azHalfWidthDeg: world.radar.azHalfWidthDeg }),
+      showBricks: world.radar.showBricks,
     },
     rawReturns,
     tracks,

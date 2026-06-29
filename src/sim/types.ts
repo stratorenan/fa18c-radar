@@ -35,6 +35,9 @@ export type Command =
   | { kind: 'DESIGNATE' }
   | { kind: 'UNDESIGNATE' }
   | { kind: 'STEP_LS' }
+  | { kind: 'SET_DT2' }
+  | { kind: 'TOGGLE_SCAN_CENTER' }
+  | { kind: 'TOGGLE_HITS' }
   | { kind: 'INTERROGATE_IFF' }
   | { kind: 'SELECT_WEAPON'; weaponId: string }
   | { kind: 'COMMIT_WEAPON' }
@@ -94,8 +97,14 @@ export interface ViewModel {
       rangeNm: number;
       azimuthDeg: number;
       readout: { rangeNm: number; bearingDeg: number; closureKn: number; altFt: number } | null;
+      altHiK: number;
+      altLoK: number;
     };
     scanAzimuthDeg: number;
+    scanCenterAzDeg: number;
+    scanCentering: 'MAN' | 'AUTO';
+    frameTimeSec: number;
+    showBricks: boolean;
   };
   rawReturns: readonly RawReturnView[];
   tracks: readonly TrackView[];
