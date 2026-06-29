@@ -21,10 +21,26 @@ export interface MfdButton {
   y: number;
   w: number;
   h: number;
-  active: boolean;
 }
 
 const SQ = 22; // square pushbutton edge
+const PRESS_MS = 180; // how long the momentary pressed look lasts
+
+// These are physical (analog) pushbuttons: they have no persistent on/off state,
+// only a brief mechanical "pressed" flash when clicked. State is shown by the
+// on-screen labels/HUD, not by the buttons themselves.
+const pressedUntil = new Map<MfdAction, number>();
+
+/** Flash a button as momentarily pressed (called from the click handler). */
+export function flashMfd(a: MfdAction): void {
+  pressedUntil.set(a, performance.now() + PRESS_MS);
+}
+
+function isPressed(a: MfdAction | null): boolean {
+  if (!a) return false;
+  const t = pressedUntil.get(a);
+  return t !== undefined && performance.now() < t;
+}
 
 /** 20 bezel pushbuttons (5/side); functional ones carry an action + on-screen label. */
 export function mfdButtons(geo: ScopeGeo, vm: ViewModel): MfdButton[] {
@@ -32,37 +48,37 @@ export function mfdButtons(geo: ScopeGeo, vm: ViewModel): MfdButton[] {
   const btns: MfdButton[] = [];
   const slot = (a: number, b: number, i: number): number => a + ((i + 0.5) / 5) * (b - a);
 
-  const top: { action: MfdAction | null; label: string; active: boolean }[] = [
-    { action: 'RWS', label: 'RWS', active: r.mode === 'RWS' },
-    { action: 'TWS', label: 'TWS', active: r.mode === 'TWS' },
-    { action: null, label: 'STT', active: r.mode === 'STT' },
-    { action: 'BARS', label: `${r.bars}B`, active: false },
-    { action: null, label: '', active: false },
+  const top: { action: MfdAction | null; label: string }[] = [
+    { action: 'RWS', label: 'RWS' },
+    { action: 'TWS', label: 'TWS' },
+    { action: null, label: 'STT' },
+    { action: 'BARS', label: `${r.bars}B` },
+    { action: null, label: '' },
   ];
   top.forEach((b, i) => btns.push({ ...b, side: 'top', w: SQ, h: SQ, x: slot(geo.left, geo.right, i) - SQ / 2, y: geo.top / 2 - SQ / 2 }));
-  const bottom: { action: MfdAction | null; label: string; active: boolean }[] = [
-    { action: null, label: '', active: false },
-    { action: 'ID', label: 'ID', active: false },
-    { action: 'WPN', label: 'WPN', active: false },
-    { action: 'FIRE', label: 'FIRE', active: false },
-    { action: null, label: '', active: false },
+  const bottom: { action: MfdAction | null; label: string }[] = [
+    { action: null, label: '' },
+    { action: 'ID', label: 'ID' },
+    { action: 'WPN', label: 'WPN' },
+    { action: 'FIRE', label: 'FIRE' },
+    { action: null, label: '' },
   ];
   bottom.forEach((b, i) => btns.push({ ...b, side: 'bottom', w: SQ, h: SQ, x: slot(geo.left, geo.right, i) - SQ / 2, y: (geo.bottom + geo.canvasH) / 2 - SQ / 2 }));
 
-  const left: { action: MfdAction | null; label: string; active: boolean }[] = [
-    { action: 'RNG_UP', label: 'RNG+', active: false },
-    { action: 'RNG_DN', label: 'RNG-', active: false },
-    { action: null, label: '', active: false },
-    { action: 'HITS', label: 'HITS', active: r.showBricks },
-    { action: 'DT2', label: 'DT2', active: false },
+  const left: { action: MfdAction | null; label: string }[] = [
+    { action: 'RNG_UP', label: 'RNG+' },
+    { action: 'RNG_DN', label: 'RNG-' },
+    { action: null, label: '' },
+    { action: 'HITS', label: 'HITS' },
+    { action: 'DT2', label: 'DT2' },
   ];
   left.forEach((b, i) => btns.push({ ...b, side: 'left', w: SQ, h: SQ, x: geo.left / 2 - SQ / 2, y: slot(geo.top, geo.bottom, i) - SQ / 2 }));
-  const right: { action: MfdAction | null; label: string; active: boolean }[] = [
-    { action: 'AZ_UP', label: 'AZ+', active: false },
-    { action: 'AZ_DN', label: 'AZ-', active: false },
-    { action: 'AUTO', label: r.scanCentering, active: r.scanCentering === 'AUTO' },
-    { action: null, label: '', active: false },
-    { action: null, label: '', active: false },
+  const right: { action: MfdAction | null; label: string }[] = [
+    { action: 'AZ_UP', label: 'AZ+' },
+    { action: 'AZ_DN', label: 'AZ-' },
+    { action: 'AUTO', label: r.scanCentering },
+    { action: null, label: '' },
+    { action: null, label: '' },
   ];
   right.forEach((b, i) => btns.push({ ...b, side: 'right', w: SQ, h: SQ, x: (geo.right + geo.canvasW) / 2 - SQ / 2, y: slot(geo.top, geo.bottom, i) - SQ / 2 }));
   return btns;
@@ -85,18 +101,23 @@ function knob(ctx: Ctx, x: number, y: number, text: string): void {
 
 export function drawMfd(ctx: Ctx, geo: ScopeGeo, vm: ViewModel): void {
   for (const b of mfdButtons(geo, vm)) {
-    ctx.fillStyle = b.active ? theme.greenDim : '#081610';
-    ctx.strokeStyle = b.active ? theme.greenBright : theme.greenDim;
-    ctx.lineWidth = theme.lineMed;
+    const pressed = isPressed(b.action);
+    // Physical pushbutton: identical raised look at rest; pressed = recessed + brighter.
+    ctx.fillStyle = pressed ? theme.greenDim : '#0a1a10';
+    ctx.strokeStyle = pressed ? theme.greenBright : theme.greenDim;
+    ctx.lineWidth = pressed ? theme.lineThick : theme.lineMed;
     ctx.fillRect(b.x, b.y, b.w, b.h);
     ctx.strokeRect(b.x, b.y, b.w, b.h);
+    // Center notch (mechanical detent).
     ctx.beginPath();
     if (b.side === 'top' || b.side === 'bottom') { ctx.moveTo(b.x + b.w / 2, b.y + 4); ctx.lineTo(b.x + b.w / 2, b.y + b.h - 4); }
     else { ctx.moveTo(b.x + 4, b.y + b.h / 2); ctx.lineTo(b.x + b.w - 4, b.y + b.h / 2); }
-    ctx.strokeStyle = theme.greenDim;
+    ctx.strokeStyle = pressed ? theme.green : theme.greenDim;
+    ctx.lineWidth = theme.lineThin;
     ctx.stroke();
     if (!b.label) continue;
-    const c = b.active ? theme.greenBright : theme.green;
+    // On-screen label, tucked just inside the edge next to the button.
+    const c = pressed ? theme.greenBright : theme.green;
     if (b.side === 'top') label(ctx, b.label, b.x + b.w / 2, geo.top + 16, c, theme, 'center', theme.fontSmall);
     else if (b.side === 'bottom') label(ctx, b.label, b.x + b.w / 2, geo.bottom - 8, c, theme, 'center', theme.fontSmall);
     else if (b.side === 'left') label(ctx, b.label, geo.left + 6, b.y + b.h / 2 + 4, c, theme, 'left', theme.fontSmall);

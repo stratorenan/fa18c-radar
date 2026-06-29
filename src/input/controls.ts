@@ -2,7 +2,7 @@
 import { TIME_SCALES } from '../app/loop';
 import { stepRange, stepAzWidth, cycleBars } from '../sim/radar/radar';
 import type { Command, ViewModel, RangeScaleNm, AzHalfWidthDeg, BarCount } from '../sim/types';
-import type { MfdAction } from '../render/mfd';
+import { flashMfd, type MfdAction } from '../render/mfd';
 
 export interface ControlCallbacks {
   emit: (cmd: Command) => void;
@@ -195,6 +195,7 @@ export function attachControls(cb: ControlCallbacks): () => void {
   };
 
   const pressMfd = (a: MfdAction): void => {
+    flashMfd(a);
     const radar = cb.getRadar();
     switch (a) {
       case 'RWS': cb.emit({ kind: 'SET_MODE', mode: 'RWS' }); break;
