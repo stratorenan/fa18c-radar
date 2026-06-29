@@ -7,8 +7,8 @@
  */
 
 export const theme = {
-  bg: '#05100a',
-  bezel: '#0c2016',
+  bg: '#020704',
+  bezel: '#020704',
   frame: '#3f8f57',
   green: '#5fae5f',
   greenBright: '#9fe6a0',

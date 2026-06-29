@@ -40,8 +40,8 @@ export function drawFrame(ctx: Ctx, geo: ScopeGeo, vm: ViewModel): void {
     ctx.fill();
   }
 
-  // Scope border: recessed black screen, rounded, distinct from the bezel.
-  ctx.fillStyle = '#030c07';
+  // Scope border: green phosphor screen, rounded, distinct from the dark bezel.
+  ctx.fillStyle = '#0c2417';
   roundRect(ctx, geo.left - 6, geo.top - 6, geo.width + 12, geo.height + 12, 14);
   ctx.fill();
   ctx.strokeStyle = theme.frame;
