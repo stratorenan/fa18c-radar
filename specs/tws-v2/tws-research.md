@@ -201,9 +201,9 @@ Legend: ✅ already accurate · 🔧 refine · 🆕 add · 🚫 needs a new sim 
 - ✅ TDC contextual designate (L&S / DT2 / promote / STT).
 - ✅ Undesignate **step / swap / select-Rank-1**; SCS→STT (S key).
 - ✅ TWS frame-time cap; AUTO/MAN scan centering; coast/extrapolate/drop.
+- ✅ **MSI datalink identity** (opt-in scenario `datalink` flag): the off-board net supplies passive identity (`dlIdState`), **fused** into the displayed HAFU before own-sensor IFF. Weapons ROE still requires own-sensor PID (deliberate simplification). 🔧 the true **top/bottom split** glyph geometry is deferred (needs on-screen verification).
 - 🔧 Threat-ranking weights — tune toward DCS feel (range-dominant + closure + aspect).
 - 🆕 **TTA / pitbull**: mark when an in-flight AIM-120 goes active (support-until-active).
-- 🚫 **MSI datalink fusion** (the top/bottom HAFU split) — needs an off-board model.
 - 🚫 **RAID** and **EXP** sub-modes — new radar sub-modes.
 - 🚫 **AOT / range-denied "dugout"** — needs an ECM/jamming model.
 
@@ -232,7 +232,7 @@ Legend: ✅ already accurate · 🔧 refine · 🆕 add · 🚫 needs a new sim 
 7. **AGE/bias** exposure (operator-tunable coast time).
 
 **P3 — needs a new sim subsystem (design first)**
-8. **MSI datalink** (off-board tracks) → true **top/bottom HAFU split** + ND/“no datalink” states.
+8. **MSI datalink** — ✅ identity model + fused-HAFU done (opt-in `datalink` scenario flag; see `datalink-sort` scenario). Remaining: true **top/bottom split** glyphs + ND/"no datalink" states (defer until visual verification).
 9. **RAID** assessment (break out closely-spaced contacts).
 10. **AOT / range-denied** (jamming/HOJ) → the **dugout** strip.
 

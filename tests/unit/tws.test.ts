@@ -192,3 +192,37 @@ describe('TWS threat ranking & targeting controls', () => {
     expect(view(w).tracks.find((t) => t.trackId === 'near')?.state).toBe('STT');
   });
 });
+
+describe('MSI datalink identity', () => {
+  it('supplies off-board identity before own-sensor IFF when datalink is on', () => {
+    const w = createWorld(
+      baseScenario({
+        datalink: true,
+        contacts: [
+          contact({ id: 'h1', allegiance: 'HOSTILE', position: { x: 0, y: 18, alt: 20000 }, headingDeg: 180, speedKn: 450 }),
+        ],
+      }),
+      5,
+    );
+    step(w, DT, [{ kind: 'SET_MODE', mode: 'TWS' }]);
+    run(w, 12);
+    const t = view(w).tracks.find((x) => x.trackId === 'h1')!;
+    expect(t.idState).toBe('UNKNOWN'); // own sensor has not ID'd it yet
+    expect(t.dlIdState).toBe('HOSTILE'); // datalink picture already has it
+  });
+
+  it('has no datalink identity when datalink is off (default)', () => {
+    const w = createWorld(
+      baseScenario({
+        contacts: [
+          contact({ id: 'h1', allegiance: 'HOSTILE', position: { x: 0, y: 18, alt: 20000 }, headingDeg: 180, speedKn: 450 }),
+        ],
+      }),
+      5,
+    );
+    step(w, DT, [{ kind: 'SET_MODE', mode: 'TWS' }]);
+    run(w, 12);
+    const t = view(w).tracks.find((x) => x.trackId === 'h1')!;
+    expect(t.dlIdState).toBeNull();
+  });
+});

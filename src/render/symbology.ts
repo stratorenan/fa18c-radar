@@ -137,7 +137,9 @@ export function drawTrack(
   colorblind: boolean,
   hovered: boolean,
 ): void {
-  const color = idColor(t.idState, theme);
+  // MSI fusion: show the off-board (datalink) identity until own-sensor IFF resolves it.
+  const shown = t.idState !== 'UNKNOWN' ? t.idState : (t.dlIdState ?? 'UNKNOWN');
+  const color = idColor(shown, theme);
   ctx.save();
   if (t.state === 'COASTING') ctx.globalAlpha = 0.45;
 
@@ -146,17 +148,17 @@ export function drawTrack(
   ctx.lineWidth = theme.lineMed;
   // HAFU base symbol by identity: hostile triangle, friend dome, neutral square, unknown staple.
   ctx.beginPath();
-  if (t.idState === 'HOSTILE') {
+  if (shown === 'HOSTILE') {
     // Caret / chevron, open at the bottom (DCS hostile HAFU).
     ctx.moveTo(x - 6, y + 4);
     ctx.lineTo(x, y - 6);
     ctx.lineTo(x + 6, y + 4);
     ctx.stroke();
-  } else if (t.idState === 'FRIEND') {
+  } else if (shown === 'FRIEND') {
     ctx.arc(x, y + 1, 6, Math.PI, 0);
     ctx.closePath();
     ctx.fill();
-  } else if (t.idState === 'NEUTRAL') {
+  } else if (shown === 'NEUTRAL') {
     ctx.rect(x - 5, y - 5, 10, 10);
     ctx.stroke();
   } else {
@@ -180,7 +182,7 @@ export function drawTrack(
 
   // Colorblind-safe allegiance letter (H/F/N/U) below the block.
   if (colorblind) {
-    label(ctx, t.idState.charAt(0), x, y + 17, color, theme, 'center', theme.fontSmall);
+    label(ctx, shown.charAt(0), x, y + 17, color, theme, 'center', theme.fontSmall);
   }
 
   // Left of the block: Mach for designated/hovered targets, else the threat rank (1 = highest).

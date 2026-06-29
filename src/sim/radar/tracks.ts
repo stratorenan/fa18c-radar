@@ -12,6 +12,8 @@ export interface TrackFile {
   estSpeedKn: number;
   estClosureKn: number;
   idState: Allegiance;
+  /** Off-board (datalink/Link-16) identity when MSI datalink is available; else null. */
+  dlIdState: Allegiance | null;
   designation: 'NONE' | 'DT' | 'L_AND_S';
   lastUpdateTime: number;
   quality: number;

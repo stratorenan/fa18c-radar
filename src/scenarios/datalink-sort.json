@@ -1,0 +1,80 @@
+{
+  "id": "datalink-sort",
+  "title": "Datalink Sort (MSI)",
+  "difficulty": "TRAINING",
+  "datalink": true,
+  "brief": "Link-16 is up. The datalink paints the identity picture before you interrogate — hostiles, a friendly, and a neutral are pre-sorted by the off-board net (HAFU color/shape). Use it to prioritize, then confirm with IFF (I) before committing under ROE. Sort, ID, and destroy the hostiles without fratricide.",
+  "roe": { "engageUnknown": false, "requirePositiveId": true },
+  "ownship": {
+    "position": { "x": 0, "y": 0, "alt": 20000 },
+    "headingDeg": 0,
+    "speedKn": 420,
+    "loadout": [
+      {
+        "id": "aim120",
+        "name": "AIM-120",
+        "guidance": "ACTIVE",
+        "rMaxRefNm": 30,
+        "rNeRefNm": 15,
+        "rMinNm": 2,
+        "supportRequirement": "NONE",
+        "rounds": 6
+      }
+    ]
+  },
+  "contacts": [
+    {
+      "id": "h1",
+      "allegiance": "HOSTILE",
+      "type": "fighter",
+      "rcsClass": "MEDIUM",
+      "iffResponds": false,
+      "position": { "x": -8, "y": 30, "alt": 22000 },
+      "headingDeg": 185,
+      "speedKn": 450,
+      "behaviorId": "inbound"
+    },
+    {
+      "id": "h2",
+      "allegiance": "HOSTILE",
+      "type": "fighter",
+      "rcsClass": "MEDIUM",
+      "iffResponds": false,
+      "position": { "x": 12, "y": 34, "alt": 19000 },
+      "headingDeg": 190,
+      "speedKn": 440,
+      "behaviorId": "inbound"
+    },
+    {
+      "id": "f1",
+      "allegiance": "FRIEND",
+      "type": "fighter",
+      "rcsClass": "MEDIUM",
+      "iffResponds": true,
+      "position": { "x": -22, "y": 24, "alt": 20000 },
+      "headingDeg": 160,
+      "speedKn": 420,
+      "behaviorId": "inbound"
+    },
+    {
+      "id": "n1",
+      "allegiance": "NEUTRAL",
+      "type": "airliner",
+      "rcsClass": "LARGE",
+      "iffResponds": false,
+      "position": { "x": 24, "y": 22, "alt": 33000 },
+      "headingDeg": 250,
+      "speedKn": 460,
+      "behaviorId": "transit"
+    }
+  ],
+  "objectives": [
+    { "id": "detect", "type": "DETECT_ALL_HOSTILES", "weight": 1 },
+    { "id": "id", "type": "ID_CONTACTS", "weight": 2 },
+    { "id": "kill", "type": "KILL_HOSTILES", "weight": 2 },
+    { "id": "safe", "type": "NO_FRATRICIDE", "weight": 2 },
+    { "id": "survive", "type": "SURVIVE", "weight": 1 }
+  ],
+  "timeLimitSec": 600,
+  "terminal": { "onAllObjectives": "WIN", "onTimeout": "END", "onOwnshipLost": "LOSE" }
+}

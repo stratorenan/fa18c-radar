@@ -2,6 +2,7 @@
 import { loadScenario, type Scenario } from '../sim/scenario';
 import trainingSearch from './training-search.json';
 import trainingId from './training-id.json';
+import datalinkSort from './datalink-sort.json';
 import interceptBasic from './intercept-basic.json';
 
 /** Mission-select grouping. */
@@ -20,6 +21,7 @@ export interface ScenarioEntry {
 const RAW: { tutorial: boolean; category: ScenarioCategory; data: unknown }[] = [
   { tutorial: true, category: 'training', data: trainingSearch },
   { tutorial: false, category: 'training', data: trainingId },
+  { tutorial: false, category: 'training', data: datalinkSort },
   { tutorial: false, category: 'mission', data: interceptBasic },
 ];
 

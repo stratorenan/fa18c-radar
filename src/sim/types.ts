@@ -85,6 +85,7 @@ export interface TrackView {
   closureKn: number;
   speedKn: number;
   idState: Allegiance;
+  dlIdState: Allegiance | null;
   designation: 'NONE' | 'DT' | 'L_AND_S';
   state: 'TRACKED' | 'COASTING' | 'STT';
   quality: number;

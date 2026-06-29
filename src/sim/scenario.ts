@@ -45,6 +45,8 @@ export interface Scenario {
   difficulty: 'TRAINING' | 'STANDARD' | 'ADVANCED';
   brief: string;
   roe: { engageUnknown: boolean; requirePositiveId: boolean };
+  /** When true, a Link-16 datalink/AWACS picture supplies passive (off-board) identity (MSI). */
+  datalink?: boolean;
   ownship: { position: Vec3; headingDeg: number; speedKn: number; loadout: ScenarioWeapon[] };
   contacts: ScenarioAircraft[];
   objectives: ScenarioObjective[];
@@ -139,6 +141,8 @@ export function validateScenario(data: unknown): string[] {
   }
 
   if (!isObj(data.terminal)) e.push('terminal is required');
+  if (data.datalink !== undefined && !isBool(data.datalink))
+    e.push('datalink must be a boolean');
 
   return e;
 }

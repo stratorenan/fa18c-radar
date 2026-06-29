@@ -25,6 +25,7 @@ function makeTrack(
     estSpeedKn: speedKn,
     estClosureKn: closureKn,
     idState,
+    dlIdState: null,
     designation,
     lastUpdateTime: 0,
     quality: 1,
