@@ -39,6 +39,7 @@ export type Command =
   | { kind: 'UNDESIGNATE' }
   | { kind: 'STEP_LS' }
   | { kind: 'SET_DT2' }
+  | { kind: 'LOCK_STT' }
   | { kind: 'TOGGLE_SCAN_CENTER' }
   | { kind: 'TOGGLE_HITS' }
   | { kind: 'TOGGLE_PRF' }
@@ -82,10 +83,13 @@ export interface TrackView {
   altFt: number;
   headingDeg: number;
   closureKn: number;
+  speedKn: number;
   idState: Allegiance;
   designation: 'NONE' | 'DT' | 'L_AND_S';
   state: 'TRACKED' | 'COASTING' | 'STT';
   quality: number;
+  /** TWS threat-priority rank (1 = highest); null outside TWS or beyond the top 8. */
+  rank: number | null;
 }
 
 /** Immutable projection of the world for the renderer. Only operator-perceivable data. */
@@ -114,9 +118,10 @@ export interface ViewModel {
   rawReturns: readonly RawReturnView[];
   tracks: readonly TrackView[];
   wez: { shootCue: boolean; breakX: boolean; rMaxNm: number; rNeNm: number; rMinNm: number } | null;
+  dt2Wez: { shootCue: boolean; breakX: boolean; rMaxNm: number; rNeNm: number; rMinNm: number } | null;
   rwr: readonly { bearingDeg: number; level: 'SEARCH' | 'LOCK' | 'LAUNCH' }[];
   incoming: readonly { engagementId: string; bearingDeg: number; ttiSec: number }[];
-  engagements: readonly { engagementId: string; ttiSec: number; targetTrackId: string }[];
+  engagements: readonly { engagementId: string; ttiSec: number; targetTrackId: string; progress: number }[];
   ownship: {
     headingDeg: number;
     speedKn: number;

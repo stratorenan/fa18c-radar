@@ -10,6 +10,7 @@ import {
   drawOwnship,
   drawTrack,
   drawDlz,
+  drawFlyout,
   drawBreakX,
   label,
 } from './symbology';
@@ -195,13 +196,18 @@ export function renderScope(
   }
   ctx.restore();
 
-  // Track files (TWS/STT).
+  // Track files (TWS/STT). A track is "hovered" when the TDC cursor sits over it.
+  const curX = geo.x(vm.radar.cursor.azimuthDeg);
+  const curY = geo.y(vm.radar.cursor.rangeNm);
   for (const t of vm.tracks) {
+    const tx = geo.x(t.azimuthDeg);
+    const ty = geo.y(t.rangeNm);
     const relH = (((t.headingDeg - vm.ownship.headingDeg) % 360) + 360) % 360;
-    drawTrack(ctx, geo.x(t.azimuthDeg), geo.y(t.rangeNm), t, relH, theme, status.colorblind);
+    const hovered = Math.hypot(tx - curX, ty - curY) < 18;
+    drawTrack(ctx, tx, ty, t, relH, theme, status.colorblind, hovered);
   }
 
-  // Launch & Steering target: DLZ staple, shoot cue, break-X, time-to-impact.
+  // Launch & Steering target: DLZ staple, shoot cue, break-X.
   const ls = vm.tracks.find((t) => t.designation === 'L_AND_S');
   if (ls && vm.wez) {
     const lx = geo.x(ls.azimuthDeg);
@@ -217,19 +223,32 @@ export function renderScope(
     );
     if (vm.wez.breakX) drawBreakX(ctx, lx, ly, theme);
     if (vm.wez.shootCue) label(ctx, 'SHOOT', lx + 12, ly - 10, theme.greenBright, theme, 'left');
-    const eng = vm.engagements.find((e) => e.targetTrackId === ls.trackId);
-    if (eng) {
-      label(
-        ctx,
-        `TTI ${Math.max(0, eng.ttiSec).toFixed(0)}`,
-        lx + 12,
-        ly + 14,
-        theme.amberBright,
-        theme,
-        'left',
-        theme.fontSmall,
-      );
-    }
+  }
+
+  // Secondary designated target (DT2): its own DLZ staple.
+  const dt2 = vm.tracks.find((t) => t.designation === 'DT');
+  if (dt2 && vm.dt2Wez) {
+    const dx = geo.x(dt2.azimuthDeg);
+    const dy = geo.y(dt2.rangeNm);
+    drawDlz(
+      ctx,
+      dx - 18,
+      geo.y(vm.dt2Wez.rMaxNm),
+      geo.y(vm.dt2Wez.rNeNm),
+      geo.y(vm.dt2Wez.rMinNm),
+      dy,
+      theme,
+    );
+  }
+
+  // Missile fly-out cues: a triangle climbing from ownship toward each engaged target.
+  for (const eng of vm.engagements) {
+    const tgt = vm.tracks.find((t) => t.trackId === eng.targetTrackId);
+    if (!tgt) continue;
+    const ty = geo.y(tgt.rangeNm);
+    const fx = geo.x(tgt.azimuthDeg) - 18;
+    const fy = geo.iBottom + (ty - geo.iBottom) * Math.min(1, Math.max(0, eng.progress));
+    drawFlyout(ctx, fx, fy, theme);
   }
 
   // Acquisition cursor + readout.

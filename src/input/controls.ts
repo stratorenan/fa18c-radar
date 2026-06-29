@@ -145,6 +145,10 @@ export function attachControls(cb: ControlCallbacks): () => void {
       case 'D':
         cb.emit({ kind: 'SET_DT2' });
         break;
+      case 's':
+      case 'S':
+        cb.emit({ kind: 'LOCK_STT' }); // SCS toward radar → STT on the L&S
+        break;
       case 'g':
       case 'G':
         cb.emit({ kind: 'TOGGLE_SCAN_CENTER' });

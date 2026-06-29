@@ -135,6 +135,7 @@ export function drawTrack(
   relHeadingDeg: number,
   theme: Theme,
   colorblind: boolean,
+  hovered: boolean,
 ): void {
   const color = idColor(t.idState, theme);
   ctx.save();
@@ -143,7 +144,29 @@ export function drawTrack(
   ctx.fillStyle = color;
   ctx.strokeStyle = color;
   ctx.lineWidth = theme.lineMed;
-  ctx.fillRect(x - 5, y - 5, 10, 10);
+  // HAFU base symbol by identity: hostile triangle, friend dome, neutral square, unknown staple.
+  ctx.beginPath();
+  if (t.idState === 'HOSTILE') {
+    ctx.moveTo(x, y - 6);
+    ctx.lineTo(x + 6, y + 5);
+    ctx.lineTo(x - 6, y + 5);
+    ctx.closePath();
+    ctx.fill();
+  } else if (t.idState === 'FRIEND') {
+    ctx.arc(x, y + 1, 6, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+  } else if (t.idState === 'NEUTRAL') {
+    ctx.rect(x - 5, y - 5, 10, 10);
+    ctx.stroke();
+  } else {
+    // UNKNOWN: amber staple, open at the bottom.
+    ctx.moveTo(x - 6, y + 5);
+    ctx.lineTo(x - 6, y - 6);
+    ctx.lineTo(x + 6, y - 6);
+    ctx.lineTo(x + 6, y + 5);
+    ctx.stroke();
+  }
 
   // Heading velocity vector (up = same heading as ownship).
   const rad = (relHeadingDeg * Math.PI) / 180;
@@ -158,6 +181,13 @@ export function drawTrack(
   // Colorblind-safe allegiance letter (H/F/N/U) below the block.
   if (colorblind) {
     label(ctx, t.idState.charAt(0), x, y + 17, color, theme, 'center', theme.fontSmall);
+  }
+
+  // Left of the block: Mach for designated/hovered targets, else the threat rank (1 = highest).
+  if (t.designation !== 'NONE' || hovered) {
+    label(ctx, `M${(t.speedKn / 660).toFixed(1)}`, x - 9, y + 4, theme.text, theme, 'right', theme.fontSmall);
+  } else if (t.rank != null) {
+    label(ctx, String(t.rank), x - 9, y + 4, theme.amber, theme, 'right', theme.fontSmall);
   }
 
   // Designation markers.
@@ -218,6 +248,19 @@ export function drawDlz(
   ctx.moveTo(x + 3, yTgt - 4);
   ctx.lineTo(x + 9, yTgt);
   ctx.lineTo(x + 3, yTgt + 4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+/** Missile fly-out cue: a small triangle climbing from ownship toward the target as TTI decays. */
+export function drawFlyout(ctx: Ctx, x: number, y: number, theme: Theme): void {
+  ctx.save();
+  ctx.fillStyle = theme.amberBright;
+  ctx.beginPath();
+  ctx.moveTo(x, y - 5);
+  ctx.lineTo(x + 4, y + 3);
+  ctx.lineTo(x - 4, y + 3);
   ctx.closePath();
   ctx.fill();
   ctx.restore();

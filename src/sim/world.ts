@@ -45,7 +45,7 @@ import {
   closureKn,
   velocityEN,
 } from './math';
-import type { Command, SimEvent, ViewModel, RawReturnView, TrackView, Maneuver, Vec3, PrfMode } from './types';
+import type { Command, SimEvent, ViewModel, RawReturnView, TrackView, Maneuver, Vec3, PrfMode, Allegiance } from './types';
 
 interface Brick {
   rangeNm: number;
@@ -285,6 +285,41 @@ function nearestContactToCursor(world: World): Aircraft | null {
 // Operator actions
 // ----------------------------------------------------------------------------
 
+/** Allegiance multiplier for threat priority (hostiles rank above unknowns/friends). */
+function allegianceThreatWeight(a: Allegiance): number {
+  switch (a) {
+    case 'HOSTILE':
+      return 1;
+    case 'UNKNOWN':
+      return 0.8;
+    case 'NEUTRAL':
+      return 0.3;
+    case 'FRIEND':
+      return 0.1;
+    default:
+      return 0.8;
+  }
+}
+
+/** Threat-priority score: closer + faster-closing + hotter-aspect + hostile ranks higher. */
+function threatScore(world: World, tr: TrackFile): number {
+  const g = trackGeom(world, tr);
+  const range = Math.max(g.rangeNm, 1);
+  const aspect = aspectDeg(world.ownship.pos, tr.estPos, tr.estHeadingDeg);
+  const base = 1000 / range + Math.max(0, g.closureKn) / 50 + ((180 - aspect) / 180) * 5;
+  return base * allegianceThreatWeight(tr.idState);
+}
+
+/** Live tracks sorted by descending threat priority (index 0 = Rank 1). */
+function rankedTracks(world: World): TrackFile[] {
+  return [...world.tracks.values()]
+    .filter((t) => t.state !== 'DROPPED')
+    .sort((a, b) => {
+      const d = threatScore(world, b) - threatScore(world, a);
+      return d !== 0 ? d : a.trackId.localeCompare(b.trackId);
+    });
+}
+
 function setLandS(world: World, tr: TrackFile): void {
   for (const t of world.tracks.values()) if (t.designation === 'L_AND_S') t.designation = 'NONE';
   tr.designation = 'L_AND_S';
@@ -309,14 +344,24 @@ function designate(world: World): void {
       return;
     }
     lockSTT(world, upsertTrack(world, ac));
-  } else if (mode === 'TWS') {
-    const tr = nearestTrackToCursor(world);
-    if (!tr) {
-      recenterScanOnCursor(world);
-      return;
-    }
-    if (world.radar.lsTrackId !== tr.trackId) setLandS(world, tr);
-    else lockSTT(world, tr);
+    return;
+  }
+  if (mode !== 'TWS') return;
+  // Single contextual TDC depress: L&S → DT2 → promote → STT, by what's under the cursor.
+  const tr = nearestTrackToCursor(world);
+  if (!tr) {
+    recenterScanOnCursor(world);
+    return;
+  }
+  const r = world.radar;
+  if (tr.trackId === r.lsTrackId) {
+    lockSTT(world, tr); // depress on the L&S again → STT
+  } else if (tr.trackId === r.dt2TrackId) {
+    swapLandSDt2(world); // depress on the DT2 → promote it to L&S (old L&S becomes DT2)
+  } else if (!r.lsTrackId) {
+    setLandS(world, tr); // first designation → L&S
+  } else {
+    setDt2Track(world, tr); // an L&S already exists → make this the DT2
   }
 }
 
@@ -335,24 +380,64 @@ function recenterScanOnCursor(world: World): void {
 }
 
 function undesignate(world: World): void {
+  // From STT, undesignate breaks the lock back to TWS.
   if (world.radar.lockedTrackId) {
     breakLock(world, 'BREAK');
     return;
   }
-  if (world.radar.lsTrackId) {
-    const tr = world.tracks.get(world.radar.lsTrackId);
-    if (tr) tr.designation = 'NONE';
-    world.radar.lsTrackId = null;
+  if (world.radar.mode !== 'TWS') return;
+  const r = world.radar;
+  // With a DT2 designated, the button swaps L&S ↔ DT2.
+  if (r.dt2TrackId) {
+    swapLandSDt2(world);
+    return;
   }
+  const ranked = rankedTracks(world);
+  if (ranked.length === 0) return;
+  // No L&S yet → designate the Rank 1 (highest-threat) track.
+  if (!r.lsTrackId) {
+    setLandS(world, ranked[0]);
+    return;
+  }
+  // L&S but no DT2 → step the L&S through tracks in threat-priority order.
+  stepLandS(world);
 }
 
 function stepLandS(world: World): void {
-  const ids = [...world.tracks.values()].filter((t) => t.state !== 'DROPPED').map((t) => t.trackId);
-  if (ids.length === 0) return;
+  if (world.radar.mode !== 'TWS') return;
+  const ranked = rankedTracks(world);
+  if (ranked.length === 0) return;
   const cur = world.radar.lsTrackId;
-  const idx = cur ? ids.indexOf(cur) : -1;
-  const next = world.tracks.get(ids[(idx + 1) % ids.length]);
-  if (next) setLandS(world, next);
+  const idx = cur ? ranked.findIndex((t) => t.trackId === cur) : -1;
+  setLandS(world, ranked[(idx + 1) % ranked.length]);
+}
+
+/** Set a specific track as the secondary designated target (DT2), clearing any prior DT2. */
+function setDt2Track(world: World, tr: TrackFile): void {
+  if (tr.trackId === world.radar.lsTrackId) return; // can't be both L&S and DT2
+  for (const t of world.tracks.values()) if (t.designation === 'DT') t.designation = 'NONE';
+  tr.designation = 'DT';
+  world.radar.dt2TrackId = tr.trackId;
+}
+
+/** Swap the L&S and DT2 designations (promotes DT2 to L&S, demotes old L&S to DT2). */
+function swapLandSDt2(world: World): void {
+  const r = world.radar;
+  const ls = r.lsTrackId ? world.tracks.get(r.lsTrackId) : null;
+  const dt2 = r.dt2TrackId ? world.tracks.get(r.dt2TrackId) : null;
+  if (!dt2) return;
+  if (ls) ls.designation = 'DT';
+  dt2.designation = 'L_AND_S';
+  r.lsTrackId = dt2.trackId;
+  r.dt2TrackId = ls ? ls.trackId : null;
+}
+
+/** SCS toward the radar display: lock STT on the current L&S track. */
+function lockSTTOnLandS(world: World): void {
+  if (world.radar.mode !== 'TWS') return;
+  const id = world.radar.lsTrackId;
+  const tr = id ? world.tracks.get(id) : null;
+  if (tr) lockSTT(world, tr);
 }
 
 /** Designate the track under the cursor as the secondary target (DT2). Toggles off if same. */
@@ -363,15 +448,12 @@ function setDt2(world: World): void {
     world.events.push({ kind: 'WARNING', code: 'ACQ', message: 'No track under cursor' });
     return;
   }
-  if (tr.trackId === world.radar.lsTrackId) return; // can't be both L&S and DT2
   if (world.radar.dt2TrackId === tr.trackId) {
     tr.designation = 'NONE';
     world.radar.dt2TrackId = null;
     return;
   }
-  for (const t of world.tracks.values()) if (t.designation === 'DT') t.designation = 'NONE';
-  tr.designation = 'DT';
-  world.radar.dt2TrackId = tr.trackId;
+  setDt2Track(world, tr);
 }
 
 /** AUTO keeps L&S/DT2 in the volume; MAN scans about boresight. */
@@ -586,17 +668,20 @@ function stepEngagements(world: World, dtSec: number): void {
   );
 }
 
-function ownshipWez(world: World): Wez | null {
-  const targetTrackId = world.radar.lockedTrackId ?? world.radar.lsTrackId;
+function wezForTrack(world: World, trackId: string | null): Wez | null {
   const weapon = findWeapon(world.loadout, world.ownship.weaponSelectedId);
-  if (!targetTrackId || !weapon) return null;
-  const tr = world.tracks.get(targetTrackId);
+  if (!trackId || !weapon) return null;
+  const tr = world.tracks.get(trackId);
   const ac = tr?.sourceAircraftId ? aircraftById(world, tr.sourceAircraftId) : undefined;
   if (!tr || !ac || !ac.alive) return null;
   const g = contactGeom(world, ac);
   const wez = computeWez(weapon, g.rangeNm, g.closureKn);
   const idOk = tr.idState === 'HOSTILE' || !world.scenario.roe.requirePositiveId;
   return { ...wez, shootCue: wez.shootCue && idOk };
+}
+
+function ownshipWez(world: World): Wez | null {
+  return wezForTrack(world, world.radar.lockedTrackId ?? world.radar.lsTrackId);
 }
 
 function applyCommand(world: World, cmd: Command): void {
@@ -634,6 +719,9 @@ function applyCommand(world: World, cmd: Command): void {
       break;
     case 'SET_DT2':
       setDt2(world);
+      break;
+    case 'LOCK_STT':
+      lockSTTOnLandS(world);
       break;
     case 'TOGGLE_SCAN_CENTER':
       toggleScanCenter(world);
@@ -859,6 +947,13 @@ export function view(world: World): ViewModel {
     }
   }
 
+  const ranks = new Map<string, number>();
+  if (world.radar.mode === 'TWS') {
+    rankedTracks(world)
+      .filter((t) => t.designation === 'NONE')
+      .slice(0, 8)
+      .forEach((t, i) => ranks.set(t.trackId, i + 1));
+  }
   const tracks: TrackView[] = [];
   for (const tr of world.tracks.values()) {
     if (tr.state === 'DROPPED') continue;
@@ -870,14 +965,17 @@ export function view(world: World): ViewModel {
       altFt: tr.estPos.alt,
       headingDeg: tr.estHeadingDeg,
       closureKn: tr.estClosureKn,
+      speedKn: tr.estSpeedKn,
       idState: tr.idState,
       designation: tr.designation,
       state: tr.state === 'COASTING' ? 'COASTING' : tr.state === 'STT' ? 'STT' : 'TRACKED',
       quality: tr.quality,
+      rank: ranks.get(tr.trackId) ?? null,
     });
   }
 
   const wezVm = ownshipWez(world);
+  const dt2WezVm = world.radar.mode === 'TWS' ? wezForTrack(world, world.radar.dt2TrackId) : null;
   const rwr: { bearingDeg: number; level: 'SEARCH' | 'LOCK' | 'LAUNCH' }[] = [];
   for (const ac of world.aircraft) {
     if (ac.allegiance !== 'HOSTILE' || !ac.alive) continue;
@@ -890,7 +988,15 @@ export function view(world: World): ViewModel {
     .map((e) => ({ engagementId: e.id, bearingDeg: e.bearingDeg, ttiSec: e.ttiSec }));
   const engagements = world.engagements
     .filter((e) => e.attacker === 'OWNSHIP')
-    .map((e) => ({ engagementId: e.id, ttiSec: e.ttiSec, targetTrackId: e.targetId }));
+    .map((e) => {
+      const elapsed = Math.max(0, world.time - e.launchTime);
+      return {
+        engagementId: e.id,
+        ttiSec: e.ttiSec,
+        targetTrackId: e.targetId,
+        progress: elapsed / Math.max(elapsed + e.ttiSec, 1e-3),
+      };
+    });
 
   return {
     time: world.time,
@@ -923,6 +1029,15 @@ export function view(world: World): ViewModel {
           rMaxNm: wezVm.rMaxNm,
           rNeNm: wezVm.rNeNm,
           rMinNm: wezVm.rMinNm,
+        }
+      : null,
+    dt2Wez: dt2WezVm
+      ? {
+          shootCue: dt2WezVm.shootCue,
+          breakX: dt2WezVm.breakX,
+          rMaxNm: dt2WezVm.rMaxNm,
+          rNeNm: dt2WezVm.rNeNm,
+          rMinNm: dt2WezVm.rMinNm,
         }
       : null,
     rwr,

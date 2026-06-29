@@ -113,3 +113,82 @@ describe('MAN azimuth scan recentering (click empty space)', () => {
     expect(view(w).radar.scanCenterAzDeg).toBe(0);
   });
 });
+
+describe('TWS threat ranking & targeting controls', () => {
+  function twoHostiles(): ReturnType<typeof createWorld> {
+    const w = createWorld(
+      baseScenario({
+        contacts: [
+          contact({ id: 'near', position: { x: -5, y: 14, alt: 20000 }, headingDeg: 180, speedKn: 450 }),
+          contact({ id: 'far', position: { x: 5, y: 20, alt: 20000 }, headingDeg: 180, speedKn: 450 }),
+        ],
+      }),
+      9,
+    );
+    step(w, DT, [{ kind: 'SET_MODE', mode: 'TWS' }]);
+    run(w, 12);
+    return w;
+  }
+  const rankOf = (w: ReturnType<typeof createWorld>, id: string): number | null =>
+    view(w).tracks.find((t) => t.trackId === id)?.rank ?? null;
+  const desigOf = (w: ReturnType<typeof createWorld>, id: string): string | undefined =>
+    view(w).tracks.find((t) => t.trackId === id)?.designation;
+  const cursorOn = (w: ReturnType<typeof createWorld>, id: string) => {
+    const t = view(w).tracks.find((x) => x.trackId === id)!;
+    return { kind: 'SET_CURSOR', rangeNm: t.rangeNm, azimuthDeg: t.azimuthDeg } as const;
+  };
+
+  it('ranks the closer threat as Rank 1', () => {
+    const w = twoHostiles();
+    expect(rankOf(w, 'near')).toBe(1);
+    expect(rankOf(w, 'far')).toBe(2);
+  });
+
+  it('Undesignate with no L&S designates the Rank 1 track', () => {
+    const w = twoHostiles();
+    step(w, DT, [{ kind: 'UNDESIGNATE' }]);
+    expect(desigOf(w, 'near')).toBe('L_AND_S');
+  });
+
+  it('Undesignate steps the L&S through threat-ranked tracks (no DT2)', () => {
+    const w = twoHostiles();
+    step(w, DT, [{ kind: 'UNDESIGNATE' }]); // near = L&S (rank 1)
+    step(w, DT, [{ kind: 'UNDESIGNATE' }]); // step → far
+    expect(desigOf(w, 'far')).toBe('L_AND_S');
+    expect(desigOf(w, 'near')).toBe('NONE');
+  });
+
+  it('TDC designates a second track as DT2 when an L&S exists', () => {
+    const w = twoHostiles();
+    step(w, DT, [cursorOn(w, 'near'), { kind: 'DESIGNATE' }]);
+    step(w, DT, [cursorOn(w, 'far'), { kind: 'DESIGNATE' }]);
+    expect(desigOf(w, 'near')).toBe('L_AND_S');
+    expect(desigOf(w, 'far')).toBe('DT');
+  });
+
+  it('Undesignate swaps L&S ↔ DT2 when a DT2 exists', () => {
+    const w = twoHostiles();
+    step(w, DT, [cursorOn(w, 'near'), { kind: 'DESIGNATE' }]);
+    step(w, DT, [cursorOn(w, 'far'), { kind: 'DESIGNATE' }]);
+    step(w, DT, [{ kind: 'UNDESIGNATE' }]); // swap
+    expect(desigOf(w, 'far')).toBe('L_AND_S');
+    expect(desigOf(w, 'near')).toBe('DT');
+  });
+
+  it('TDC depress on the DT2 promotes it to L&S', () => {
+    const w = twoHostiles();
+    step(w, DT, [cursorOn(w, 'near'), { kind: 'DESIGNATE' }]);
+    step(w, DT, [cursorOn(w, 'far'), { kind: 'DESIGNATE' }]); // far → DT2
+    step(w, DT, [{ kind: 'DESIGNATE' }]); // cursor still on far (DT2) → promote
+    expect(desigOf(w, 'far')).toBe('L_AND_S');
+  });
+
+  it('SCS toward radar (LOCK_STT) locks STT on the L&S', () => {
+    const w = twoHostiles();
+    step(w, DT, [{ kind: 'UNDESIGNATE' }]); // L&S = near
+    const evs = step(w, DT, [{ kind: 'LOCK_STT' }]);
+    expect(evs.some((e) => e.kind === 'LOCK_ACQUIRED')).toBe(true);
+    expect(view(w).radar.mode).toBe('STT');
+    expect(view(w).tracks.find((t) => t.trackId === 'near')?.state).toBe('STT');
+  });
+});
