@@ -2,7 +2,7 @@
   "id": "training-search",
   "title": "Search Familiarization",
   "difficulty": "TRAINING",
-  "brief": "Operate the RWS scope. Use range, azimuth width, bars, and antenna elevation to find the contacts, then slew the TDC over a return to read its range, bearing, altitude, and closure.",
+  "brief": "Operate the RWS scope. Use range, azimuth width, bars, and antenna elevation to find the contacts, then slew the TDC over a return to read its range, bearing, altitude, and closure. Two contacts lurk beyond 80 NM — extend the range scale (RNG+) to detect them.",
   "roe": { "engageUnknown": false, "requirePositiveId": true },
   "ownship": {
     "position": { "x": 0, "y": 0, "alt": 20000 },
@@ -65,6 +65,28 @@
       "headingDeg": 270,
       "speedKn": 440,
       "behaviorId": "transit"
+    },
+    {
+      "id": "g3",
+      "allegiance": "HOSTILE",
+      "type": "bomber",
+      "rcsClass": "LARGE",
+      "iffResponds": false,
+      "position": { "x": -12, "y": 85, "alt": 22000 },
+      "headingDeg": 185,
+      "speedKn": 440,
+      "behaviorId": "inbound"
+    },
+    {
+      "id": "g4",
+      "allegiance": "HOSTILE",
+      "type": "bomber",
+      "rcsClass": "LARGE",
+      "iffResponds": false,
+      "position": { "x": 16, "y": 92, "alt": 18000 },
+      "headingDeg": 178,
+      "speedKn": 440,
+      "behaviorId": "inbound"
     }
   ],
   "objectives": [

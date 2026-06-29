@@ -147,6 +147,11 @@ export function drawMfd(ctx: Ctx, geo: ScopeGeo, vm: ViewModel): void {
   }
   knob(ctx, geo.left / 2, geo.bottom + 36, 'BRT');
   knob(ctx, (geo.right + geo.canvasW) / 2, geo.bottom + 36, 'CONT');
+
+  // Current range scale, shown inside the screen between RNG+ (6) and RNG- (7).
+  const rngY = geo.top + 0.2 * (geo.bottom - geo.top);
+  label(ctx, `${vm.radar.rangeScaleNm}`, geo.right - 6, rngY + 2, theme.amberBright, theme, 'right', theme.font);
+  label(ctx, 'NM', geo.right - 6, rngY + 18, theme.amber, theme, 'right', theme.fontSmall);
 }
 
 /** Hit-test a canvas-space point; returns the pressed button number or null. */
