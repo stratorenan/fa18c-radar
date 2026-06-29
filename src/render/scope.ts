@@ -41,10 +41,10 @@ export interface ScopeGeo {
 }
 
 export function makeGeo(canvas: HTMLCanvasElement, vm: ViewModel): ScopeGeo {
-  const left = 180;
-  const top = 150;
-  const right = canvas.width - 180;
-  const bottom = canvas.height - 190;
+  const left = 120;
+  const top = 104;
+  const right = canvas.width - 120;
+  const bottom = canvas.height - 150;
   const width = right - left;
   const height = bottom - top;
   const cx = (left + right) / 2;
