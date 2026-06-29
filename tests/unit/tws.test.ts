@@ -244,4 +244,48 @@ describe('MSI datalink identity', () => {
     expect(ho.rank).toBe(1); // hostile is the top threat
     expect(fr.rank ?? 99).toBeGreaterThan(ho.rank!); // friendly ranks lower despite being closer
   });
+
+  it('maintains an out-of-scan contact via datalink (display-only; own radar never detects it)', () => {
+    const w = createWorld(
+      baseScenario({
+        datalink: true,
+        // Beyond the ±70 azimuth gimbal — the radar can never paint it.
+        contacts: [contact({ id: 'flank', allegiance: 'HOSTILE', position: { x: -34, y: 8, alt: 20000 } })],
+      }),
+      5,
+    );
+    step(w, DT, [{ kind: 'SET_MODE', mode: 'TWS' }]);
+    run(w, 6);
+    const t = view(w).tracks.find((x) => x.trackId === 'flank');
+    expect(t).toBeTruthy(); // datalink shows it
+    expect(t!.dlIdState).toBe('HOSTILE');
+    expect(t!.dlOnly).toBe(true); // own radar never detected it
+    expect(w.detected.has('flank')).toBe(false); // detection objective unaffected
+  });
+
+  it('without datalink, an out-of-scan contact never appears', () => {
+    const w = createWorld(
+      baseScenario({
+        contacts: [contact({ id: 'flank', allegiance: 'HOSTILE', position: { x: -34, y: 8, alt: 20000 } })],
+      }),
+      5,
+    );
+    step(w, DT, [{ kind: 'SET_MODE', mode: 'TWS' }]);
+    run(w, 6);
+    expect(view(w).tracks.find((x) => x.trackId === 'flank')).toBeUndefined();
+  });
+
+  it('datalink shows a notched (zero-closure) contact the radar cannot track', () => {
+    const w = createWorld(
+      baseScenario({
+        datalink: true,
+        // In coverage but stationary vs a stationary ownship → Doppler-notched.
+        contacts: [contact({ id: 'beam', allegiance: 'HOSTILE', position: { x: 10, y: 20, alt: 20000 } })],
+      }),
+      5,
+    );
+    step(w, DT, [{ kind: 'SET_MODE', mode: 'TWS' }]);
+    run(w, 8);
+    expect(view(w).tracks.find((x) => x.trackId === 'beam')).toBeTruthy();
+  });
 });

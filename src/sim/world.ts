@@ -188,6 +188,19 @@ function extrapolateTracks(world: World, dtSec: number): void {
   }
 }
 
+/**
+ * Link-16 datalink: maintain a trackfile for every networked contact even when own radar
+ * cannot (outside the scan volume, in the Doppler notch, beyond gimbal). Awareness only —
+ * it never marks a contact as own-radar 'detected' or 'identified', so the detection/PID
+ * objectives and weapons ROE still require the radar and IFF.
+ */
+function updateDatalink(world: World): void {
+  if (!world.scenario.datalink) return;
+  for (const ac of world.aircraft) {
+    if (ac.alive) upsertTrack(world, ac);
+  }
+}
+
 function upsertTrack(world: World, ac: Aircraft): TrackFile {
   const g = contactGeom(world, ac);
   let tr = world.tracks.get(ac.id);
@@ -780,6 +793,9 @@ export function step(world: World, dtSec: number, commands: Command[]): SimEvent
   // Trackfile dead-reckoning between sweeps.
   extrapolateTracks(world, dtSec);
 
+  // Link-16 datalink maintains networked tracks regardless of own-radar coverage.
+  updateDatalink(world);
+
   // AUTO centering steers the scan to bracket L&S/DT2; MAN stays on boresight.
   updateScanCenter(world);
 
@@ -972,6 +988,7 @@ export function view(world: World): ViewModel {
       speedKn: tr.estSpeedKn,
       idState: tr.idState,
       dlIdState: tr.dlIdState,
+      dlOnly: !world.detected.has(tr.trackId),
       designation: tr.designation,
       state: tr.state === 'COASTING' ? 'COASTING' : tr.state === 'STT' ? 'STT' : 'TRACKED',
       quality: tr.quality,

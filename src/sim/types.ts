@@ -86,6 +86,8 @@ export interface TrackView {
   speedKn: number;
   idState: Allegiance;
   dlIdState: Allegiance | null;
+  /** True when only the datalink holds this track (own radar has not detected it). */
+  dlOnly: boolean;
   designation: 'NONE' | 'DT' | 'L_AND_S';
   state: 'TRACKED' | 'COASTING' | 'STT';
   quality: number;
