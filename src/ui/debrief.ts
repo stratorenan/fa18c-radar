@@ -16,9 +16,12 @@ export function renderDebrief(
     score.outcome === 'WIN'
       ? 'MISSION COMPLETE'
       : score.outcome === 'LOSE'
-        ? 'OWNSHIP LOST'
+        ? 'SHOT DOWN'
         : 'TIME EXPIRED';
   panel.appendChild(el('h1', score.outcome === 'LOSE' ? 'lose' : 'win', title));
+  if (score.outcome === 'LOSE') {
+    panel.appendChild(el('p', undefined, 'You were shot down and ejected.'));
+  }
   panel.appendChild(el('p', undefined, `Score: ${score.totalScore}`));
 
   const ul = el('ul');
