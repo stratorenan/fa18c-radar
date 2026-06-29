@@ -26,6 +26,10 @@ export const NOTCH_CLOSURE_KN = 18;
 /** Antenna gimbal limits (deg) for maintaining a lock. */
 export const GIMBAL_AZ_DEG = 70;
 export const GIMBAL_EL_DEG = 60;
+/** Max simultaneous trackfiles maintained in TWS (MSI capacity). */
+export const MAX_TRACKFILES = 10;
+/** TWS enforces a scan frame no longer than this (sec) for weapon-quality updates. */
+export const TWS_MAX_FRAME_SEC = 3;
 
 export const isNotched = (closureKn: number): boolean => Math.abs(closureKn) < NOTCH_CLOSURE_KN;
 export const exceedsAzGimbal = (relAzDeg: number): boolean => Math.abs(relAzDeg) > GIMBAL_AZ_DEG;

@@ -1,6 +1,8 @@
 /** Radar state and operator-command handling. Pure, DOM-free. */
 import { clamp } from '../units';
 import { RANGE_SCALES, AZ_HALF_WIDTHS, BAR_COUNTS, ANTENNA_AZ_GIMBAL, ANTENNA_EL_GIMBAL } from './modes';
+import { clampFrame } from './scan';
+import { TWS_MAX_FRAME_SEC } from './tracks';
 import type {
   RadarMode,
   RangeScaleNm,
@@ -18,6 +20,10 @@ export interface RadarState {
   cursor: { rangeNm: number; azimuthDeg: number };
   lsTrackId: string | null;
   lockedTrackId: string | null;
+  dt2TrackId: string | null;
+  scanCenterAzDeg: number;
+  scanCentering: 'MAN' | 'AUTO';
+  showBricks: boolean;
 }
 
 export function initialRadar(): RadarState {
@@ -30,6 +36,10 @@ export function initialRadar(): RadarState {
     cursor: { rangeNm: 20, azimuthDeg: 0 },
     lsTrackId: null,
     lockedTrackId: null,
+    dt2TrackId: null,
+    scanCenterAzDeg: 0,
+    scanCentering: 'MAN',
+    showBricks: true,
   };
 }
 
@@ -44,11 +54,25 @@ function clampCursor(radar: RadarState): void {
   radar.cursor.azimuthDeg = clamp(radar.cursor.azimuthDeg, -ANTENNA_AZ_GIMBAL, ANTENNA_AZ_GIMBAL);
 }
 
+/** Reduce bars/az width so a TWS frame stays within the 3s update budget. */
+function enforceTwsFrame(radar: RadarState): void {
+  if (radar.mode !== 'TWS') return;
+  const c = clampFrame(
+    { bars: radar.bars, azHalfWidthDeg: radar.azHalfWidthDeg },
+    TWS_MAX_FRAME_SEC,
+    BAR_COUNTS,
+    AZ_HALF_WIDTHS,
+  );
+  radar.bars = c.bars;
+  radar.azHalfWidthDeg = c.azHalfWidthDeg;
+}
+
 /** Apply a radar-related command; returns a warning string if rejected, else null. */
 export function applyRadarCommand(radar: RadarState, cmd: Command): string | null {
   switch (cmd.kind) {
     case 'SET_MODE':
       radar.mode = cmd.mode;
+      enforceTwsFrame(radar);
       return null;
     case 'SET_RANGE':
       radar.rangeScaleNm = cmd.rangeNm;
@@ -56,10 +80,12 @@ export function applyRadarCommand(radar: RadarState, cmd: Command): string | nul
       return null;
     case 'SET_AZ_WIDTH':
       radar.azHalfWidthDeg = cmd.halfWidthDeg;
+      enforceTwsFrame(radar);
       clampCursor(radar);
       return null;
     case 'SET_BARS':
       radar.bars = cmd.bars;
+      enforceTwsFrame(radar);
       return null;
     case 'SET_ANTENNA_ELEV':
       radar.antennaElevDeg = clamp(cmd.deg, -ANTENNA_EL_GIMBAL, ANTENNA_EL_GIMBAL);

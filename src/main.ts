@@ -61,8 +61,12 @@ const EMPTY_RADAR: ViewModel['radar'] = {
   azHalfWidthDeg: 60,
   bars: 4,
   antennaElevDeg: 0,
-  cursor: { rangeNm: 20, azimuthDeg: 0, readout: null },
+  cursor: { rangeNm: 20, azimuthDeg: 0, readout: null, altHiK: 0, altLoK: 0 },
   scanAzimuthDeg: 0,
+  scanCenterAzDeg: 0,
+  scanCentering: 'MAN',
+  frameTimeSec: 0,
+  showBricks: true,
 };
 
 const CATEGORY_BG: Record<ScenarioCategory, string> = {

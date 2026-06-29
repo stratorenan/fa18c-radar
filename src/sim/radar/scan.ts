@@ -27,6 +27,35 @@ export const barElevationOffset = (barIndex: number, bars: number): number =>
 export const frameTimeSec = (cfg: ScanConfig): number =>
   (cfg.bars * (2 * cfg.azHalfWidthDeg)) / SWEEP_RATE_DPS;
 
+/**
+ * Clamp scan width/bars so a full frame completes within maxFrameSec, mirroring how
+ * TWS auto-limits volume for weapon-quality update rates. Reduces bars first, then az
+ * width, keeping the largest combo that still refreshes in time. Never goes below 1×10°.
+ */
+export function clampFrame(
+  cfg: ScanConfig,
+  maxFrameSec: number,
+  barCounts: readonly BarCount[],
+  azWidths: readonly AzHalfWidthDeg[],
+): ScanConfig {
+  let bars = cfg.bars;
+  let az = cfg.azHalfWidthDeg;
+  while (frameTimeSec({ bars, azHalfWidthDeg: az }) > maxFrameSec) {
+    const bi = barCounts.indexOf(bars);
+    if (bi > 0) {
+      bars = barCounts[bi - 1];
+      continue;
+    }
+    const ai = azWidths.indexOf(az);
+    if (ai > 0) {
+      az = azWidths[ai - 1];
+      continue;
+    }
+    break;
+  }
+  return { bars, azHalfWidthDeg: az };
+}
+
 export interface SweepResult {
   from: number; // azimuth at tick start
   to: number; // azimuth at tick end
