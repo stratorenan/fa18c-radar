@@ -4,7 +4,7 @@ import '@fontsource/vt323/latin-400.css';
 import { getScenario, type ScenarioCategory } from './scenarios/index';
 import { createWorld, view, type World } from './sim/world';
 import { createLoop, type Loop } from './app/loop';
-import { renderScope, screenToRadar, type ScopeStatus } from './render/scope';
+import { renderScope, screenToRadar, screenToMfd, type ScopeStatus } from './render/scope';
 import { attachControls } from './input/controls';
 import { nextWeaponId } from './sim/weapons/weapon';
 import { renderMenu, renderCategory } from './ui/menu';
@@ -196,6 +196,7 @@ attachControls({
   getRadar: () => (world ? view(world).radar : EMPTY_RADAR),
   canvas,
   screenToRadar: (x, y) => (world ? screenToRadar(canvas, view(world), x, y) : null),
+  screenToMfd: (x, y) => (world ? screenToMfd(canvas, view(world), x, y) : null),
   cycleWeapon: () => {
     if (!world) return;
     const next = nextWeaponId(world.loadout, world.ownship.weaponSelectedId);

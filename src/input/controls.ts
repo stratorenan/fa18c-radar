@@ -2,6 +2,7 @@
 import { TIME_SCALES } from '../app/loop';
 import { stepRange, stepAzWidth, cycleBars } from '../sim/radar/radar';
 import type { Command, ViewModel, RangeScaleNm, AzHalfWidthDeg, BarCount } from '../sim/types';
+import type { MfdAction } from '../render/mfd';
 
 export interface ControlCallbacks {
   emit: (cmd: Command) => void;
@@ -12,6 +13,8 @@ export interface ControlCallbacks {
   canvas: HTMLCanvasElement;
   /** Map a mouse event to radar (range, azimuth), or null when outside the scope. */
   screenToRadar: (clientX: number, clientY: number) => { rangeNm: number; azimuthDeg: number } | null;
+  /** Map a mouse event to an MFD bezel pushbutton action, or null. */
+  screenToMfd: (clientX: number, clientY: number) => MfdAction | null;
   /** Cycle the selected weapon in the loadout. */
   cycleWeapon: () => void;
   /** Whether input is currently live (only during a running scenario). */
@@ -177,13 +180,37 @@ export function attachControls(cb: ControlCallbacks): () => void {
     if (pos) cb.emit({ kind: 'SET_CURSOR', rangeNm: pos.rangeNm, azimuthDeg: pos.azimuthDeg });
   };
 
-  // Left click: slew to the point and designate. Right click: undesignate.
+  // Left click: an MFD bezel button if one was hit, otherwise slew + designate.
   const onClick = (e: MouseEvent): void => {
     if (!cb.isActive()) return;
+    const action = cb.screenToMfd(e.clientX, e.clientY);
+    if (action) {
+      pressMfd(action);
+      return;
+    }
     const pos = cb.screenToRadar(e.clientX, e.clientY);
     if (!pos) return;
     cb.emit({ kind: 'SET_CURSOR', rangeNm: pos.rangeNm, azimuthDeg: pos.azimuthDeg });
     cb.emit({ kind: 'DESIGNATE' });
+  };
+
+  const pressMfd = (a: MfdAction): void => {
+    const radar = cb.getRadar();
+    switch (a) {
+      case 'RWS': cb.emit({ kind: 'SET_MODE', mode: 'RWS' }); break;
+      case 'TWS': cb.emit({ kind: 'SET_MODE', mode: 'TWS' }); break;
+      case 'BARS': cb.emit({ kind: 'SET_BARS', bars: cycleBars(radar.bars as BarCount) }); break;
+      case 'RNG_DN': cb.emit({ kind: 'SET_RANGE', rangeNm: stepRange(radar.rangeScaleNm as RangeScaleNm, -1) }); break;
+      case 'RNG_UP': cb.emit({ kind: 'SET_RANGE', rangeNm: stepRange(radar.rangeScaleNm as RangeScaleNm, 1) }); break;
+      case 'AZ_DN': cb.emit({ kind: 'SET_AZ_WIDTH', halfWidthDeg: stepAzWidth(radar.azHalfWidthDeg as AzHalfWidthDeg, -1) }); break;
+      case 'AZ_UP': cb.emit({ kind: 'SET_AZ_WIDTH', halfWidthDeg: stepAzWidth(radar.azHalfWidthDeg as AzHalfWidthDeg, 1) }); break;
+      case 'AUTO': cb.emit({ kind: 'TOGGLE_SCAN_CENTER' }); break;
+      case 'HITS': cb.emit({ kind: 'TOGGLE_HITS' }); break;
+      case 'DT2': cb.emit({ kind: 'SET_DT2' }); break;
+      case 'ID': cb.emit({ kind: 'INTERROGATE_IFF' }); break;
+      case 'WPN': cb.cycleWeapon(); break;
+      case 'FIRE': cb.emit({ kind: 'COMMIT_WEAPON' }); break;
+    }
   };
   const onContextMenu = (e: MouseEvent): void => {
     if (!cb.isActive()) return;

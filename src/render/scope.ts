@@ -16,6 +16,7 @@ import {
 import { drawRwr } from './rwr';
 import { drawLegend } from './legend';
 import { drawCrt } from './crt';
+import { drawMfd, mfdButtonAt, type MfdAction } from './mfd';
 import type { ViewModel } from '../sim/types';
 
 type Ctx = CanvasRenderingContext2D;
@@ -88,6 +89,20 @@ export function screenToRadar(
   return { rangeNm: geo.invY(py), azimuthDeg: geo.invX(px) };
 }
 
+/** Hit-test an MFD bezel pushbutton from a mouse event; returns its action or null. */
+export function screenToMfd(
+  canvas: HTMLCanvasElement,
+  vm: ViewModel,
+  clientX: number,
+  clientY: number,
+): MfdAction | null {
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return null;
+  const px = ((clientX - rect.left) * canvas.width) / rect.width;
+  const py = ((clientY - rect.top) * canvas.height) / rect.height;
+  return mfdButtonAt(makeGeo(canvas, vm), vm, px, py);
+}
+
 export interface ScopeStatus {
   paused: boolean;
   timeScale: number;
@@ -108,6 +123,7 @@ export function renderScope(
 
   const geo = makeGeo(canvas, vm);
   drawFrame(ctx, geo, vm);
+  drawMfd(ctx, geo, vm);
 
   // Clip contacts/cursor to the scope box.
   ctx.save();
