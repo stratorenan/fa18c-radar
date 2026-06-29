@@ -22,6 +22,36 @@ export function drawFrame(ctx: Ctx, geo: ScopeGeo, vm: ViewModel): void {
   roundRect(ctx, 6, 6, geo.canvasW - 12, geo.canvasH - 12, 22);
   ctx.fill();
 
+  // Bezel texture: subtle carbon-fibre cross-hatch + faint speckle (clipped to the panel).
+  ctx.save();
+  roundRect(ctx, 6, 6, geo.canvasW - 12, geo.canvasH - 12, 22);
+  ctx.clip();
+  ctx.strokeStyle = theme.green;
+  ctx.lineWidth = 1;
+  ctx.globalAlpha = 0.035;
+  const step = 9;
+  for (let d = -geo.canvasH; d < geo.canvasW; d += step) {
+    ctx.beginPath();
+    ctx.moveTo(d, 0);
+    ctx.lineTo(d + geo.canvasH, geo.canvasH);
+    ctx.stroke();
+  }
+  for (let d = 0; d < geo.canvasW + geo.canvasH; d += step) {
+    ctx.beginPath();
+    ctx.moveTo(d, 0);
+    ctx.lineTo(d - geo.canvasH, geo.canvasH);
+    ctx.stroke();
+  }
+  // Faint deterministic speckle for a matte panel feel.
+  ctx.globalAlpha = 0.05;
+  ctx.fillStyle = theme.greenDim;
+  for (let i = 0; i < 1400; i++) {
+    const x = (i * 977) % geo.canvasW;
+    const y = (i * 613) % geo.canvasH;
+    ctx.fillRect(x, y, 1, 1);
+  }
+  ctx.restore();
+
   // Bezel mounting hardware.
   ctx.fillStyle = theme.greenDim;
   const screws: [number, number][] = [

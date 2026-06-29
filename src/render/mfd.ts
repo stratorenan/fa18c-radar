@@ -23,7 +23,7 @@ export interface MfdButton {
   h: number;
 }
 
-const SQ = 22; // square pushbutton edge
+const SQ = 30; // square pushbutton edge
 const PRESS_MS = 180; // how long the momentary pressed look lasts
 
 // These are physical (analog) pushbuttons: they have no persistent on/off state,
