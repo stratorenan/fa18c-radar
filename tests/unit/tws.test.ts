@@ -225,4 +225,23 @@ describe('MSI datalink identity', () => {
     const t = view(w).tracks.find((x) => x.trackId === 'h1')!;
     expect(t.dlIdState).toBeNull();
   });
+
+  it('ranks a datalink-confirmed friendly below a hostile even when it is closer', () => {
+    const w = createWorld(
+      baseScenario({
+        datalink: true,
+        contacts: [
+          contact({ id: 'fr', allegiance: 'FRIEND', iffResponds: true, position: { x: -4, y: 14, alt: 20000 }, headingDeg: 180, speedKn: 450 }),
+          contact({ id: 'ho', allegiance: 'HOSTILE', iffResponds: false, position: { x: 4, y: 22, alt: 20000 }, headingDeg: 180, speedKn: 450 }),
+        ],
+      }),
+      5,
+    );
+    step(w, DT, [{ kind: 'SET_MODE', mode: 'TWS' }]);
+    run(w, 12);
+    const fr = view(w).tracks.find((t) => t.trackId === 'fr')!;
+    const ho = view(w).tracks.find((t) => t.trackId === 'ho')!;
+    expect(ho.rank).toBe(1); // hostile is the top threat
+    expect(fr.rank ?? 99).toBeGreaterThan(ho.rank!); // friendly ranks lower despite being closer
+  });
 });

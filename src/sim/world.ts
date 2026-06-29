@@ -308,7 +308,10 @@ function threatScore(world: World, tr: TrackFile): number {
   const range = Math.max(g.rangeNm, 1);
   const aspect = aspectDeg(world.ownship.pos, tr.estPos, tr.estHeadingDeg);
   const base = 1000 / range + Math.max(0, g.closureKn) / 50 + ((180 - aspect) / 180) * 5;
-  return base * allegianceThreatWeight(tr.idState);
+  // Rank by the MSI-fused identity: a datalink-confirmed friend/neutral ranks low even
+  // before own-sensor IFF, so friendlies don't sit above hostiles in the threat list.
+  const id = tr.idState !== 'UNKNOWN' ? tr.idState : (tr.dlIdState ?? 'UNKNOWN');
+  return base * allegianceThreatWeight(id);
 }
 
 /** Live tracks sorted by descending threat priority (index 0 = Rank 1). */
