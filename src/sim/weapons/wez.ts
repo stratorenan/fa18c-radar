@@ -3,10 +3,14 @@ import { clamp } from '../units';
 import type { WeaponState } from './weapon';
 
 export interface Wez {
+  rAeroNm: number;
   rMaxNm: number;
   rNeNm: number;
   rMinNm: number;
+  /** Target inside [rMin, rMax] — "IN RNG". */
   shootCue: boolean;
+  /** Target inside [rMin, rNe] — the urgent "SHOOT" (no-escape) cue. */
+  inNoEscape: boolean;
   breakX: boolean;
 }
 
@@ -20,11 +24,15 @@ export function computeWez(weapon: WeaponState, rangeNm: number, closureKn: numb
   const rMaxNm = weapon.rMaxRefNm * cf;
   const rNeNm = weapon.rNeRefNm * neF;
   const rMinNm = weapon.rMinNm;
+  // Aerodynamic max — the furthest the airframe can reach (beyond the Pk-based Rmax).
+  const rAeroNm = rMaxNm * 1.15;
   return {
+    rAeroNm,
     rMaxNm,
     rNeNm,
     rMinNm,
     shootCue: rangeNm >= rMinNm && rangeNm <= rMaxNm,
+    inNoEscape: rangeNm >= rMinNm && rangeNm <= rNeNm,
     breakX: rangeNm < rMinNm,
   };
 }

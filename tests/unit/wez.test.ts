@@ -36,4 +36,13 @@ describe('weapon-employment zone', () => {
     const slow = computeWez(aim120, 20, 0).rMaxNm;
     expect(hot).toBeGreaterThan(slow);
   });
+
+  it('places Raero beyond Rmax and flags the no-escape (SHOOT) zone', () => {
+    const far = computeWez(aim120, 28, 700); // inside Rmax(30), outside Rne(15)
+    expect(far.rAeroNm).toBeGreaterThan(far.rMaxNm);
+    expect(far.shootCue).toBe(true); // IN RNG
+    expect(far.inNoEscape).toBe(false);
+    const close = computeWez(aim120, 10, 700); // inside Rne(15)
+    expect(close.inNoEscape).toBe(true);
+  });
 });

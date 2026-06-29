@@ -117,11 +117,11 @@ export interface ViewModel {
   };
   rawReturns: readonly RawReturnView[];
   tracks: readonly TrackView[];
-  wez: { shootCue: boolean; breakX: boolean; rMaxNm: number; rNeNm: number; rMinNm: number } | null;
-  dt2Wez: { shootCue: boolean; breakX: boolean; rMaxNm: number; rNeNm: number; rMinNm: number } | null;
+  wez: { rAeroNm: number; rMaxNm: number; rNeNm: number; rMinNm: number; shootCue: boolean; inNoEscape: boolean; breakX: boolean } | null;
+  dt2Wez: { rAeroNm: number; rMaxNm: number; rNeNm: number; rMinNm: number; shootCue: boolean; inNoEscape: boolean; breakX: boolean } | null;
   rwr: readonly { bearingDeg: number; level: 'SEARCH' | 'LOCK' | 'LAUNCH' }[];
   incoming: readonly { engagementId: string; bearingDeg: number; ttiSec: number }[];
-  engagements: readonly { engagementId: string; ttiSec: number; targetTrackId: string; progress: number }[];
+  engagements: readonly { engagementId: string; ttiSec: number; targetTrackId: string; progress: number; active: boolean; ttaSec: number }[];
   ownship: {
     headingDeg: number;
     speedKn: number;

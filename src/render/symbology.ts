@@ -147,11 +147,11 @@ export function drawTrack(
   // HAFU base symbol by identity: hostile triangle, friend dome, neutral square, unknown staple.
   ctx.beginPath();
   if (t.idState === 'HOSTILE') {
-    ctx.moveTo(x, y - 6);
-    ctx.lineTo(x + 6, y + 5);
-    ctx.lineTo(x - 6, y + 5);
-    ctx.closePath();
-    ctx.fill();
+    // Caret / chevron, open at the bottom (DCS hostile HAFU).
+    ctx.moveTo(x - 6, y + 4);
+    ctx.lineTo(x, y - 6);
+    ctx.lineTo(x + 6, y + 4);
+    ctx.stroke();
   } else if (t.idState === 'FRIEND') {
     ctx.arc(x, y + 1, 6, Math.PI, 0);
     ctx.closePath();
@@ -215,10 +215,11 @@ export function drawTrack(
   ctx.restore();
 }
 
-/** The AMRAAM dynamic-launch-zone (DLZ) staple with an Rne tick and a target-range caret. */
+/** The AMRAAM dynamic-launch-zone (DLZ) staple: Raero/Rmax/Rne/Rmin + a target-range caret. */
 export function drawDlz(
   ctx: Ctx,
   x: number,
+  yRaero: number,
   yRmax: number,
   yRne: number,
   yRmin: number,
@@ -228,15 +229,19 @@ export function drawDlz(
   ctx.save();
   ctx.strokeStyle = theme.amber;
   ctx.lineWidth = theme.lineMed;
+  // Staple spans Raero (top) to Rmin (bottom), capped at each end.
   ctx.beginPath();
-  ctx.moveTo(x, yRmax);
+  ctx.moveTo(x, yRaero);
   ctx.lineTo(x, yRmin);
-  ctx.moveTo(x - 4, yRmax);
-  ctx.lineTo(x + 4, yRmax);
+  ctx.moveTo(x - 4, yRaero);
+  ctx.lineTo(x + 4, yRaero);
   ctx.moveTo(x - 4, yRmin);
   ctx.lineTo(x + 4, yRmin);
+  // Rmax tick (Pk-based max range).
+  ctx.moveTo(x - 4, yRmax);
+  ctx.lineTo(x + 1, yRmax);
   ctx.stroke();
-  // No-escape tick.
+  // No-escape tick (heavier).
   ctx.lineWidth = theme.lineThick;
   ctx.beginPath();
   ctx.moveTo(x - 5, yRne);

@@ -29,7 +29,7 @@ import {
 import { resolveIdentity } from './identification';
 import { cloneLoadout, findWeapon, type WeaponState } from './weapons/weapon';
 import { computeWez, type Wez } from './weapons/wez';
-import { timeToImpactSec, killProbability, type Engagement } from './weapons/engagement';
+import { timeToImpactSec, killProbability, AMRAAM_ACTIVE_TTI_SEC, type Engagement } from './weapons/engagement';
 import { threatLevel, isWithinRwr, willLaunch } from './threats';
 import { ACM_MAX_RANGE_NM, inAcmCone, isAcmMode } from './radar/acm';
 import { buildScoreRecord, objectivePassed, type ScoreRecord } from './scoring';
@@ -677,7 +677,7 @@ function wezForTrack(world: World, trackId: string | null): Wez | null {
   const g = contactGeom(world, ac);
   const wez = computeWez(weapon, g.rangeNm, g.closureKn);
   const idOk = tr.idState === 'HOSTILE' || !world.scenario.roe.requirePositiveId;
-  return { ...wez, shootCue: wez.shootCue && idOk };
+  return { ...wez, shootCue: wez.shootCue && idOk, inNoEscape: wez.inNoEscape && idOk };
 }
 
 function ownshipWez(world: World): Wez | null {
@@ -990,11 +990,14 @@ export function view(world: World): ViewModel {
     .filter((e) => e.attacker === 'OWNSHIP')
     .map((e) => {
       const elapsed = Math.max(0, world.time - e.launchTime);
+      const active = e.guidance === 'ACTIVE' && e.ttiSec <= AMRAAM_ACTIVE_TTI_SEC;
       return {
         engagementId: e.id,
         ttiSec: e.ttiSec,
         targetTrackId: e.targetId,
         progress: elapsed / Math.max(elapsed + e.ttiSec, 1e-3),
+        active,
+        ttaSec: e.guidance === 'ACTIVE' ? Math.max(0, e.ttiSec - AMRAAM_ACTIVE_TTI_SEC) : 0,
       };
     });
 
@@ -1024,7 +1027,9 @@ export function view(world: World): ViewModel {
     tracks,
     wez: wezVm
       ? {
+          rAeroNm: wezVm.rAeroNm,
           shootCue: wezVm.shootCue,
+          inNoEscape: wezVm.inNoEscape,
           breakX: wezVm.breakX,
           rMaxNm: wezVm.rMaxNm,
           rNeNm: wezVm.rNeNm,
@@ -1033,7 +1038,9 @@ export function view(world: World): ViewModel {
       : null,
     dt2Wez: dt2WezVm
       ? {
+          rAeroNm: dt2WezVm.rAeroNm,
           shootCue: dt2WezVm.shootCue,
+          inNoEscape: dt2WezVm.inNoEscape,
           breakX: dt2WezVm.breakX,
           rMaxNm: dt2WezVm.rMaxNm,
           rNeNm: dt2WezVm.rNeNm,

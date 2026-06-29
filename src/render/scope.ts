@@ -207,7 +207,7 @@ export function renderScope(
     drawTrack(ctx, tx, ty, t, relH, theme, status.colorblind, hovered);
   }
 
-  // Launch & Steering target: DLZ staple, shoot cue, break-X.
+  // Launch & Steering target: DLZ staple, IN RNG / SHOOT cue, break-X, missile TTA.
   const ls = vm.tracks.find((t) => t.designation === 'L_AND_S');
   if (ls && vm.wez) {
     const lx = geo.x(ls.azimuthDeg);
@@ -215,6 +215,7 @@ export function renderScope(
     drawDlz(
       ctx,
       lx - 18,
+      geo.y(vm.wez.rAeroNm),
       geo.y(vm.wez.rMaxNm),
       geo.y(vm.wez.rNeNm),
       geo.y(vm.wez.rMinNm),
@@ -222,7 +223,21 @@ export function renderScope(
       theme,
     );
     if (vm.wez.breakX) drawBreakX(ctx, lx, ly, theme);
-    if (vm.wez.shootCue) label(ctx, 'SHOOT', lx + 12, ly - 10, theme.greenBright, theme, 'left');
+    if (vm.wez.inNoEscape) label(ctx, 'SHOOT', lx + 12, ly - 10, theme.greenBright, theme, 'left');
+    else if (vm.wez.shootCue)
+      label(ctx, 'IN RNG', lx + 12, ly - 10, theme.amberBright, theme, 'left', theme.fontSmall);
+    const eng = vm.engagements.find((e) => e.targetTrackId === ls.trackId);
+    if (eng)
+      label(
+        ctx,
+        eng.active ? 'PITBULL' : `TTA ${Math.ceil(eng.ttaSec)}`,
+        lx + 12,
+        ly + 14,
+        theme.amberBright,
+        theme,
+        'left',
+        theme.fontSmall,
+      );
   }
 
   // Secondary designated target (DT2): its own DLZ staple.
@@ -233,6 +248,7 @@ export function renderScope(
     drawDlz(
       ctx,
       dx - 18,
+      geo.y(vm.dt2Wez.rAeroNm),
       geo.y(vm.dt2Wez.rMaxNm),
       geo.y(vm.dt2Wez.rNeNm),
       geo.y(vm.dt2Wez.rMinNm),

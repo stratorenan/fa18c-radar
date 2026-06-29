@@ -28,6 +28,9 @@ export interface Engagement {
 /** Average missile groundspeed (knots) for the parametric time-of-flight. */
 export const MISSILE_SPEED_KN = 2200;
 
+/** Time-to-impact (sec) at/under which an active (AIM-120) missile goes "pitbull" (self-guides). */
+export const AMRAAM_ACTIVE_TTI_SEC = 12;
+
 /** Time-to-impact (sec) from launch range and target closure. */
 export function timeToImpactSec(rangeNm: number, closureKn: number): number {
   const vCloseNmPerSec = (MISSILE_SPEED_KN + Math.max(closureKn, 0)) / 3600;
