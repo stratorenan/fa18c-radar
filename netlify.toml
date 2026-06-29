@@ -1,0 +1,6 @@
+# Build settings for the F/A-18 Radar Operator static site.
+# Deploys are driven by .github/workflows/deploy.yml, which builds here and
+# uploads the prebuilt `dist` folder via the Netlify CLI.
+[build]
+  command = "npm run build"
+  publish = "dist"
