@@ -1,6 +1,6 @@
 /** Translate keyboard events into sim commands + app actions. Browser-facing. */
 import { TIME_SCALES } from '../app/loop';
-import { stepRange, stepAzWidth, cycleBars } from '../sim/radar/radar';
+import { stepRange, stepAzWidth, cycleBars, cycleAzWidth } from '../sim/radar/radar';
 import type { Command, ViewModel, RangeScaleNm, AzHalfWidthDeg, BarCount } from '../sim/types';
 import { flashMfd, mfdActionFor } from '../render/mfd';
 
@@ -212,6 +212,12 @@ export function attachControls(cb: ControlCallbacks): () => void {
         break;
       case 'RNG_DN':
         cb.emit({ kind: 'SET_RANGE', rangeNm: stepRange(radar.rangeScaleNm as RangeScaleNm, -1) });
+        break;
+      case 'AZ':
+        cb.emit({ kind: 'SET_AZ_WIDTH', halfWidthDeg: cycleAzWidth(radar.azHalfWidthDeg as AzHalfWidthDeg) });
+        break;
+      case 'PRF':
+        cb.emit({ kind: 'TOGGLE_PRF' });
         break;
     }
   };

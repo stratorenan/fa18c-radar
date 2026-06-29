@@ -19,12 +19,13 @@ import type { ViewModel } from '../sim/types';
 
 type Ctx = CanvasRenderingContext2D;
 
-export type MfdAction = 'BARS' | 'MODE' | 'RNG_UP' | 'RNG_DN';
+export type MfdAction = 'BARS' | 'MODE' | 'RNG_UP' | 'RNG_DN' | 'AZ' | 'PRF';
 
 type Side = 'top' | 'bottom' | 'left' | 'right';
 
 interface MfdDef {
-  action: MfdAction;
+  /** Function bound to the button; omit for a label-only (inert) placeholder. */
+  action?: MfdAction;
   /** Dynamic on-screen label for the button (reflects current radar state). */
   label: (vm: ViewModel) => string;
 }
@@ -32,9 +33,17 @@ interface MfdDef {
 /** Button-number → function map. Extend as more buttons are defined. */
 const DEFS: Record<number, MfdDef> = {
   1: { action: 'BARS', label: (vm) => `${vm.radar.bars}B` },
-  11: { action: 'MODE', label: (vm) => vm.radar.mode },
-  16: { action: 'RNG_DN', label: () => 'RNG-' },
-  17: { action: 'RNG_UP', label: () => 'RNG+' },
+  6: { action: 'RNG_UP', label: () => 'RNG+' },
+  7: { action: 'RNG_DN', label: () => 'RNG-' },
+  8: { label: () => 'SET' },
+  9: { label: () => 'RESET' },
+  10: { label: () => 'NCTR' },
+  11: { label: () => 'DATA' },
+  12: { label: () => 'CHAN' },
+  14: { action: 'AZ', label: (vm) => `${vm.radar.azHalfWidthDeg * 2}°` },
+  15: { label: () => 'MODE' },
+  16: { action: 'PRF', label: (vm) => vm.radar.prf },
+  20: { action: 'MODE', label: (vm) => vm.radar.mode },
 };
 
 export interface MfdButton {

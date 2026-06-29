@@ -45,7 +45,7 @@ import {
   closureKn,
   velocityEN,
 } from './math';
-import type { Command, SimEvent, ViewModel, RawReturnView, TrackView, Maneuver, Vec3 } from './types';
+import type { Command, SimEvent, ViewModel, RawReturnView, TrackView, Maneuver, Vec3, PrfMode } from './types';
 
 interface Brick {
   rangeNm: number;
@@ -627,6 +627,11 @@ function applyCommand(world: World, cmd: Command): void {
     case 'TOGGLE_HITS':
       world.radar.showBricks = !world.radar.showBricks;
       break;
+    case 'TOGGLE_PRF': {
+      const order: PrfMode[] = ['INTL', 'HIGH', 'MED'];
+      world.radar.prf = order[(order.indexOf(world.radar.prf) + 1) % order.length];
+      break;
+    }
     case 'INTERROGATE_IFF':
       interrogate(world);
       break;
@@ -893,6 +898,7 @@ export function view(world: World): ViewModel {
       scanCentering: world.radar.scanCentering,
       frameTimeSec: frameTimeSec({ bars: world.radar.bars, azHalfWidthDeg: world.radar.azHalfWidthDeg }),
       showBricks: world.radar.showBricks,
+      prf: world.radar.prf,
     },
     rawReturns,
     tracks,

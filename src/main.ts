@@ -64,7 +64,7 @@ let audioEnabled = getSettings().audioEnabled;
 const EMPTY_RADAR: ViewModel['radar'] = {
   mode: 'RWS',
   rangeScaleNm: 40,
-  azHalfWidthDeg: 60,
+  azHalfWidthDeg: 40,
   bars: 4,
   antennaElevDeg: 0,
   cursor: { rangeNm: 20, azimuthDeg: 0, readout: null, altHiK: 0, altLoK: 0 },
@@ -73,6 +73,7 @@ const EMPTY_RADAR: ViewModel['radar'] = {
   scanCentering: 'MAN',
   frameTimeSec: 0,
   showBricks: true,
+  prf: 'INTL',
 };
 
 const CATEGORY_BG: Record<ScenarioCategory, string> = {

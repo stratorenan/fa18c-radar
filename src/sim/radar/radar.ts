@@ -9,6 +9,7 @@ import type {
   AzHalfWidthDeg,
   BarCount,
   Command,
+  PrfMode,
 } from '../types';
 
 export interface RadarState {
@@ -24,13 +25,14 @@ export interface RadarState {
   scanCenterAzDeg: number;
   scanCentering: 'MAN' | 'AUTO';
   showBricks: boolean;
+  prf: PrfMode;
 }
 
 export function initialRadar(): RadarState {
   return {
     mode: 'RWS',
     rangeScaleNm: 40,
-    azHalfWidthDeg: 60,
+    azHalfWidthDeg: 40,
     bars: 4,
     antennaElevDeg: 0,
     cursor: { rangeNm: 20, azimuthDeg: 0 },
@@ -40,6 +42,7 @@ export function initialRadar(): RadarState {
     scanCenterAzDeg: 0,
     scanCentering: 'MAN',
     showBricks: true,
+    prf: 'INTL',
   };
 }
 
@@ -113,4 +116,9 @@ export const stepAzWidth = (current: AzHalfWidthDeg, dir: 1 | -1): AzHalfWidthDe
 export const cycleBars = (current: BarCount): BarCount => {
   const i = BAR_COUNTS.indexOf(current);
   return BAR_COUNTS[(i + 1) % BAR_COUNTS.length];
+};
+/** Cycle the azimuth scan width (wraps): 20°→40°→60°→80°→140° total. */
+export const cycleAzWidth = (current: AzHalfWidthDeg): AzHalfWidthDeg => {
+  const i = AZ_HALF_WIDTHS.indexOf(current);
+  return AZ_HALF_WIDTHS[(i + 1) % AZ_HALF_WIDTHS.length];
 };

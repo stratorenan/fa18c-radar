@@ -10,12 +10,12 @@ import {
   type ScanConfig,
 } from '../../src/sim/radar/scan';
 
-const cfg: ScanConfig = { azHalfWidthDeg: 60, bars: 4 };
+const cfg: ScanConfig = { azHalfWidthDeg: 40, bars: 4 };
 
 describe('scan geometry', () => {
   it('starts at the left azimuth limit, bar 0', () => {
     const s = initialScan(cfg);
-    expect(s.azDeg).toBe(-60);
+    expect(s.azDeg).toBe(-40);
     expect(s.dir).toBe(1);
     expect(s.barIndex).toBe(0);
   });
@@ -23,22 +23,22 @@ describe('scan geometry', () => {
   it('advances azimuth at the sweep rate', () => {
     const s = initialScan(cfg);
     const r = advanceScan(s, cfg, 0.1); // 70 deg/s * 0.1 = 7 deg
-    expect(r.from).toBeCloseTo(-60, 6);
-    expect(r.to).toBeCloseTo(-53, 6);
-    expect(s.azDeg).toBeCloseTo(-53, 6);
+    expect(r.from).toBeCloseTo(-40, 6);
+    expect(r.to).toBeCloseTo(-33, 6);
+    expect(s.azDeg).toBeCloseTo(-33, 6);
   });
 
   it('flips direction and advances the bar at a limit', () => {
     const s = initialScan(cfg);
-    s.azDeg = 59.5;
+    s.azDeg = 39.5;
     advanceScan(s, cfg, 0.1);
-    expect(s.azDeg).toBe(60);
+    expect(s.azDeg).toBe(40);
     expect(s.dir).toBe(-1);
     expect(s.barIndex).toBe(1);
   });
 
   it('frame time grows with bars and width', () => {
-    expect(frameTimeSec({ azHalfWidthDeg: 60, bars: 4 })).toBeGreaterThan(
+    expect(frameTimeSec({ azHalfWidthDeg: 40, bars: 4 })).toBeGreaterThan(
       frameTimeSec({ azHalfWidthDeg: 20, bars: 2 }),
     );
   });

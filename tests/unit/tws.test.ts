@@ -12,7 +12,7 @@ const run = (w: ReturnType<typeof createWorld>, s: number): void => {
 
 describe('TWS scan-frame enforcement', () => {
   it('clampFrame keeps a frame within budget by trimming bars then az', () => {
-    const c = clampFrame({ bars: 4, azHalfWidthDeg: 60 }, TWS_MAX_FRAME_SEC, BAR_COUNTS, AZ_HALF_WIDTHS);
+    const c = clampFrame({ bars: 4, azHalfWidthDeg: 70 }, TWS_MAX_FRAME_SEC, BAR_COUNTS, AZ_HALF_WIDTHS);
     expect(frameTimeSec(c)).toBeLessThanOrEqual(TWS_MAX_FRAME_SEC);
   });
 

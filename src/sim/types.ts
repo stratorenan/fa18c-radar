@@ -8,10 +8,13 @@ export type Allegiance = 'FRIEND' | 'HOSTILE' | 'NEUTRAL' | 'UNKNOWN';
 
 export type RadarMode = 'RWS' | 'TWS' | 'STT' | 'ACM_BORE' | 'ACM_VERT' | 'ACM_WIDE';
 
+/** Pulse-repetition frequency mode. INTL interleaves HIGH/MED across scans. */
+export type PrfMode = 'INTL' | 'HIGH' | 'MED';
+
 export type Guidance = 'ACTIVE' | 'SEMI_ACTIVE' | 'IR';
 
 export type RangeScaleNm = 5 | 10 | 20 | 40 | 80 | 160;
-export type AzHalfWidthDeg = 10 | 20 | 40 | 60;
+export type AzHalfWidthDeg = 10 | 20 | 30 | 40 | 70;
 export type BarCount = 1 | 2 | 4 | 6;
 
 export type Maneuver = 'HOT' | 'CRANK_L' | 'CRANK_R' | 'NOTCH' | 'EXTEND';
@@ -38,6 +41,7 @@ export type Command =
   | { kind: 'SET_DT2' }
   | { kind: 'TOGGLE_SCAN_CENTER' }
   | { kind: 'TOGGLE_HITS' }
+  | { kind: 'TOGGLE_PRF' }
   | { kind: 'INTERROGATE_IFF' }
   | { kind: 'SELECT_WEAPON'; weaponId: string }
   | { kind: 'COMMIT_WEAPON' }
@@ -105,6 +109,7 @@ export interface ViewModel {
     scanCentering: 'MAN' | 'AUTO';
     frameTimeSec: number;
     showBricks: boolean;
+    prf: PrfMode;
   };
   rawReturns: readonly RawReturnView[];
   tracks: readonly TrackView[];

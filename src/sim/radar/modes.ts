@@ -2,7 +2,8 @@
 import type { RangeScaleNm, AzHalfWidthDeg, BarCount } from '../types';
 
 export const RANGE_SCALES: readonly RangeScaleNm[] = [5, 10, 20, 40, 80, 160];
-export const AZ_HALF_WIDTHS: readonly AzHalfWidthDeg[] = [10, 20, 40, 60];
+// Stored as half-widths; total scan widths are 20°, 40°, 60°, 80°, 140°.
+export const AZ_HALF_WIDTHS: readonly AzHalfWidthDeg[] = [10, 20, 30, 40, 70];
 export const BAR_COUNTS: readonly BarCount[] = [1, 2, 4, 6];
 
 /** Elevation beam height per bar (deg). */

@@ -41,13 +41,19 @@ export interface ScopeGeo {
   iWidth: number;
   iHeight: number;
   icx: number;
+  /** Fixed display half-width: the B-scope always spans ±70° (140° total). */
   azHalf: number;
+  /** Current antenna scan coverage half-width (≤ azHalf); only the sweep narrows. */
+  scanAzHalf: number;
   rangeScale: number;
   x(relAzDeg: number): number;
   y(rangeNm: number): number;
   invX(px: number): number;
   invY(py: number): number;
 }
+
+/** The B-scope picture is a fixed 140°-wide window; azimuth changes only shrink the sweep. */
+const DISPLAY_AZ_HALF = 70;
 
 export function makeGeo(canvas: HTMLCanvasElement, vm: ViewModel): ScopeGeo {
   const left = 120;
@@ -69,7 +75,8 @@ export function makeGeo(canvas: HTMLCanvasElement, vm: ViewModel): ScopeGeo {
   const iWidth = iRight - iLeft;
   const iHeight = iBottom - iTop;
   const icx = (iLeft + iRight) / 2;
-  const azHalf = vm.radar.azHalfWidthDeg;
+  const azHalf = DISPLAY_AZ_HALF;
+  const scanAzHalf = vm.radar.azHalfWidthDeg;
   const rangeScale = vm.radar.rangeScaleNm;
   return {
     canvasW: canvas.width,
@@ -89,6 +96,7 @@ export function makeGeo(canvas: HTMLCanvasElement, vm: ViewModel): ScopeGeo {
     iHeight,
     icx,
     azHalf,
+    scanAzHalf,
     rangeScale,
     x: (relAz: number) => iLeft + ((relAz + azHalf) / (2 * azHalf)) * iWidth,
     y: (r: number) => iBottom - (r / rangeScale) * iHeight,
@@ -158,6 +166,22 @@ export function renderScope(
   ctx.beginPath();
   ctx.rect(geo.iLeft, geo.iTop, geo.iWidth, geo.iHeight);
   ctx.clip();
+
+  // Azimuth scan-coverage limits: faint vertical edges of the currently swept area
+  // within the fixed-scale picture (narrowing azimuth shrinks the sweep, not the zoom).
+  ctx.save();
+  ctx.globalAlpha = 0.4;
+  ctx.strokeStyle = theme.greenDim;
+  ctx.setLineDash([3, 5]);
+  for (const edge of [-vm.radar.azHalfWidthDeg, vm.radar.azHalfWidthDeg]) {
+    const ex = geo.x(edge + vm.radar.scanCenterAzDeg);
+    ctx.beginPath();
+    ctx.moveTo(ex, geo.iTop);
+    ctx.lineTo(ex, geo.iBottom);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.restore();
 
   // Scan line.
   drawScanLine(ctx, geo.x(vm.radar.scanAzimuthDeg), geo.iTop, geo.iBottom, theme);
