@@ -31,7 +31,7 @@ describe('world detection (US1)', () => {
   });
 
   it('does not detect a contact outside the azimuth scan', () => {
-    // ~72° relative bearing, beyond the ±40° default scan
+    // ~72° relative bearing, beyond the ±70° default scan
     const sc = baseScenario({ contacts: [contact({ position: { x: 30, y: 10, alt: 20000 } })] });
     const w = createWorld(sc, 123);
     run(w, 12);

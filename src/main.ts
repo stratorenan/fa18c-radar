@@ -64,7 +64,7 @@ let audioEnabled = getSettings().audioEnabled;
 const EMPTY_RADAR: ViewModel['radar'] = {
   mode: 'RWS',
   rangeScaleNm: 40,
-  azHalfWidthDeg: 40,
+  azHalfWidthDeg: 70,
   bars: 4,
   antennaElevDeg: 0,
   cursor: { rangeNm: 20, azimuthDeg: 0, readout: null, altHiK: 0, altLoK: 0 },

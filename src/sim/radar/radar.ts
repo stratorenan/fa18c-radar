@@ -32,7 +32,7 @@ export function initialRadar(): RadarState {
   return {
     mode: 'RWS',
     rangeScaleNm: 40,
-    azHalfWidthDeg: 40,
+    azHalfWidthDeg: 70,
     bars: 4,
     antennaElevDeg: 0,
     cursor: { rangeNm: 20, azimuthDeg: 0 },
