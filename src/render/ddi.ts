@@ -40,10 +40,14 @@ export function drawFrame(ctx: Ctx, geo: ScopeGeo, vm: ViewModel): void {
     ctx.fill();
   }
 
-  // Scope border.
+  // Scope border: recessed black screen, rounded, distinct from the bezel.
+  ctx.fillStyle = '#030c07';
+  roundRect(ctx, geo.left - 6, geo.top - 6, geo.width + 12, geo.height + 12, 14);
+  ctx.fill();
   ctx.strokeStyle = theme.frame;
-  ctx.lineWidth = theme.lineMed;
-  ctx.strokeRect(geo.left, geo.top, geo.width, geo.height);
+  ctx.lineWidth = theme.lineThick;
+  roundRect(ctx, geo.left - 6, geo.top - 6, geo.width + 12, geo.height + 12, 14);
+  ctx.stroke();
 
   // Faint center azimuth reference.
   ctx.save();
@@ -84,28 +88,28 @@ export function drawFrame(ctx: Ctx, geo: ScopeGeo, vm: ViewModel): void {
     ctx.stroke();
   }
 
-  // Corner labels.
-  label(ctx, vm.radar.mode, geo.left, geo.top - 16, theme.greenBright, theme, 'left', theme.fontLarge);
-  label(ctx, `${vm.radar.bars}B`, geo.left + 70, geo.top - 18, theme.green, theme, 'left');
-  label(ctx, `±${vm.radar.azHalfWidthDeg}°`, geo.left + 110, geo.top - 18, theme.green, theme, 'left');
+  // Corner labels (inside the screen, like the reference).
+  label(ctx, vm.radar.mode, geo.left + 8, geo.top + 18, theme.greenBright, theme, 'left', theme.fontLarge);
+  label(ctx, `${vm.radar.bars}B`, geo.left + 70, geo.top + 16, theme.green, theme, 'left');
+  label(ctx, `±${vm.radar.azHalfWidthDeg}°`, geo.left + 110, geo.top + 16, theme.green, theme, 'left');
   if (vm.ownship.weaponLabel) {
-    label(ctx, vm.ownship.weaponLabel, geo.right, geo.top - 18, theme.green, theme, 'right');
+    label(ctx, vm.ownship.weaponLabel, geo.right - 8, geo.top + 16, theme.green, theme, 'right');
   }
-  label(ctx, 'MED', geo.left, geo.bottom + 22, theme.green, theme, 'left');
+  label(ctx, 'MED', geo.left + 8, geo.bottom - 10, theme.green, theme, 'left');
 
-  // Range scale max / min on the right edge.
-  label(ctx, String(geo.rangeScale), geo.right + 12, geo.top + 6, theme.green, theme, 'left');
-  label(ctx, '0', geo.right + 12, geo.bottom + 4, theme.green, theme, 'left');
+  // Range scale max / min inside the right edge.
+  label(ctx, String(geo.rangeScale), geo.right - 10, geo.top + 16, theme.green, theme, 'right', theme.fontSmall);
+  label(ctx, '0', geo.right - 10, geo.bottom - 8, theme.green, theme, 'right', theme.fontSmall);
 
   // Antenna elevation readout (right side).
   label(
     ctx,
     `EL ${vm.radar.antennaElevDeg >= 0 ? '+' : ''}${vm.radar.antennaElevDeg.toFixed(0)}°`,
-    geo.right + 12,
-    geo.cx > 0 ? (geo.top + geo.bottom) / 2 : 0,
+    geo.right - 10,
+    (geo.top + geo.bottom) / 2,
     theme.amber,
     theme,
-    'left',
+    'right',
     theme.fontSmall,
   );
 }

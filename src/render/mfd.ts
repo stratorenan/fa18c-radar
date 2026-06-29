@@ -40,7 +40,7 @@ export function mfdButtons(geo: ScopeGeo, vm: ViewModel): MfdButton[] {
     { action: 'BARS', label: `${r.bars}B`, active: false },
     { action: null, label: '', active: false },
   ];
-  top.forEach((b, i) => btns.push({ ...b, side: 'top', w: PB, h: PT, x: slot(geo.left, geo.right, i) - PB / 2, y: geo.top - 28 }));
+  top.forEach((b, i) => btns.push({ ...b, side: 'top', w: PB, h: PT, x: slot(geo.left, geo.right, i) - PB / 2, y: geo.top / 2 - PT / 2 }));
   const bottom: { action: MfdAction | null; label: string; active: boolean }[] = [
     { action: null, label: '', active: false },
     { action: 'ID', label: 'ID', active: false },
@@ -48,7 +48,7 @@ export function mfdButtons(geo: ScopeGeo, vm: ViewModel): MfdButton[] {
     { action: 'FIRE', label: 'FIRE', active: false },
     { action: null, label: '', active: false },
   ];
-  bottom.forEach((b, i) => btns.push({ ...b, side: 'bottom', w: PB, h: PT, x: slot(geo.left, geo.right, i) - PB / 2, y: geo.bottom + 16 }));
+  bottom.forEach((b, i) => btns.push({ ...b, side: 'bottom', w: PB, h: PT, x: slot(geo.left, geo.right, i) - PB / 2, y: (geo.bottom + geo.canvasH) / 2 - PT / 2 }));
 
   const left: { action: MfdAction | null; label: string; active: boolean }[] = [
     { action: 'RNG_UP', label: 'RNG+', active: false },
@@ -57,7 +57,7 @@ export function mfdButtons(geo: ScopeGeo, vm: ViewModel): MfdButton[] {
     { action: 'HITS', label: 'HITS', active: r.showBricks },
     { action: 'DT2', label: 'DT2', active: false },
   ];
-  left.forEach((b, i) => btns.push({ ...b, side: 'left', w: PT, h: PB, x: geo.left - 30, y: slot(geo.top, geo.bottom, i) - PB / 2 }));
+  left.forEach((b, i) => btns.push({ ...b, side: 'left', w: PT, h: PB, x: geo.left / 2 - PT / 2, y: slot(geo.top, geo.bottom, i) - PB / 2 }));
   const right: { action: MfdAction | null; label: string; active: boolean }[] = [
     { action: 'AZ_UP', label: 'AZ+', active: false },
     { action: 'AZ_DN', label: 'AZ-', active: false },
@@ -65,7 +65,7 @@ export function mfdButtons(geo: ScopeGeo, vm: ViewModel): MfdButton[] {
     { action: null, label: '', active: false },
     { action: null, label: '', active: false },
   ];
-  right.forEach((b, i) => btns.push({ ...b, side: 'right', w: PT, h: PB, x: geo.right + 18, y: slot(geo.top, geo.bottom, i) - PB / 2 }));
+  right.forEach((b, i) => btns.push({ ...b, side: 'right', w: PT, h: PB, x: (geo.right + geo.canvasW) / 2 - PT / 2, y: slot(geo.top, geo.bottom, i) - PB / 2 }));
   return btns;
 }
 
@@ -103,8 +103,8 @@ export function drawMfd(ctx: Ctx, geo: ScopeGeo, vm: ViewModel): void {
     else if (b.side === 'left') label(ctx, b.label, geo.left + 6, b.y + b.h / 2 + 4, c, theme, 'left', theme.fontSmall);
     else label(ctx, b.label, geo.right - 6, b.y + b.h / 2 + 4, c, theme, 'right', theme.fontSmall);
   }
-  knob(ctx, geo.left - 4, geo.bottom + 64, 'BRT');
-  knob(ctx, geo.right + 4, geo.bottom + 64, 'CONT');
+  knob(ctx, geo.left / 2, geo.bottom + 36, 'BRT');
+  knob(ctx, (geo.right + geo.canvasW) / 2, geo.bottom + 36, 'CONT');
 }
 
 /** Hit-test a canvas-space point; returns the pressed action or null. */
