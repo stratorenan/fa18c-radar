@@ -118,7 +118,7 @@ export function drawMfd(ctx: Ctx, geo: ScopeGeo, vm: ViewModel): void {
     if (!b.label) continue;
     // On-screen label, tucked just inside the edge next to the button.
     const c = pressed ? theme.greenBright : theme.green;
-    if (b.side === 'top') label(ctx, b.label, b.x + b.w / 2, geo.top + 16, c, theme, 'center', theme.fontSmall);
+    if (b.side === 'top') label(ctx, b.label, b.x + b.w / 2, geo.top + 36, c, theme, 'center', theme.fontSmall);
     else if (b.side === 'bottom') label(ctx, b.label, b.x + b.w / 2, geo.bottom - 8, c, theme, 'center', theme.fontSmall);
     else if (b.side === 'left') label(ctx, b.label, geo.left + 6, b.y + b.h / 2 + 4, c, theme, 'left', theme.fontSmall);
     else label(ctx, b.label, geo.right - 6, b.y + b.h / 2 + 4, c, theme, 'right', theme.fontSmall);

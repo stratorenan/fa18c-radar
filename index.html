@@ -28,6 +28,63 @@
         height: 100vmin;
         image-rendering: pixelated;
       }
+      /* Vertical controls reference, to the right of the MFD. */
+      #commands {
+        position: absolute;
+        top: 50%;
+        left: calc(50% + 50vmin + 12px);
+        transform: translateY(-50%);
+        width: min(18vmin, 220px);
+        max-height: 96vmin;
+        display: none;
+        flex-direction: column;
+        gap: 1.1vmin;
+        padding: 1.4vmin 1.3vmin;
+        box-sizing: border-box;
+        border: 1px solid #2f6f3a;
+        background: linear-gradient(180deg, rgba(10, 26, 16, 0.92), rgba(4, 12, 7, 0.92));
+        color: #9fe6a0;
+        font-family: 'VT323', 'Courier New', monospace;
+        overflow: hidden;
+      }
+      #commands.show {
+        display: flex;
+      }
+      #commands .cmd-title {
+        font-family: 'Press Start 2P', monospace;
+        font-size: 1.05vmin;
+        letter-spacing: 1px;
+        color: #e8a13a;
+        margin-bottom: 0.4vmin;
+      }
+      #commands .cmd-head {
+        font-size: 1.7vmin;
+        letter-spacing: 2px;
+        color: #e8a13a;
+        border-bottom: 1px solid #2f6f3a;
+        margin-bottom: 0.3vmin;
+      }
+      #commands .cmd-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15vmin;
+      }
+      #commands .cmd-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 0.6vmin;
+        font-size: 1.65vmin;
+        line-height: 1.15;
+      }
+      #commands .cmd-row .k {
+        color: #ffd27f;
+        white-space: nowrap;
+      }
+      #commands .cmd-row .d {
+        color: #5fae5f;
+        text-align: right;
+      }
       #overlay {
         position: absolute;
         inset: 0;
@@ -299,6 +356,35 @@
   <body>
     <div id="app">
       <canvas id="scope" width="1080" height="1080"></canvas>
+      <aside id="commands" aria-label="Controls reference">
+        <div class="cmd-title">// CONTROLS</div>
+        <div class="cmd-group">
+          <div class="cmd-head">RADAR</div>
+          <div class="cmd-row"><span class="k">R / T / A</span><span class="d">mode</span></div>
+          <div class="cmd-row"><span class="k">[ &nbsp;]</span><span class="d">range</span></div>
+          <div class="cmd-row"><span class="k">, &nbsp;.</span><span class="d">azimuth</span></div>
+          <div class="cmd-row"><span class="k">B</span><span class="d">bars</span></div>
+          <div class="cmd-row"><span class="k">PgUp/Dn</span><span class="d">tilt</span></div>
+        </div>
+        <div class="cmd-group">
+          <div class="cmd-head">TRACK</div>
+          <div class="cmd-row"><span class="k">arrows / mouse</span><span class="d">TDC</span></div>
+          <div class="cmd-row"><span class="k">click / ⏎</span><span class="d">designate</span></div>
+          <div class="cmd-row"><span class="k">Tab</span><span class="d">L&amp;S</span></div>
+          <div class="cmd-row"><span class="k">D</span><span class="d">DT2</span></div>
+          <div class="cmd-row"><span class="k">G</span><span class="d">AUTO scan</span></div>
+          <div class="cmd-row"><span class="k">J</span><span class="d">HITS</span></div>
+          <div class="cmd-row"><span class="k">I</span><span class="d">identify</span></div>
+        </div>
+        <div class="cmd-group">
+          <div class="cmd-head">FIGHT</div>
+          <div class="cmd-row"><span class="k">W</span><span class="d">weapon</span></div>
+          <div class="cmd-row"><span class="k">Space</span><span class="d">FIRE</span></div>
+          <div class="cmd-row"><span class="k">N</span><span class="d">notch</span></div>
+          <div class="cmd-row"><span class="k">P</span><span class="d">pause</span></div>
+          <div class="cmd-row"><span class="k">1 – 4</span><span class="d">time</span></div>
+        </div>
+      </aside>
       <div id="overlay"></div>
     </div>
     <script type="module" src="/src/main.ts"></script>

@@ -6,3 +6,6 @@ coverage/
 .vscode/
 .env
 .env.*
+
+# Local Netlify folder
+.netlify

@@ -27,8 +27,14 @@ import type { ViewModel } from './sim/types';
 const canvas = document.getElementById('scope') as HTMLCanvasElement;
 const ctx = canvas.getContext('2d');
 const overlay = document.getElementById('overlay') as HTMLDivElement;
+const commandsPanel = document.getElementById('commands') as HTMLElement;
 if (!ctx) throw new Error('2D canvas context unavailable');
 const drawCtx: CanvasRenderingContext2D = ctx;
+
+/** The controls reference panel is only shown during a running mission. */
+function setCommandsVisible(on: boolean): void {
+  commandsPanel.classList.toggle('show', on);
+}
 
 // Artwork behind the overlay panels (tinted to keep text legible).
 function setOverlayBg(url: string): void {
@@ -79,6 +85,7 @@ function toStart(): void {
   loop?.stop();
   loop = null;
   world = null;
+  setCommandsVisible(false);
   setOverlayBg(startUrl);
   music.playMenu();
   renderStart(overlay, () => {
@@ -92,6 +99,7 @@ function toMenu(): void {
   loop?.stop();
   loop = null;
   world = null;
+  setCommandsVisible(false);
   music.playMenu();
   setOverlayBg(splashUrl);
   renderMenu(overlay, (category) => toCategory(category));
@@ -122,6 +130,7 @@ function startRun(id: string): void {
   currentScenarioId = id;
   isTutorial = entry.tutorial;
   hide(overlay);
+  setCommandsVisible(true);
   phase = 'RUN';
   cues.resume();
   music.playMission();
@@ -154,6 +163,7 @@ function toDebrief(): void {
   if (!world?.score) return;
   phase = 'DEBRIEF';
   loop?.stop();
+  setCommandsVisible(false);
   const won = world.score.outcome === 'WIN';
   if (won) music.playWin();
   else music.playLose();

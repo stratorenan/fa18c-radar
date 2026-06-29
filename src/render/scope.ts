@@ -207,7 +207,7 @@ export function renderScope(
 
   // Tutorial hint.
   if (status.hint) {
-    label(ctx, status.hint, geo.cx, geo.top + 22, theme.amberBright, theme, 'center');
+    label(ctx, status.hint, geo.cx, geo.top + 62, theme.amberBright, theme, 'center');
   }
 
   // Legend overlay.
@@ -251,25 +251,4 @@ function drawHud(ctx: Ctx, geo: ScopeGeo, vm: ViewModel, status: ScopeStatus): v
       theme.fontSmall,
     );
   }
-
-  label(
-    ctx,
-    '[ ] range  , . az  B bars  PgUp/PgDn tilt  arrows/mouse TDC  P pause  1-4 time',
-    geo.cx,
-    geo.canvasH - 30,
-    theme.textDim,
-    theme,
-    'center',
-    theme.fontSmall,
-  );
-  label(
-    ctx,
-    'R/T/A mode  click/Enter desig  Tab L&S  D DT2  G AUTO  J HITS  I id  W weapon  Space FIRE  N notch',
-    geo.cx,
-    geo.canvasH - 16,
-    theme.textDim,
-    theme,
-    'center',
-    theme.fontSmall,
-  );
 }
