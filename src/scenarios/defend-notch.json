@@ -1,0 +1,26 @@
+{
+  "id": "defend-notch",
+  "title": "Defend the Shot",
+  "difficulty": "STANDARD",
+  "datalink": false,
+  "brief": "Two bandits are already at the merge edge and one is inside launch range — expect an inbound missile within seconds. Read the RWR: a tightening symbol is SEARCH, then LOCK, then a flashing LAUNCH. When you see the launch, beam it — press N to NOTCH and put the threat on your 3/9 line; the missile's Doppler gate loses you and it goes stupid. Notching breaks your own STT lock, so re-acquire afterward and finish both bandits. Survive, then kill.",
+  "roe": { "engageUnknown": false, "requirePositiveId": true },
+  "ownship": {
+    "position": { "x": 0, "y": 0, "alt": 20000 },
+    "headingDeg": 0,
+    "speedKn": 420,
+    "loadout": [
+      { "id": "aim120", "name": "AIM-120", "guidance": "ACTIVE", "rMaxRefNm": 30, "rNeRefNm": 15, "rMinNm": 2, "supportRequirement": "NONE", "rounds": 6 }
+    ]
+  },
+  "contacts": [
+    { "id": "h1", "allegiance": "HOSTILE", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": false, "position": { "x": 3, "y": 21, "alt": 20000 }, "headingDeg": 190, "speedKn": 450, "behaviorId": "inbound" },
+    { "id": "h2", "allegiance": "HOSTILE", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": false, "position": { "x": -8, "y": 30, "alt": 21000 }, "headingDeg": 184, "speedKn": 450, "behaviorId": "inbound" }
+  ],
+  "objectives": [
+    { "id": "survive", "type": "SURVIVE", "weight": 2 },
+    { "id": "kill", "type": "KILL_HOSTILES", "weight": 2 }
+  ],
+  "timeLimitSec": 600,
+  "terminal": { "onAllObjectives": "WIN", "onTimeout": "END", "onOwnshipLost": "LOSE" }
+}

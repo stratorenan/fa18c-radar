@@ -1,0 +1,31 @@
+{
+  "id": "raid-4ship",
+  "title": "Four-Ship Raid",
+  "difficulty": "ADVANCED",
+  "datalink": false,
+  "brief": "A four-ship raid in two groups is pressing — a high western pair and a low eastern element, with a friendly on your left and one small bandit running the beam to sneak in cold. No datalink. Work TWS: build the picture, let the threat-priority ranking sort the shooters, manage the L&S with Tab and a second target with DT2 (D), and ripple AIM-120s in priority order. The beamer sits in your Doppler notch and will fade — re-acquire it. They shoot back; notch (N) the launches. Kill the raid and survive.",
+  "roe": { "engageUnknown": false, "requirePositiveId": true },
+  "ownship": {
+    "position": { "x": 0, "y": 0, "alt": 20000 },
+    "headingDeg": 0,
+    "speedKn": 420,
+    "loadout": [
+      { "id": "aim120", "name": "AIM-120", "guidance": "ACTIVE", "rMaxRefNm": 30, "rNeRefNm": 15, "rMinNm": 2, "supportRequirement": "NONE", "rounds": 6 },
+      { "id": "aim7", "name": "AIM-7", "guidance": "SEMI_ACTIVE", "rMaxRefNm": 25, "rNeRefNm": 12, "rMinNm": 3, "supportRequirement": "STT_TO_IMPACT", "rounds": 4 }
+    ]
+  },
+  "contacts": [
+    { "id": "r1", "allegiance": "HOSTILE", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": false, "position": { "x": -12, "y": 38, "alt": 28000 }, "headingDeg": 196, "speedKn": 450, "behaviorId": "inbound" },
+    { "id": "r2", "allegiance": "HOSTILE", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": false, "position": { "x": -8, "y": 34, "alt": 22000 }, "headingDeg": 190, "speedKn": 450, "behaviorId": "inbound" },
+    { "id": "r3", "allegiance": "HOSTILE", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": false, "position": { "x": 14, "y": 40, "alt": 18000 }, "headingDeg": 184, "speedKn": 450, "behaviorId": "inbound" },
+    { "id": "r4", "allegiance": "HOSTILE", "type": "fighter", "rcsClass": "SMALL", "iffResponds": false, "position": { "x": 20, "y": 30, "alt": 20000 }, "headingDeg": 270, "speedKn": 430, "behaviorId": "transit" },
+    { "id": "f1", "allegiance": "FRIEND", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": true, "position": { "x": -26, "y": 24, "alt": 20000 }, "headingDeg": 160, "speedKn": 420, "behaviorId": "inbound" }
+  ],
+  "objectives": [
+    { "id": "detect", "type": "DETECT_ALL_HOSTILES", "weight": 1 },
+    { "id": "kill", "type": "KILL_HOSTILES", "weight": 2 },
+    { "id": "survive", "type": "SURVIVE", "weight": 2 }
+  ],
+  "timeLimitSec": 720,
+  "terminal": { "onAllObjectives": "WIN", "onTimeout": "END", "onOwnshipLost": "LOSE" }
+}

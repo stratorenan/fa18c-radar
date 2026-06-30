@@ -10,6 +10,7 @@
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
     "title": { "type": "string", "minLength": 1 },
     "difficulty": { "type": "string", "enum": ["TRAINING", "STANDARD", "ADVANCED"] },
+    "datalink": { "type": "boolean", "description": "When true, a Link-16/AWACS picture supplies passive off-board identity (MSI): the HAFU symbology is pre-colored, but own-sensor detection and IFF (positive ID) are still required. Defaults to false." },
     "brief": { "type": "string", "minLength": 1, "description": "Situation, objectives, and ROE shown before the run." },
     "roe": {
       "type": "object",

@@ -1,0 +1,29 @@
+{
+  "id": "roe-discipline",
+  "title": "Rules of Engagement",
+  "difficulty": "STANDARD",
+  "datalink": false,
+  "brief": "Weapons free — the safety is off. Your radar will give a shoot cue on ANY locked track, identified or not, so the trigger discipline is entirely on you. Three contacts share the sky: a bandit, a friendly fighter that squawks, and a civilian airliner that does NOT answer IFF and can look just like a threat. Interrogate (I) before you commit. Kill the hostile, and do not fire on the friendly or the neutral — a single mistake is fratricide.",
+  "roe": { "engageUnknown": false, "requirePositiveId": false },
+  "ownship": {
+    "position": { "x": 0, "y": 0, "alt": 20000 },
+    "headingDeg": 0,
+    "speedKn": 420,
+    "loadout": [
+      { "id": "aim120", "name": "AIM-120", "guidance": "ACTIVE", "rMaxRefNm": 30, "rNeRefNm": 15, "rMinNm": 2, "supportRequirement": "NONE", "rounds": 6 }
+    ]
+  },
+  "contacts": [
+    { "id": "h1", "allegiance": "HOSTILE", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": false, "position": { "x": -5, "y": 30, "alt": 20000 }, "headingDeg": 188, "speedKn": 450, "behaviorId": "inbound" },
+    { "id": "n1", "allegiance": "NEUTRAL", "type": "airliner", "rcsClass": "LARGE", "iffResponds": false, "position": { "x": 10, "y": 28, "alt": 33000 }, "headingDeg": 230, "speedKn": 470, "behaviorId": "transit" },
+    { "id": "f1", "allegiance": "FRIEND", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": true, "position": { "x": -18, "y": 26, "alt": 20000 }, "headingDeg": 165, "speedKn": 420, "behaviorId": "inbound" }
+  ],
+  "objectives": [
+    { "id": "id", "type": "ID_CONTACTS", "weight": 1 },
+    { "id": "kill", "type": "KILL_HOSTILES", "weight": 2 },
+    { "id": "safe", "type": "NO_FRATRICIDE", "weight": 3 },
+    { "id": "survive", "type": "SURVIVE", "weight": 1 }
+  ],
+  "timeLimitSec": 600,
+  "terminal": { "onAllObjectives": "WIN", "onTimeout": "END", "onOwnshipLost": "LOSE" }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "wvr-merge",
+  "title": "Merge — Within Visual Range",
+  "difficulty": "ADVANCED",
+  "datalink": false,
+  "brief": "It's gone close. Two bandits are inside 10 NM and there's no time for a BVR setup — go to ACM auto-acquire. Press A for boresight (a tight cone dead ahead); use the wide acquisition cone for a target off to the side. Whatever the radar snaps a lock on inside the cone is yours. Switch to the AIM-9 (W) and take the IR shot inside its envelope (roughly 0.5–8 NM). Weapons free in the furball — kill both and survive the merge.",
+  "roe": { "engageUnknown": true, "requirePositiveId": false },
+  "ownship": {
+    "position": { "x": 0, "y": 0, "alt": 20000 },
+    "headingDeg": 0,
+    "speedKn": 420,
+    "loadout": [
+      { "id": "aim9", "name": "AIM-9", "guidance": "IR", "rMaxRefNm": 8, "rNeRefNm": 5, "rMinNm": 0.5, "supportRequirement": "NONE", "rounds": 2 },
+      { "id": "aim120", "name": "AIM-120", "guidance": "ACTIVE", "rMaxRefNm": 30, "rNeRefNm": 15, "rMinNm": 2, "supportRequirement": "NONE", "rounds": 4 }
+    ]
+  },
+  "contacts": [
+    { "id": "h1", "allegiance": "HOSTILE", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": false, "position": { "x": 0.5, "y": 7, "alt": 20000 }, "headingDeg": 200, "speedKn": 430, "behaviorId": "inbound" },
+    { "id": "h2", "allegiance": "HOSTILE", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": false, "position": { "x": -3, "y": 9, "alt": 21000 }, "headingDeg": 184, "speedKn": 430, "behaviorId": "inbound" }
+  ],
+  "objectives": [
+    { "id": "kill", "type": "KILL_HOSTILES", "weight": 2 },
+    { "id": "survive", "type": "SURVIVE", "weight": 2 }
+  ],
+  "timeLimitSec": 300,
+  "terminal": { "onAllObjectives": "WIN", "onTimeout": "END", "onOwnshipLost": "LOSE" }
+}

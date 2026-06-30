@@ -1,0 +1,28 @@
+{
+  "id": "sort-id",
+  "title": "Sort & Identify",
+  "difficulty": "TRAINING",
+  "datalink": true,
+  "brief": "Four contacts, mixed picture: two bandits, a friendly fighter, and a civilian airliner. The datalink colors the HAFU symbols for you, but doctrine still requires you to confirm each track with your own IFF before it counts. Build tracks in TWS (T), slew the TDC across each one, step the L&S with Tab, and interrogate (I) every contact until the whole picture is positively identified. No shooting this hop.",
+  "roe": { "engageUnknown": false, "requirePositiveId": true },
+  "ownship": {
+    "position": { "x": 0, "y": 0, "alt": 20000 },
+    "headingDeg": 0,
+    "speedKn": 420,
+    "loadout": [
+      { "id": "aim120", "name": "AIM-120", "guidance": "ACTIVE", "rMaxRefNm": 30, "rNeRefNm": 15, "rMinNm": 2, "supportRequirement": "NONE", "rounds": 6 }
+    ]
+  },
+  "contacts": [
+    { "id": "h1", "allegiance": "HOSTILE", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": false, "position": { "x": -10, "y": 32, "alt": 20000 }, "headingDeg": 195, "speedKn": 450, "behaviorId": "inbound" },
+    { "id": "h2", "allegiance": "HOSTILE", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": false, "position": { "x": 12, "y": 35, "alt": 21000 }, "headingDeg": 188, "speedKn": 440, "behaviorId": "inbound" },
+    { "id": "f1", "allegiance": "FRIEND", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": true, "position": { "x": -24, "y": 22, "alt": 20000 }, "headingDeg": 160, "speedKn": 420, "behaviorId": "inbound" },
+    { "id": "n1", "allegiance": "NEUTRAL", "type": "airliner", "rcsClass": "LARGE", "iffResponds": false, "position": { "x": 22, "y": 18, "alt": 33000 }, "headingDeg": 250, "speedKn": 460, "behaviorId": "transit" }
+  ],
+  "objectives": [
+    { "id": "detect", "type": "DETECT_ALL_HOSTILES", "weight": 1 },
+    { "id": "id", "type": "ID_CONTACTS", "weight": 1 }
+  ],
+  "timeLimitSec": 900,
+  "terminal": { "onAllObjectives": "WIN", "onTimeout": "END", "onOwnshipLost": "LOSE" }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "capstone",
+  "title": "Capstone — Mixed Threat",
+  "difficulty": "ADVANCED",
+  "datalink": false,
+  "brief": "Everything at once, no datalink, weapons free. Three bandits — including a small low-observable contact running the beam to leak through your notch — share the sky with a civilian airliner crossing high and a friendly on your left. Sort it manually under ROE: interrogate before you commit, because a hot trigger on the airliner or your wingman is fratricide. Use the AIM-120 for the BVR shots and hold STT to impact for the AIM-7. Expect inbound missiles — notch (N) to live. Clean the picture, protect the innocents, come home.",
+  "roe": { "engageUnknown": false, "requirePositiveId": false },
+  "ownship": {
+    "position": { "x": 0, "y": 0, "alt": 20000 },
+    "headingDeg": 0,
+    "speedKn": 420,
+    "loadout": [
+      { "id": "aim120", "name": "AIM-120", "guidance": "ACTIVE", "rMaxRefNm": 30, "rNeRefNm": 15, "rMinNm": 2, "supportRequirement": "NONE", "rounds": 6 },
+      { "id": "aim7", "name": "AIM-7", "guidance": "SEMI_ACTIVE", "rMaxRefNm": 25, "rNeRefNm": 12, "rMinNm": 3, "supportRequirement": "STT_TO_IMPACT", "rounds": 4 },
+      { "id": "aim9", "name": "AIM-9", "guidance": "IR", "rMaxRefNm": 8, "rNeRefNm": 5, "rMinNm": 0.5, "supportRequirement": "NONE", "rounds": 2 }
+    ]
+  },
+  "contacts": [
+    { "id": "c1", "allegiance": "HOSTILE", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": false, "position": { "x": -7, "y": 34, "alt": 24000 }, "headingDeg": 192, "speedKn": 450, "behaviorId": "inbound" },
+    { "id": "c2", "allegiance": "HOSTILE", "type": "fighter", "rcsClass": "SMALL", "iffResponds": false, "position": { "x": 16, "y": 26, "alt": 19000 }, "headingDeg": 275, "speedKn": 440, "behaviorId": "transit" },
+    { "id": "c3", "allegiance": "HOSTILE", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": false, "position": { "x": 4, "y": 30, "alt": 20000 }, "headingDeg": 186, "speedKn": 450, "behaviorId": "inbound" },
+    { "id": "n1", "allegiance": "NEUTRAL", "type": "airliner", "rcsClass": "LARGE", "iffResponds": false, "position": { "x": -2, "y": 22, "alt": 34000 }, "headingDeg": 250, "speedKn": 470, "behaviorId": "transit" },
+    { "id": "f1", "allegiance": "FRIEND", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": true, "position": { "x": -22, "y": 20, "alt": 20000 }, "headingDeg": 150, "speedKn": 420, "behaviorId": "inbound" }
+  ],
+  "objectives": [
+    { "id": "detect", "type": "DETECT_ALL_HOSTILES", "weight": 1 },
+    { "id": "id", "type": "ID_CONTACTS", "weight": 1 },
+    { "id": "kill", "type": "KILL_HOSTILES", "weight": 2 },
+    { "id": "safe", "type": "NO_FRATRICIDE", "weight": 3 },
+    { "id": "survive", "type": "SURVIVE", "weight": 2 }
+  ],
+  "timeLimitSec": 720,
+  "terminal": { "onAllObjectives": "WIN", "onTimeout": "END", "onOwnshipLost": "LOSE" }
+}

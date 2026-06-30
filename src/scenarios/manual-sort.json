@@ -1,0 +1,29 @@
+{
+  "id": "manual-sort",
+  "title": "Datalink Lost — Manual Sort",
+  "difficulty": "STANDARD",
+  "datalink": false,
+  "brief": "Link-16 just dropped. No off-board picture — every contact paints as an unknown staple until YOU resolve it. Four-ship mixed group inbound: build tracks in TWS, interrogate (I) each one, and sort friend from hostile from neutral on your own. Then kill the two bandits with the AIM-120 and leave the friendly and the airliner alone. This is the picture you'll fight with from here on.",
+  "roe": { "engageUnknown": false, "requirePositiveId": true },
+  "ownship": {
+    "position": { "x": 0, "y": 0, "alt": 20000 },
+    "headingDeg": 0,
+    "speedKn": 420,
+    "loadout": [
+      { "id": "aim120", "name": "AIM-120", "guidance": "ACTIVE", "rMaxRefNm": 30, "rNeRefNm": 15, "rMinNm": 2, "supportRequirement": "NONE", "rounds": 6 }
+    ]
+  },
+  "contacts": [
+    { "id": "h1", "allegiance": "HOSTILE", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": false, "position": { "x": -9, "y": 33, "alt": 21000 }, "headingDeg": 192, "speedKn": 450, "behaviorId": "inbound" },
+    { "id": "h2", "allegiance": "HOSTILE", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": false, "position": { "x": 11, "y": 31, "alt": 20000 }, "headingDeg": 186, "speedKn": 440, "behaviorId": "inbound" },
+    { "id": "f1", "allegiance": "FRIEND", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": true, "position": { "x": -20, "y": 26, "alt": 20000 }, "headingDeg": 162, "speedKn": 420, "behaviorId": "inbound" },
+    { "id": "n1", "allegiance": "NEUTRAL", "type": "airliner", "rcsClass": "LARGE", "iffResponds": false, "position": { "x": 23, "y": 20, "alt": 32000 }, "headingDeg": 250, "speedKn": 460, "behaviorId": "transit" }
+  ],
+  "objectives": [
+    { "id": "detect", "type": "DETECT_ALL_HOSTILES", "weight": 1 },
+    { "id": "id", "type": "ID_CONTACTS", "weight": 1 },
+    { "id": "kill", "type": "KILL_HOSTILES", "weight": 2 }
+  ],
+  "timeLimitSec": 720,
+  "terminal": { "onAllObjectives": "WIN", "onTimeout": "END", "onOwnshipLost": "LOSE" }
+}

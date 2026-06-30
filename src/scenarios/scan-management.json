@@ -1,0 +1,27 @@
+{
+  "id": "scan-management",
+  "title": "Scan Management",
+  "difficulty": "TRAINING",
+  "datalink": true,
+  "brief": "Three bandits are spread across the sky — one high (35k), one in the weeds (3k), and one small and far (50 NM). The datalink shows where they are; your job is to actually paint each with the radar. Work the antenna tilt (PgUp/PgDn) and bars (B) to cover the altitude split, and extend the range scale to 80 NM ([ ]) to reach the distant low-observable contact. Detect all three.",
+  "roe": { "engageUnknown": false, "requirePositiveId": true },
+  "ownship": {
+    "position": { "x": 0, "y": 0, "alt": 20000 },
+    "headingDeg": 0,
+    "speedKn": 420,
+    "loadout": [
+      { "id": "aim120", "name": "AIM-120", "guidance": "ACTIVE", "rMaxRefNm": 30, "rNeRefNm": 15, "rMinNm": 2, "supportRequirement": "NONE", "rounds": 6 }
+    ]
+  },
+  "contacts": [
+    { "id": "g1", "allegiance": "HOSTILE", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": false, "position": { "x": -6, "y": 34, "alt": 35000 }, "headingDeg": 195, "speedKn": 440, "behaviorId": "inbound" },
+    { "id": "g2", "allegiance": "HOSTILE", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": false, "position": { "x": 8, "y": 30, "alt": 3000 }, "headingDeg": 188, "speedKn": 420, "behaviorId": "inbound" },
+    { "id": "g3", "allegiance": "HOSTILE", "type": "fighter", "rcsClass": "SMALL", "iffResponds": false, "position": { "x": -3, "y": 50, "alt": 22000 }, "headingDeg": 185, "speedKn": 440, "behaviorId": "inbound" },
+    { "id": "f1", "allegiance": "FRIEND", "type": "tanker", "rcsClass": "LARGE", "iffResponds": true, "position": { "x": 20, "y": 26, "alt": 24000 }, "headingDeg": 270, "speedKn": 360, "behaviorId": "transit" }
+  ],
+  "objectives": [
+    { "id": "detect", "type": "DETECT_ALL_HOSTILES", "weight": 1 }
+  ],
+  "timeLimitSec": 1200,
+  "terminal": { "onAllObjectives": "WIN", "onTimeout": "END", "onOwnshipLost": "LOSE" }
+}

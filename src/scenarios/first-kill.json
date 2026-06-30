@@ -1,0 +1,27 @@
+{
+  "id": "first-kill",
+  "title": "First Kill (WEZ)",
+  "difficulty": "TRAINING",
+  "datalink": true,
+  "brief": "Two bandits inbound, hot. A friendly is well off to the west, clear of your weapons. With the datalink picture to back you up, run the full BVR sequence: detect, interrogate (I) to get a valid shoot cue, designate and lock STT (S), and squeeze the AIM-120 (Space) only when the WEZ cue shows you are inside Rmax — tighter still inside Rne (no-escape). They do not shoot back this hop; focus on a clean, in-envelope shot.",
+  "roe": { "engageUnknown": false, "requirePositiveId": true },
+  "ownship": {
+    "position": { "x": 0, "y": 0, "alt": 20000 },
+    "headingDeg": 0,
+    "speedKn": 420,
+    "loadout": [
+      { "id": "aim120", "name": "AIM-120", "guidance": "ACTIVE", "rMaxRefNm": 30, "rNeRefNm": 15, "rMinNm": 2, "supportRequirement": "NONE", "rounds": 6 }
+    ]
+  },
+  "contacts": [
+    { "id": "h1", "allegiance": "HOSTILE", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": false, "position": { "x": -4, "y": 30, "alt": 20000 }, "headingDeg": 188, "speedKn": 440, "behaviorId": "inbound" },
+    { "id": "h2", "allegiance": "HOSTILE", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": false, "position": { "x": 6, "y": 33, "alt": 20000 }, "headingDeg": 192, "speedKn": 440, "behaviorId": "inbound" },
+    { "id": "f1", "allegiance": "FRIEND", "type": "fighter", "rcsClass": "MEDIUM", "iffResponds": true, "position": { "x": -28, "y": 20, "alt": 20000 }, "headingDeg": 150, "speedKn": 420, "behaviorId": "inbound" }
+  ],
+  "objectives": [
+    { "id": "detect", "type": "DETECT_ALL_HOSTILES", "weight": 1 },
+    { "id": "kill", "type": "KILL_HOSTILES", "weight": 2 }
+  ],
+  "timeLimitSec": 720,
+  "terminal": { "onAllObjectives": "WIN", "onTimeout": "END", "onOwnshipLost": "LOSE" }
+}
