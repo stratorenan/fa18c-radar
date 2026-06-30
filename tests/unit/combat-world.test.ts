@@ -91,7 +91,7 @@ describe('world engagement & defense (US3)', () => {
     expect(evs.some((e) => e.kind === 'ENGAGEMENT_ASSESSED' && e.result === 'MISS')).toBe(true);
   });
 
-  it('hostiles shoot back; notching defeats the inbound missile', () => {
+  it('hostiles shoot back; a timely DEFEND defeats the inbound missile', () => {
     const sc = baseScenario({
       contacts: [contact({ id: 'h1', position: { x: 0, y: 18, alt: 20000 }, headingDeg: 180, speedKn: 450 })],
     });
@@ -102,7 +102,7 @@ describe('world engagement & defense (US3)', () => {
 
     let ownshipHit = false;
     for (let i = 0; i < 2400; i++) {
-      const evs = step(w, DT, [{ kind: 'SET_MANEUVER', maneuver: 'NOTCH' }]);
+      const evs = step(w, DT, [{ kind: 'DEPLOY_COUNTERMEASURES' }]);
       if (evs.some((e) => e.kind === 'OWNSHIP_HIT')) ownshipHit = true;
     }
     expect(ownshipHit).toBe(false);

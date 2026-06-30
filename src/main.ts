@@ -148,6 +148,7 @@ function startRun(id: string): void {
         else if (e.kind === 'LOCK_ACQUIRED') cues.lock();
         else if (e.kind === 'WEAPON_LAUNCHED') cues.shoot();
         else if (e.kind === 'INCOMING_MISSILE' || e.kind === 'THREAT_WARNING') cues.threat();
+        else if (e.kind === 'COUNTERMEASURE') cues.shoot();
       }
       if (events.some((e) => e.kind === 'SCENARIO_ENDED')) toDebrief();
     },

@@ -309,7 +309,7 @@ function drawHud(ctx: Ctx, geo: ScopeGeo, vm: ViewModel, status: ScopeStatus): v
   const hdg = Math.round(((vm.ownship.headingDeg % 360) + 360) % 360)
     .toString()
     .padStart(3, '0');
-  const man = vm.ownship.maneuver === 'HOT' ? '' : `  [${vm.ownship.maneuver}]`;
+  const man = vm.ownship.defending ? '  [DEFEND]' : '';
   label(
     ctx,
     `HDG ${hdg}  M${(vm.ownship.speedKn / 660).toFixed(1)}  T+${vm.time.toFixed(0)}s${man}`,

@@ -45,7 +45,7 @@ import {
   closureKn,
   velocityEN,
 } from './math';
-import type { Command, SimEvent, ViewModel, RawReturnView, TrackView, Maneuver, Vec3, PrfMode, Allegiance } from './types';
+import type { Command, SimEvent, ViewModel, RawReturnView, TrackView, Vec3, PrfMode, Allegiance } from './types';
 
 interface Brick {
   rangeNm: number;
@@ -58,7 +58,8 @@ export interface Ownship {
   pos: Vec3;
   headingDeg: number;
   speedKn: number;
-  maneuver: Maneuver;
+  /** Time (sec) countermeasures were last deployed, or null. */
+  cmTime: number | null;
   weaponSelectedId: string | null;
   alive: boolean;
 }
@@ -102,7 +103,7 @@ export function createWorld(scenario: Scenario, seed: number): World {
       pos: cloneVec(scenario.ownship.position),
       headingDeg: scenario.ownship.headingDeg,
       speedKn: scenario.ownship.speedKn,
-      maneuver: 'HOT',
+      cmTime: null,
       weaponSelectedId: scenario.ownship.loadout[0]?.id ?? null,
       alive: true,
     },
@@ -587,6 +588,29 @@ function acmAcquire(world: World): void {
   lockSTT(world, upsertTrack(world, best.ac));
 }
 
+/** Sec of warning you must still have when you DEFEND for it to work (react-in-time skill). */
+const DEFEND_MIN_TTI = 3;
+/** How long the "DEFEND" HUD cue stays lit after deploying countermeasures (sec). */
+const CM_CUE_SEC = 2;
+
+/**
+ * DEFEND: dispense chaff/flares and break. Defeats every inbound missile you still have time
+ * to react to (time-to-impact above DEFEND_MIN_TTI); react too late and it gets through.
+ */
+function deployCountermeasures(world: World): void {
+  world.ownship.cmTime = world.time;
+  world.events.push({ kind: 'COUNTERMEASURE' });
+  for (const e of world.engagements) {
+    if (
+      e.attacker === 'HOSTILE' &&
+      (e.state === 'LAUNCHED' || e.state === 'SUPPORTING') &&
+      e.ttiSec > DEFEND_MIN_TTI
+    ) {
+      e.state = 'TERMINAL_MISS';
+    }
+  }
+}
+
 function generateThreats(world: World): void {
   for (const ac of world.aircraft) {
     if (ac.allegiance !== 'HOSTILE' || !ac.alive || world.hostileFired.has(ac.id)) continue;
@@ -660,15 +684,11 @@ function stepEngagements(world: World, dtSec: number): void {
         });
       }
     } else {
-      // Hostile missile inbound on ownship.
-      if (world.ownship.maneuver === 'NOTCH') {
-        e.state = 'TERMINAL_MISS'; // defeated by the notch
-        continue;
-      }
-      e.ttiSec -= dtSec * (world.ownship.maneuver === 'EXTEND' ? 0.85 : 1);
+      // Hostile missile inbound on ownship. Defeated only by a timely DEFEND
+      // (deployCountermeasures marks it TERMINAL_MISS); otherwise it runs to terminal.
+      e.ttiSec -= dtSec;
       if (e.ttiSec <= 0) {
-        const defending = world.ownship.maneuver === 'EXTEND';
-        const hit = world.rng() < killProbability(e.launchInRne, defending);
+        const hit = world.rng() < killProbability(e.launchInRne, false);
         if (hit) {
           world.ownship.alive = false;
           world.events.push({ kind: 'OWNSHIP_HIT', engagementId: e.id });
@@ -714,10 +734,8 @@ function applyCommand(world: World, cmd: Command): void {
       if (warn) world.events.push({ kind: 'WARNING', code: 'RADAR', message: warn });
       break;
     }
-    case 'SET_MANEUVER':
-      world.ownship.maneuver = cmd.maneuver;
-      // Defensive tradeoff: beaming to defend breaks an active STT lock.
-      if (cmd.maneuver === 'NOTCH' && world.radar.mode === 'STT') breakLock(world, 'NOTCH');
+    case 'DEPLOY_COUNTERMEASURES':
+      deployCountermeasures(world);
       break;
     case 'SELECT_WEAPON':
       if (findWeapon(world.loadout, cmd.weaponId)) world.ownship.weaponSelectedId = cmd.weaponId;
@@ -1075,7 +1093,7 @@ export function view(world: World): ViewModel {
     ownship: {
       headingDeg: world.ownship.headingDeg,
       speedKn: world.ownship.speedKn,
-      maneuver: world.ownship.maneuver,
+      defending: world.ownship.cmTime !== null && world.time - world.ownship.cmTime < CM_CUE_SEC,
       weaponSelectedId: world.ownship.weaponSelectedId,
       weaponLabel: (() => {
         const w = findWeapon(world.loadout, world.ownship.weaponSelectedId);

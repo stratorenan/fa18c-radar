@@ -94,21 +94,13 @@ export function attachControls(cb: ControlCallbacks): () => void {
       case 'Q':
         cb.cycleWeapon();
         break;
-      case 'n':
-      case 'N':
-        cb.emit({ kind: 'SET_MANEUVER', maneuver: 'NOTCH' });
-        break;
       case 'x':
       case 'X':
-        cb.emit({ kind: 'SET_MANEUVER', maneuver: 'EXTEND' });
+        cb.emit({ kind: 'SET_ANTENNA_ELEV', deg: radar.antennaElevDeg - ELEV_STEP });
         break;
       case 'c':
       case 'C':
-        cb.emit({ kind: 'SET_MANEUVER', maneuver: 'CRANK_L' });
-        break;
-      case 'h':
-      case 'H':
-        cb.emit({ kind: 'SET_MANEUVER', maneuver: 'HOT' });
+        cb.emit({ kind: 'DEPLOY_COUNTERMEASURES' });
         break;
       case 'l':
       case 'L':
@@ -147,7 +139,7 @@ export function attachControls(cb: ControlCallbacks): () => void {
         break;
       case 'z':
       case 'Z':
-        cb.emit({ kind: 'LOCK_STT' }); // SCS toward radar → STT on the L&S
+        cb.emit({ kind: 'SET_ANTENNA_ELEV', deg: radar.antennaElevDeg + ELEV_STEP });
         break;
       case 'g':
       case 'G':
@@ -160,18 +152,6 @@ export function attachControls(cb: ControlCallbacks): () => void {
       case 'e':
       case 'E':
         cb.emit({ kind: 'INTERROGATE_IFF' });
-        break;
-      case 'r':
-      case 'R':
-        cb.emit({ kind: 'SET_MODE', mode: 'RWS' });
-        break;
-      case 't':
-      case 'T':
-        cb.emit({ kind: 'SET_MODE', mode: 'TWS' });
-        break;
-      case 'v':
-      case 'V':
-        cb.emit({ kind: 'SET_MODE', mode: 'ACM_BORE' });
         break;
       default:
         break;

@@ -17,8 +17,6 @@ export type RangeScaleNm = 5 | 10 | 20 | 40 | 80 | 160;
 export type AzHalfWidthDeg = 10 | 20 | 30 | 40 | 70;
 export type BarCount = 1 | 2 | 4 | 6;
 
-export type Maneuver = 'HOT' | 'CRANK_L' | 'CRANK_R' | 'NOTCH' | 'EXTEND';
-
 /** Local tangent plane centered on the scenario origin: x = east (nm), y = north (nm), alt = ft. */
 export interface Vec3 {
   x: number;
@@ -46,7 +44,7 @@ export type Command =
   | { kind: 'INTERROGATE_IFF' }
   | { kind: 'SELECT_WEAPON'; weaponId: string }
   | { kind: 'COMMIT_WEAPON' }
-  | { kind: 'SET_MANEUVER'; maneuver: Maneuver };
+  | { kind: 'DEPLOY_COUNTERMEASURES' };
 
 /** Events: sim → app/render/ui. */
 export type SimEvent =
@@ -65,6 +63,7 @@ export type SimEvent =
   | { kind: 'THREAT_WARNING'; bearingDeg: number; level: 'SEARCH' | 'LOCK' | 'LAUNCH' }
   | { kind: 'INCOMING_MISSILE'; engagementId: string; bearingDeg: number; ttiSec: number }
   | { kind: 'OWNSHIP_HIT'; engagementId: string }
+  | { kind: 'COUNTERMEASURE' }
   | { kind: 'WARNING'; code: string; message: string }
   | { kind: 'OBJECTIVE_UPDATED'; objectiveId: string; passed: boolean }
   | { kind: 'SCENARIO_ENDED'; outcome: 'WIN' | 'LOSE' | 'END' };
@@ -128,7 +127,7 @@ export interface ViewModel {
   ownship: {
     headingDeg: number;
     speedKn: number;
-    maneuver: string;
+    defending: boolean;
     weaponSelectedId: string | null;
     weaponLabel: string | null;
     alive: boolean;

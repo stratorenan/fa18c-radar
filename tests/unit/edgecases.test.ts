@@ -49,8 +49,8 @@ describe('edge cases', () => {
     const a = make();
     const b = make();
     for (let i = 0; i < 1800; i++) {
-      step(a, DT, [{ kind: 'SET_MANEUVER', maneuver: 'NOTCH' }]);
-      step(b, DT, [{ kind: 'SET_MANEUVER', maneuver: 'NOTCH' }]);
+      step(a, DT, [{ kind: 'DEPLOY_COUNTERMEASURES' }]);
+      step(b, DT, [{ kind: 'DEPLOY_COUNTERMEASURES' }]);
     }
     expect(view(a)).toEqual(view(b));
     expect(view(a).ownship.alive).toBe(true);
