@@ -66,20 +66,20 @@ export function attachControls(cb: ControlCallbacks): () => void {
         e.preventDefault();
         cb.emit({ kind: 'SET_ANTENNA_ELEV', deg: radar.antennaElevDeg - ELEV_STEP });
         break;
-      case 'ArrowUp':
-        e.preventDefault();
+      case 'w':
+      case 'W':
         cb.emit({ kind: 'SLEW_CURSOR', dRangeNm: RANGE_SLEW, dAzDeg: 0 });
         break;
-      case 'ArrowDown':
-        e.preventDefault();
+      case 's':
+      case 'S':
         cb.emit({ kind: 'SLEW_CURSOR', dRangeNm: -RANGE_SLEW, dAzDeg: 0 });
         break;
-      case 'ArrowLeft':
-        e.preventDefault();
+      case 'a':
+      case 'A':
         cb.emit({ kind: 'SLEW_CURSOR', dRangeNm: 0, dAzDeg: -AZ_SLEW });
         break;
-      case 'ArrowRight':
-        e.preventDefault();
+      case 'd':
+      case 'D':
         cb.emit({ kind: 'SLEW_CURSOR', dRangeNm: 0, dAzDeg: AZ_SLEW });
         break;
       case ' ':
@@ -90,8 +90,8 @@ export function attachControls(cb: ControlCallbacks): () => void {
       case 'P':
         cb.togglePause();
         break;
-      case 'w':
-      case 'W':
+      case 'q':
+      case 'Q':
         cb.cycleWeapon();
         break;
       case 'n':
@@ -139,14 +139,14 @@ export function attachControls(cb: ControlCallbacks): () => void {
         break;
       case 'Tab':
         e.preventDefault();
-        cb.emit({ kind: 'STEP_LS' });
+        cb.emit({ kind: 'SET_MODE', mode: radar.mode === 'TWS' ? 'RWS' : 'TWS' });
         break;
-      case 'd':
-      case 'D':
+      case 'f':
+      case 'F':
         cb.emit({ kind: 'SET_DT2' });
         break;
-      case 's':
-      case 'S':
+      case 'z':
+      case 'Z':
         cb.emit({ kind: 'LOCK_STT' }); // SCS toward radar → STT on the L&S
         break;
       case 'g':
@@ -157,8 +157,8 @@ export function attachControls(cb: ControlCallbacks): () => void {
       case 'J':
         cb.emit({ kind: 'TOGGLE_HITS' });
         break;
-      case 'i':
-      case 'I':
+      case 'e':
+      case 'E':
         cb.emit({ kind: 'INTERROGATE_IFF' });
         break;
       case 'r':
@@ -169,8 +169,8 @@ export function attachControls(cb: ControlCallbacks): () => void {
       case 'T':
         cb.emit({ kind: 'SET_MODE', mode: 'TWS' });
         break;
-      case 'a':
-      case 'A':
+      case 'v':
+      case 'V':
         cb.emit({ kind: 'SET_MODE', mode: 'ACM_BORE' });
         break;
       default:
