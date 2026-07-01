@@ -28,6 +28,8 @@ export interface RadarState {
   prf: PrfMode;
   /** Search mode to restore when an STT lock breaks (set when STT is entered). */
   sttReturnMode: 'RWS' | 'TWS';
+  /** Latent Track-While-Scan: maintain SA trackfiles while searching in RWS. */
+  ltws: boolean;
 }
 
 export function initialRadar(): RadarState {
@@ -46,6 +48,7 @@ export function initialRadar(): RadarState {
     showBricks: true,
     prf: 'INTL',
     sttReturnMode: 'TWS',
+    ltws: false,
   };
 }
 

@@ -245,6 +245,13 @@ function dropTrack(world: World, id: string, reason: 'COAST' | 'GIMBAL' | 'NOTCH
   world.events.push({ kind: 'TRACK_DROPPED', trackId: id, reason });
 }
 
+/** Remove undesignated (latent SA) trackfiles — used when LTWS is switched off. */
+function clearLatentTracks(world: World): void {
+  for (const [id, tr] of world.tracks) {
+    if (tr.designation === 'NONE') world.tracks.delete(id);
+  }
+}
+
 function breakLock(world: World, reason: 'GIMBAL' | 'NOTCH' | 'BREAK'): void {
   const id = world.radar.lockedTrackId;
   if (!id) return;
@@ -811,6 +818,10 @@ function applyCommand(world: World, cmd: Command): void {
       world.radar.prf = order[(order.indexOf(world.radar.prf) + 1) % order.length];
       break;
     }
+    case 'TOGGLE_LTWS':
+      world.radar.ltws = !world.radar.ltws;
+      if (!world.radar.ltws) clearLatentTracks(world);
+      break;
     case 'INTERROGATE_IFF':
       interrogate(world);
       break;
@@ -900,8 +911,9 @@ export function step(world: World, dtSec: number, commands: Command[]): SimEvent
         // (notch width is PRF-dependent). Matches DCS "no bricks when notching."
         if (isNotched(closure, world.radar.prf)) continue;
         addBrick(world, ac.id, { rangeNm: range, az: relAz, strength: p, ageSec: 0 });
-        // Keep a soft-designated L&S trackfile fresh while searching (LTWS-style).
-        if (world.radar.lsTrackId === ac.id) upsertTrack(world, ac);
+        // LTWS maintains latent SA trackfiles for every painted contact (capped at
+        // MAX_TRACKFILES via eviction); otherwise only the soft-designated L&S is kept.
+        if (world.radar.ltws || world.radar.lsTrackId === ac.id) upsertTrack(world, ac);
       } else {
         // TWS: maintain a track unless the contact is in the Doppler notch.
         if (!isNotched(closure)) upsertTrack(world, ac);
@@ -1033,7 +1045,7 @@ export function view(world: World): ViewModel {
   }
 
   const ranks = new Map<string, number>();
-  if (world.radar.mode === 'TWS') {
+  if (world.radar.mode === 'TWS' || (world.radar.mode === 'RWS' && world.radar.ltws)) {
     rankedTracks(world)
       .filter((t) => t.designation === 'NONE')
       .slice(0, 8)
@@ -1109,6 +1121,7 @@ export function view(world: World): ViewModel {
       frameTimeSec: frameTimeSec({ bars: world.radar.bars, azHalfWidthDeg: world.radar.azHalfWidthDeg }),
       showBricks: world.radar.showBricks,
       prf: world.radar.prf,
+      ltws: world.radar.ltws,
     },
     rawReturns,
     tracks,

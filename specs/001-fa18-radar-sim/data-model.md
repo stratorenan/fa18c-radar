@@ -111,6 +111,7 @@ Current configuration and operator selections for the radar.
 | `lsTrackId` | string \| null | Current Launch & Steering target. |
 | `lockedTrackId` | string \| null | STT target, if any. |
 | `sttReturnMode` | enum `RWS \| TWS` | Search mode to restore when an STT lock breaks (recorded when STT is entered). |
+| `ltws` | boolean | Latent Track-While-Scan: when on, RWS maintains ranked SA trackfiles (up to 10) for all detected contacts without weapon-quality upkeep; off = search + L&S only. |
 | `scanClock` | number | Progress through the current frame sweep. |
 
 **Validation/transitions**: `frameTime = f(azWidthDeg, bars)`; entering `STT` requires a valid `lockedTrackId`; exceeding gimbal forces exit from STT.

@@ -19,7 +19,7 @@ import type { ViewModel } from '../sim/types';
 
 type Ctx = CanvasRenderingContext2D;
 
-export type MfdAction = 'BARS' | 'MODE' | 'RNG_UP' | 'RNG_DN' | 'AZ' | 'PRF';
+export type MfdAction = 'BARS' | 'MODE' | 'RNG_UP' | 'RNG_DN' | 'AZ' | 'PRF' | 'LTWS';
 
 type Side = 'top' | 'bottom' | 'left' | 'right';
 
@@ -38,7 +38,7 @@ const DEFS: Record<number, MfdDef> = {
   8: { label: () => 'SET' },
   9: { label: () => 'RESET' },
   10: { label: () => 'NCTR' },
-  11: { label: () => 'DATA' },
+  11: { action: 'LTWS', label: (vm) => (vm.radar.ltws ? 'LTWS' : 'DATA') },
   12: { label: () => 'CHAN' },
   14: { action: 'AZ', label: (vm) => `${vm.radar.azHalfWidthDeg * 2}°` },
   15: { label: () => 'MODE' },

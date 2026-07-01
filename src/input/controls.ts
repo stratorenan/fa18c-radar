@@ -207,6 +207,9 @@ export function attachControls(cb: ControlCallbacks): () => void {
       case 'PRF':
         cb.emit({ kind: 'TOGGLE_PRF' });
         break;
+      case 'LTWS':
+        cb.emit({ kind: 'TOGGLE_LTWS' });
+        break;
     }
   };
   const onContextMenu = (e: MouseEvent): void => {

@@ -41,6 +41,7 @@ export type Command =
   | { kind: 'TOGGLE_SCAN_CENTER' }
   | { kind: 'TOGGLE_HITS' }
   | { kind: 'TOGGLE_PRF' }
+  | { kind: 'TOGGLE_LTWS' }
   | { kind: 'INTERROGATE_IFF' }
   | { kind: 'SELECT_WEAPON'; weaponId: string }
   | { kind: 'COMMIT_WEAPON' }
@@ -116,6 +117,7 @@ export interface ViewModel {
     frameTimeSec: number;
     showBricks: boolean;
     prf: PrfMode;
+    ltws: boolean;
   };
   rawReturns: readonly RawReturnView[];
   tracks: readonly TrackView[];

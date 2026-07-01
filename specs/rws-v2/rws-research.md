@@ -180,7 +180,7 @@ File references are to the current `rws-v2` branch.
 - [x] 5. **AACQ quick-lock** — with no L&S, SCS-right / a dedicated key acquires the **nearest gate contact** → L&S (then STT on the next command). *(Done: the SCS-right handler (`lockSTTOnLandS` → renamed `sensorControlRight`) now, when there's no L&S in RWS, AACQ-designates the nearest painted contact within a ±20° boresight gate as the soft L&S; a second SCS-right escalates to STT. The `LOCK_STT` command was previously unbound — bound it to the **R** key (controls.ts + index.html controls reference; quickstart controls table). 3 AACQ tests added.)*
 
 **P2 — larger but self-contained**
-- [ ] 6. **LTWS latent trackfiles** — maintain up to 10 SA trackfiles in RWS (HAFU + rank + associated data on TDC hover) without weapon-quality upkeep; **DATA** toggle for LTWS on/off. (Depends on 4a.)
+- [x] 6. **LTWS latent trackfiles** — maintain up to 10 SA trackfiles in RWS (HAFU + rank + associated data on TDC hover) without weapon-quality upkeep; **DATA** toggle for LTWS on/off. (Depends on 4a.) *(Done: new `RadarState.ltws` + `TOGGLE_LTWS` command, bound to the MFD **DATA** button (button 11, previously inert; label reflects state). When LTWS is on, the RWS search loop upserts a trackfile for every painted non-notched contact (capped at MAX_TRACKFILES via eviction) and the view-model ranks them; HAFU + hover data render via the existing mode-agnostic track path. Toggling LTWS off clears the latent (undesignated) tracks. RWS status line shows an `LTWS` flag. 3 tests added; synced data-model.md + quickstart.md.)*
 - [ ] 7. **Hit-history column polish** — render the last N hits per contact as an aging vertical trail; tune brightness/fade.
 
 **P3 — needs a new sim subsystem (design first)**

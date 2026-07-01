@@ -133,3 +133,40 @@ describe('RWS AACQ (auto-acquisition)', () => {
     expect(w.radar.lsTrackId).toBe('near');
   });
 });
+
+describe('RWS LTWS (latent track-while-scan)', () => {
+  const twoContacts = () =>
+    baseScenario({
+      contacts: [
+        contact({ id: 'near', position: { x: 0, y: 15, alt: 20000 }, headingDeg: 180, speedKn: 60 }),
+        contact({ id: 'far', position: { x: 0, y: 30, alt: 20000 }, headingDeg: 180, speedKn: 60 }),
+      ],
+    });
+
+  it('does not build trackfiles in RWS while LTWS is off (search only)', () => {
+    const w = createWorld(twoContacts(), 5);
+    run(w, 16);
+    expect(view(w).rawReturns.length).toBeGreaterThan(0); // bricks still paint
+    expect(view(w).tracks.length).toBe(0); // ...but no persistent tracks
+  });
+
+  it('builds latent SA trackfiles (with ranks) for all contacts when LTWS is on', () => {
+    const w = createWorld(twoContacts(), 5);
+    step(w, DT, [{ kind: 'TOGGLE_LTWS' }]);
+    run(w, 16);
+    const vm = view(w);
+    expect(vm.radar.mode).toBe('RWS'); // still searching, tracks are latent
+    expect(vm.radar.ltws).toBe(true);
+    expect(vm.tracks.map((t) => t.trackId).sort()).toEqual(['far', 'near']);
+    expect(vm.tracks.every((t) => t.rank !== null)).toBe(true); // ranked SA tracks
+  });
+
+  it('clears latent trackfiles when LTWS is switched back off', () => {
+    const w = createWorld(twoContacts(), 5);
+    step(w, DT, [{ kind: 'TOGGLE_LTWS' }]);
+    run(w, 16);
+    expect(view(w).tracks.length).toBe(2);
+    step(w, DT, [{ kind: 'TOGGLE_LTWS' }]); // off → clear latent SA tracks
+    expect(view(w).tracks.length).toBe(0);
+  });
+});

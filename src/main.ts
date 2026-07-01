@@ -74,6 +74,7 @@ const EMPTY_RADAR: ViewModel['radar'] = {
   frameTimeSec: 0,
   showBricks: true,
   prf: 'INTL',
+  ltws: false,
 };
 
 const CATEGORY_BG: Record<ScenarioCategory, string> = {
