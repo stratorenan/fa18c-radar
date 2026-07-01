@@ -99,3 +99,37 @@ describe('RWS ↔ STT lifecycle', () => {
     expect(w.radar.lsTrackId).toBeNull();
   });
 });
+
+describe('RWS AACQ (auto-acquisition)', () => {
+  it('SCS-right with no L&S auto-acquires the nearest boresight contact as the L&S', () => {
+    const w = createWorld(rwsScenario(), 5);
+    run(w, 12);
+    step(w, DT, [{ kind: 'LOCK_STT' }]); // SCS-right, no prior L&S → AACQ
+    const vm = view(w);
+    expect(vm.radar.mode).toBe('RWS'); // AACQ soft-designates; STT is the next press
+    expect(w.radar.lsTrackId).toBe('c1');
+    expect(vm.tracks.find((t) => t.designation === 'L_AND_S')?.trackId).toBe('c1');
+  });
+
+  it('a second SCS-right after AACQ escalates to STT', () => {
+    const w = createWorld(rwsScenario(), 5);
+    run(w, 12);
+    step(w, DT, [{ kind: 'LOCK_STT' }]); // AACQ → L&S
+    step(w, DT, [{ kind: 'LOCK_STT' }]); // → STT
+    expect(view(w).radar.mode).toBe('STT');
+    expect(w.radar.lockedTrackId).toBe('c1');
+  });
+
+  it('AACQ picks the nearest contact within the boresight gate', () => {
+    const sc = baseScenario({
+      contacts: [
+        contact({ id: 'far', position: { x: 0, y: 30, alt: 20000 }, headingDeg: 180, speedKn: 60 }),
+        contact({ id: 'near', position: { x: 0, y: 15, alt: 20000 }, headingDeg: 180, speedKn: 60 }),
+      ],
+    });
+    const w = createWorld(sc, 5);
+    run(w, 14);
+    step(w, DT, [{ kind: 'LOCK_STT' }]);
+    expect(w.radar.lsTrackId).toBe('near');
+  });
+});

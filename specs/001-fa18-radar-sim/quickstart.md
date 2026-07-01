@@ -60,6 +60,7 @@ npm run preview      # serve the production build locally
 | Slew acquisition cursor (TDC) | Mouse move / Arrow keys |
 | Designate / lock | Left click / `Enter` |
 | Undesignate | Right click / `Backspace` |
+| AACQ / lock L&S (SCS-right) | `R` |
 | Cycle L&S target | `Tab` |
 | Radar mode (RWS/TWS/STT/ACM) | `1` / `2` / `3` / `4` |
 | Range scale up / down | `]` / `[` |

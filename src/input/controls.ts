@@ -153,6 +153,10 @@ export function attachControls(cb: ControlCallbacks): () => void {
       case 'E':
         cb.emit({ kind: 'INTERROGATE_IFF' });
         break;
+      case 'r':
+      case 'R':
+        cb.emit({ kind: 'LOCK_STT' });
+        break;
       default:
         break;
     }

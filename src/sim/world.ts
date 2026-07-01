@@ -468,12 +468,36 @@ function swapLandSDt2(world: World): void {
   r.dt2TrackId = ls ? ls.trackId : null;
 }
 
-/** SCS toward the radar display: lock STT on the current L&S track (from RWS or TWS). */
-function lockSTTOnLandS(world: World): void {
+/**
+ * SCS toward the radar display (SCS-right). With an L&S set, lock STT on it. In RWS with
+ * no L&S, AACQ the nearest boresight contact into an L&S (STT then follows on the next press).
+ */
+function sensorControlRight(world: World): void {
   if (world.radar.mode !== 'TWS' && world.radar.mode !== 'RWS') return;
   const id = world.radar.lsTrackId;
   const tr = id ? world.tracks.get(id) : null;
-  if (tr) lockSTT(world, tr);
+  if (tr) {
+    lockSTT(world, tr);
+    return;
+  }
+  // AACQ: no L&S yet → auto-acquire the nearest contact in the boresight gate (RWS only).
+  if (world.radar.mode === 'RWS') {
+    const ac = aacqTarget(world);
+    if (ac) setLandS(world, upsertTrack(world, ac));
+  }
+}
+
+/** AACQ gate: the painted contact nearest ownship (closest range) within the boresight cone. */
+function aacqTarget(world: World): Aircraft | null {
+  const GATE_DEG = 20;
+  let best: { ac: Aircraft; rangeNm: number } | null = null;
+  for (const ac of world.aircraft) {
+    if (!ac.alive || !world.bricks.has(ac.id)) continue;
+    const g = contactGeom(world, ac);
+    if (Math.abs(g.relAzDeg) > GATE_DEG) continue;
+    if (!best || g.rangeNm < best.rangeNm) best = { ac, rangeNm: g.rangeNm };
+  }
+  return best ? best.ac : null;
 }
 
 /** Designate the track under the cursor as the secondary target (DT2). Toggles off if same. */
@@ -774,7 +798,7 @@ function applyCommand(world: World, cmd: Command): void {
       setDt2(world);
       break;
     case 'LOCK_STT':
-      lockSTTOnLandS(world);
+      sensorControlRight(world);
       break;
     case 'TOGGLE_SCAN_CENTER':
       toggleScanCenter(world);
