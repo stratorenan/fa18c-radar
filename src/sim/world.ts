@@ -361,7 +361,9 @@ function designate(world: World): void {
       recenterScanOnCursor(world);
       return;
     }
-    lockSTT(world, upsertTrack(world, ac));
+    // Soft designation: build/refresh a single L&S trackfile and stay in RWS (no auto-STT;
+    // the STT escalation is a separate step). AIM-120 is employable against this L&S.
+    setLandS(world, upsertTrack(world, ac));
     return;
   }
   if (mode !== 'TWS') return;
@@ -858,6 +860,8 @@ export function step(world: World, dtSec: number, commands: Command[]): SimEvent
         // (notch width is PRF-dependent). Matches DCS "no bricks when notching."
         if (isNotched(closure, world.radar.prf)) continue;
         addBrick(world, ac.id, { rangeNm: range, az: relAz, strength: p, ageSec: 0 });
+        // Keep a soft-designated L&S trackfile fresh while searching (LTWS-style).
+        if (world.radar.lsTrackId === ac.id) upsertTrack(world, ac);
       } else {
         // TWS: maintain a track unless the contact is in the Doppler notch.
         if (!isNotched(closure)) upsertTrack(world, ac);
