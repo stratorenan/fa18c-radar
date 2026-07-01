@@ -169,7 +169,15 @@ export function attachControls(cb: ControlCallbacks): () => void {
   const onMouseMove = (e: MouseEvent): void => {
     if (!cb.isActive()) return;
     const pos = cb.screenToRadar(e.clientX, e.clientY);
-    if (pos) cb.emit({ kind: 'SET_CURSOR', rangeNm: pos.rangeNm, azimuthDeg: pos.azimuthDeg });
+    if (pos) {
+      // Inside the scope the rendered TDC box is the pointer — hide the OS cursor so the
+      // two don't overlap.
+      cb.canvas.style.cursor = 'none';
+      cb.emit({ kind: 'SET_CURSOR', rangeNm: pos.rangeNm, azimuthDeg: pos.azimuthDeg });
+      return;
+    }
+    // Over the surrounding DDI bezel: a pointer on a pushbutton, else the default arrow.
+    cb.canvas.style.cursor = cb.screenToMfd(e.clientX, e.clientY) !== null ? 'pointer' : 'default';
   };
 
   // Left click: an MFD bezel button if one was hit, otherwise slew + designate.
