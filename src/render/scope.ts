@@ -192,7 +192,7 @@ export function renderScope(
   ctx.shadowColor = theme.green;
   ctx.shadowBlur = theme.glow;
   for (const r of vm.rawReturns) {
-    drawBrick(ctx, geo.x(r.azimuthDeg), geo.y(r.rangeNm), r.ageFrames, theme);
+    drawBrick(ctx, geo.x(r.azimuthDeg), geo.y(r.rangeNm), r.freshness, theme);
   }
   ctx.restore();
 

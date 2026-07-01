@@ -181,7 +181,7 @@ File references are to the current `rws-v2` branch.
 
 **P2 — larger but self-contained**
 - [x] 6. **LTWS latent trackfiles** — maintain up to 10 SA trackfiles in RWS (HAFU + rank + associated data on TDC hover) without weapon-quality upkeep; **DATA** toggle for LTWS on/off. (Depends on 4a.) *(Done: new `RadarState.ltws` + `TOGGLE_LTWS` command, bound to the MFD **DATA** button (button 11, previously inert; label reflects state). When LTWS is on, the RWS search loop upserts a trackfile for every painted non-notched contact (capped at MAX_TRACKFILES via eviction) and the view-model ranks them; HAFU + hover data render via the existing mode-agnostic track path. Toggling LTWS off clears the latent (undesignated) tracks. RWS status line shows an `LTWS` flag. 3 tests added; synced data-model.md + quickstart.md.)*
-- [ ] 7. **Hit-history column polish** — render the last N hits per contact as an aging vertical trail; tune brightness/fade.
+- [x] 7. **Hit-history column polish** — render the last N hits per contact as an aging vertical trail; tune brightness/fade. *(Done: replaced the raw `ageFrames` view-model field with a normalized `freshness` (0..1, 1 = newest) computed from hit age; `drawBrick` now renders the trail as an aging column — the freshest hit is brightest (greenBright) and largest, older hits fade to greenDim and shrink. Decouples the renderer from the sim's max-age constant. Synced the contract's rawReturns field; added a hit-history unit test (a repainted contact under a narrow/fast scan builds a capped, aging multi-hit trail with a bright freshest hit).)*
 
 **P3 — needs a new sim subsystem (design first)**
 - [ ] 8. **HI-PRF range ambiguity** — model ambiguous range in HI-PRF (closure known, range resolved on MED/INTL interleave).

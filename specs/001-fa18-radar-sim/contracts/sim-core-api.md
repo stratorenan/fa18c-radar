@@ -89,7 +89,7 @@ interface ViewModel {
     scanAzimuthDeg: number;        // current sweep position, for the scan line
   };
   rawReturns: ReadonlyArray<{      // RWS bricks (no identity)
-    rangeNm: number; azimuthDeg: number; strength: number; ageFrames: number;
+    rangeNm: number; azimuthDeg: number; strength: number; freshness: number;  // freshness 0..1 (1 = newest hit)
   }>;
   tracks: ReadonlyArray<{          // TWS/STT track files
     trackId: string;

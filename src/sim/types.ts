@@ -73,7 +73,8 @@ export interface RawReturnView {
   rangeNm: number;
   azimuthDeg: number;
   strength: number;
-  ageFrames: number;
+  /** Hit recency in 0..1 (1 = freshest); older hits in the history trail fade toward 0. */
+  freshness: number;
 }
 
 export interface TrackView {

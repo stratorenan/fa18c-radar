@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createWorld, step, view } from '../../src/sim/world';
+import { MAX_BRICKS_PER_CONTACT } from '../../src/sim/radar/modes';
 import { baseScenario, contact } from './fixtures';
 
 const DT = 1 / 60;
@@ -168,5 +169,19 @@ describe('RWS LTWS (latent track-while-scan)', () => {
     expect(view(w).tracks.length).toBe(2);
     step(w, DT, [{ kind: 'TOGGLE_LTWS' }]); // off → clear latent SA tracks
     expect(view(w).tracks.length).toBe(0);
+  });
+});
+
+describe('RWS hit-history trail', () => {
+  it('accumulates an aging, capped multi-hit trail for a repainted contact', () => {
+    const w = createWorld(rwsScenario(), 5);
+    // Narrow, fast scan → rapid repaints build a hit-history column.
+    step(w, DT, [{ kind: 'SET_BARS', bars: 1 }, { kind: 'SET_AZ_WIDTH', halfWidthDeg: 10 }]);
+    run(w, 3);
+    const hits = view(w).rawReturns;
+    expect(hits.length).toBeGreaterThan(1); // a trail, not a lone blip
+    expect(hits.length).toBeLessThanOrEqual(MAX_BRICKS_PER_CONTACT); // capped history depth
+    expect(hits.every((h) => h.freshness >= 0 && h.freshness <= 1)).toBe(true);
+    expect(Math.max(...hits.map((h) => h.freshness))).toBeGreaterThan(0.8); // freshest hit is bright
   });
 });

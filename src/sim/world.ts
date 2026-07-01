@@ -1038,7 +1038,7 @@ export function view(world: World): ViewModel {
           rangeNm: b.rangeNm,
           azimuthDeg: b.az,
           strength: b.strength,
-          ageFrames: Math.round(b.ageSec * 60),
+          freshness: Math.max(0, 1 - b.ageSec / MAX_BRICK_AGE_SEC),
         });
       }
     }

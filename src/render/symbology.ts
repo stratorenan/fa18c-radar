@@ -22,12 +22,18 @@ export function label(
 }
 
 /** A raw search return ("brick"); fades with age. */
-export function drawBrick(ctx: Ctx, x: number, y: number, ageFrames: number, theme: Theme): void {
-  const maxAge = 8 * 60;
-  const a = Math.max(0.2, 1 - ageFrames / maxAge);
-  ctx.globalAlpha = a;
-  ctx.fillStyle = theme.green;
-  ctx.fillRect(x - 4, y - 3, 8, 6);
+/**
+ * An RWS search hit ("brick"). `freshness` (0..1, 1 = newest) fades and shrinks older hits
+ * so a repainted contact reads as an aging vertical hit-history trail — the freshest hit is
+ * the brightest/largest at the head of the column.
+ */
+export function drawBrick(ctx: Ctx, x: number, y: number, freshness: number, theme: Theme): void {
+  const f = Math.max(0, Math.min(1, freshness));
+  ctx.globalAlpha = 0.25 + 0.75 * f;
+  ctx.fillStyle = f > 0.6 ? theme.greenBright : f > 0.3 ? theme.green : theme.greenDim;
+  const hw = 2.5 + 2 * f; // freshest ~4.5 wide → oldest ~2.5
+  const hh = 2 + 1.5 * f;
+  ctx.fillRect(x - hw, y - hh, hw * 2, hh * 2);
   ctx.globalAlpha = 1;
 }
 
