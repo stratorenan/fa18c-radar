@@ -837,7 +837,7 @@ export function step(world: World, dtSec: number, commands: Command[]): SimEvent
       if (!azCrossed(scanAz, sweep.from, sweep.to)) continue;
 
       const asp = aspectDeg(own, ac.pos, ac.headingDeg);
-      const p = detectionProbability(range, detectionRangeNm(ac.rcsClass), asp);
+      const p = detectionProbability(range, detectionRangeNm(ac.rcsClass), asp, world.radar.prf);
       if (!rollDetection(world.rng, p)) continue;
 
       if (!world.detected.has(ac.id)) {

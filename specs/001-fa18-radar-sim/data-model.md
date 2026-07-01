@@ -64,7 +64,7 @@ Ephemeral output of a scan frame; consumed by detection/track logic and (in RWS)
 | `strength` | number 0–1 | Detection confidence this frame. |
 | `frameTime` | number | Sim time of the sweep that produced it. |
 
-**Validation**: emitted only if the contact lies inside the current swept volume **and** passes the detection probability roll.
+**Validation**: emitted only if the contact lies inside the current swept volume **and** passes the detection probability roll. The roll is modulated by the selected **PRF** (`RadarState.prf`): HI extends effective range and favors hot/high-closure aspect (weak at the beam, nearly blind to the cold tail), MED trades range for all-aspect coverage, and INTL interleaves as the neutral baseline.
 
 ### TrackFile (operator-visible track)
 Persistent estimate the radar maintains for a contact (TWS/STT). The bridge between raw returns and operator decisions.
@@ -107,6 +107,7 @@ Current configuration and operator selections for the radar.
 | `bars` | enum `1 \| 2 \| 4 \| 6` | Elevation bars. |
 | `antennaElevDeg` | number | Manual tilt, clamped to gimbal. |
 | `cursor` | `{ rangeNm, azimuthDeg }` | TDC acquisition cursor. |
+| `prf` | enum `INTL \| HIGH \| MED` | Pulse-repetition-frequency selection; modulates the detection roll's effective range and aspect sensitivity (see RawSearchReturn validation). |
 | `lsTrackId` | string \| null | Current Launch & Steering target. |
 | `lockedTrackId` | string \| null | STT target, if any. |
 | `scanClock` | number | Progress through the current frame sweep. |
