@@ -1,0 +1,198 @@
+# RWS-V2 — Study-Level F/A-18C Range-While-Search (DCS-faithful) Research
+
+> Scope & sourcing: this is a study aid compiled **only from unclassified public
+> community references** — Chuck's *DCS F/A-18C Hornet* Guide (Mudspike), the Eagle
+> Dynamics *F/A-18C Early Access* manual, ED Forums A-A radar threads, and community
+> tutorials. No classified material. Where DCS deliberately simplifies the real jet, we
+> follow **DCS** behavior, because the stated goal is "the same RWS as the F/A-18C in
+> DCS World." This mirrors the completed `specs/tws-v2/tws-research.md`.
+
+---
+
+## 1. What RWS is (and isn't)
+
+**Range-While-Search (RWS)** is the Hornet's **primary air-to-air search mode** and the
+default the radar powers up in. The antenna scans a volume (azimuth × bars) and the DDI
+paints **raw returns ("bricks")** wherever a contact is detected — a wide-coverage picture
+optimized for *finding* contacts, not *tracking* them.
+
+- **RWS** vs the others:
+  - **RWS** — search: raw bricks, minimal persistent state. You *designate* a contact to
+    build a single **L&S** trackfile, and go **STT** for the highest-quality lock.
+  - **TWS** — persistent multi-target trackfiles, soft designation, AIM-120 vs the ranked
+    list (covered in `tws-v2`).
+  - **STT** — dedicated continuous lock on one target; best guidance, but **spikes** the
+    target's RWR.
+- **Two flavors of RWS designation** (a **DATA**-page toggle):
+  - **LTWS OFF** — TDC-depress on a brick goes **straight to STT** (fast lock).
+  - **LTWS ON** (**Latent Track-While-Scan**) — TDC-depress **assigns the L&S but stays in
+    RWS**, building latent trackfiles (up to 10) for situational awareness; STT is a
+    *separate* command (second depress / SCS-right). AIM-120 is employable against the L&S
+    **without** going STT.
+
+> DCS models RWS + IFF faithfully; datalink/MSI fusion is partial (see `tws-v2`).
+
+---
+
+## 2. Detection & display model (bricks / hit history)
+
+- **Bricks (raw returns):** each detected paint drops a **brick** at the contact's
+  range/azimuth. Bricks are *display artifacts*, not trackfiles — no guaranteed identity,
+  vector, or persistence.
+- **Hit history:** consecutive paints of the same contact leave a short **column/trail** of
+  recent hits that **age and fade**; the freshest hit is brightest. This is the operator's
+  cue that a return is "real" (repeated) vs noise (single).
+- **Scan volume:** **bars** (1 / 2 / 4 / 6) set elevation slices; **azimuth** half-width
+  sets left-right width. Wider/ taller = longer **frame time** (revisit), so contacts paint
+  less often. Antenna **elevation tilt** aims the bar stack in elevation.
+- **Notch (zero-Doppler) gate:** returns near **zero closure** are rejected as ground
+  clutter, so a **beaming (~90° aspect) target vanishes** from the picture ("no bricks when
+  notching"). This is aspect/PRF-dependent (see §3).
+
+---
+
+## 3. Ranging & PRF
+
+The RWS PRF selection drives *what* the radar can see and *how* it ranges:
+
+| PRF | Strength | Weakness | Display |
+|---|---|---|---|
+| **HI** | nose-aspect, high-closure, **long range** | poor vs tail-aspect / look-down; **ambiguous true range** until resolved | `H` |
+| **MED** | **all-aspect** (tail/beam), cleaner range | shorter detection range | `M` |
+| **Interleaved (INTL)** | alternates HI/MED to catch **all aspects** | jack-of-all-trades revisit cost | `IM` |
+
+- **Notch dependence:** HI-PRF is most vulnerable to a beaming target sliding into the
+  Doppler notch; MED-PRF recovers some beam-aspect contacts. A faithful model makes the
+  notch **width/behavior depend on PRF and aspect**, not just closure.
+- The PRF indicator is shown on the format (`H` / `M` / `IM`).
+
+---
+
+## 4. Designation in RWS — L&S / STT / AACQ / LTWS
+
+- **TDC depress on a brick:**
+  - **LTWS OFF** → **STT** immediately.
+  - **LTWS ON** → build/assign the **L&S** (single **Launch & Steering** trackfile) and
+    **stay in RWS**. The L&S gets steering cues, a data block, and drives the DLZ / AIM-120
+    solution.
+- **Second TDC depress on the L&S**, or **SCS toward the radar (right)** → **STT** on the
+  L&S. Undesignate (pinky/paddle) breaks STT back to RWS, then clears the L&S.
+- **AACQ (Auto-ACQuisition):** a HOTAS shortcut that **locks the nearest contact in the
+  acquisition gate** (boresight/cursor) — the fast path from search to lock without slewing
+  precisely.
+- **DT2 (secondary):** with LTWS building trackfiles, a second contact can be a queued
+  **DT2**, mirroring TWS (flip L&S ↔ DT2).
+
+---
+
+## 5. Symbology (attack-radar / DDI format) for RWS
+
+- **Brick** — a small raw return at range (Y) / azimuth (X); **heading-up B-scope**, ownship
+  at the bottom. Older hits in the trail are dimmer.
+- **L&S** — the designated brick is **boxed** with an attached **data block**
+  (Mach-left / altitude-right, closure/Vc, aspect caret). On the DDI attack format the L&S
+  marker is a **star** (consistent with TWS in this build).
+- **DT2** — secondary designated target marker (diamond), when LTWS trackfiles exist.
+- **PRF / scan readout** — `RWS   <az>°/<bars>B   H|M|IM   HITS` style status, plus the
+  **antenna-elevation caret** and **range-scale** numerals framing the picture.
+- **Acquisition cursor** — the TDC; the **numbers above/below** are the **altitude
+  coverage** (hi/lo) the beam spans at the cursor's range.
+- **B-sweep** — the vertical line at the antenna's current azimuth.
+
+---
+
+## 6. Weapon employment cues from RWS
+
+- **AIM-120** is employable against an **RWS L&S** (especially with **LTWS ON**) — the radar
+  computes the **DLZ** (Rmax · Raero · Rne · Rmin + caret) and the **IN RNG / SHOOT** cues
+  for the L&S exactly as TWS does. Support is via the L&S track until the missile goes
+  active (pitbull).
+- **AIM-7 (SARH)** requires **STT** (continuous illumination) — so an AIM-7 shot from RWS
+  means committing to STT first.
+- **AIM-9** is boresight/ACM-driven and doesn't need the RWS trackfile.
+
+---
+
+## 7. HOTAS quick flow for RWS
+
+1. Power up in **RWS**; set **range / azimuth / bars / antenna tilt** and **PRF** for the
+   expected aspect (nose → HI, all-aspect → INTL/MED).
+2. Build the picture; confirm a real contact by its **hit-history trail**.
+3. **TDC over a brick → depress**: **L&S** (LTWS ON) or **STT** (LTWS OFF).
+4. AIM-120 selected → watch the **DLZ**; **SHOOT** → pickle; support to **pitbull**.
+5. **Second depress / SCS-right** → **STT** for AIM-7 or high-quality guidance.
+6. **Undesignate** to break STT / drop the L&S and return to pure search.
+
+---
+
+## 8. Gap analysis — current build vs DCS-faithful RWS
+
+Legend: ✅ already accurate · 🔧 refine · 🆕 add · 🚫 needs a new sim subsystem.
+File references are to the current `rws-v2` branch.
+
+**Functionality**
+- ✅ RWS is the power-up/base mode; search adds **bricks** with hit-history & fade
+  (`world.ts` sensor loop ~L820–849; `addBrick` ~L784; `MAX_BRICKS_PER_CONTACT`=4,
+  `MAX_BRICK_AGE_SEC`=8 in `radar/modes.ts`).
+- ✅ Scan volume (bars 1/2/4/6, az half-widths, antenna elev), B-sweep, cursor
+  alt-hi/lo readout (`radar/scan.ts`, `world.ts` `cursorAltK`).
+- ✅ TDC-hover data in RWS: nearest-contact range/bearing/closure/alt readout
+  (`world.ts` `cursorReadout` ~L951–960).
+- 🆕 **RWS L&S (soft designation).** Today `designate()` in RWS goes **straight to STT**
+  (`world.ts` ~L356–366) — there is **no L&S in RWS**, no data block, no DLZ. DCS builds an
+  L&S trackfile first; STT is a *second* action. **This is the central RWS-V2 feature.**
+- 🆕 **Second-depress / SCS-right → STT** from the RWS L&S; **undesignate** breaks it.
+- 🆕 **AACQ** quick-lock of the nearest gate contact (partial: `LOCK_STT`/`lockSTTOnLandS`
+  exists ~L453–458 but there's no RWS L&S for it to act on yet).
+- 🔧 **PRF is cosmetic.** `radar.prf` (`INTL|HIGH|MED`) + `TOGGLE_PRF` exist, but
+  `detectionProbability()` (`radar/detection.ts`) **ignores PRF** — no HI/MED range or
+  aspect difference.
+- 🔧 **Notch not applied to RWS returns.** `isNotched()` gates **TWS** tracks/STT only
+  (`world.ts` ~L857–864, `radar/tracks.ts`); a beaming contact still paints RWS bricks. DCS:
+  it should **drop out** of the picture (PRF/aspect-dependent).
+- 🆕 **AIM-120 from an RWS L&S** with the full DLZ/IN-RNG/SHOOT cues (reuses the TWS WEZ once
+  an RWS L&S exists).
+- 🚫 **LTWS latent trackfiles** (up to 10 in RWS) + **DATA** toggle — a new RWS sub-mode
+  layered on the L&S work.
+- 🚫 **HI-PRF range ambiguity** resolution — a deeper Doppler model.
+
+**Symbology**
+- ✅ Bricks render with age fade (`render/scope.ts` ~L194–195 `drawBrick`).
+- 🆕 **RWS status line.** `drawHud` prints a status line **only for TWS**
+  (`render/scope.ts` ~L327–332); RWS shows **no** mode / bars-az / PRF / HITS readout.
+- 🆕 **PRF indicator** (`H` / `M` / `IM`) on the format.
+- 🆕 **L&S box + data block** in RWS (Mach-left / alt-right / Vc / aspect) and the **L&S
+  star**; **DLZ** for the RWS L&S (the L&S/DLZ render path at ~L211–229 currently only finds
+  a `L_AND_S` *track*, which RWS never creates).
+- 🔧 **Hit-history as a readable trail/column** (verify the current blip cluster reads as an
+  aging vertical hit history; tune if needed).
+
+---
+
+## 9. RWS-V2 implementation roadmap (prioritized)
+
+**P1 — accuracy wins, sim + renderer (in scope now)**
+- [ ] 1. **RWS status line + PRF indicator** — bottom readout `RWS  <az>°/<bars>B  H|M|IM  HITS`, mirroring the TWS status; expose PRF label in the view-model (renderer + tiny vm).
+- [ ] 2. **PRF affects detection** — wire `radar.prf` into detection: HI = longer range, nose-aspect-biased; MED = all-aspect, shorter; INTL = interleave/average. Deterministic + unit-tested.
+- [ ] 3. **Notch gate in RWS returns** — reject near-zero-closure (beaming) contacts from brick creation (PRF/aspect-aware), matching "no bricks when notching." Unit-tested.
+- [ ] 4a. **RWS L&S (soft designation)** — TDC-depress on a brick builds a **single L&S trackfile in RWS** (no auto-STT); render the **L&S star + box + data block**; enable the **DLZ / IN-RNG / SHOOT** cues and **AIM-120** against the RWS L&S.
+- [ ] 4b. **Second-depress / SCS-right → STT** on the RWS L&S; **undesignate** breaks STT then clears the L&S (RWS ↔ STT lifecycle).
+- [ ] 5. **AACQ quick-lock** — with no L&S, SCS-right / a dedicated key acquires the **nearest gate contact** → L&S (then STT on the next command).
+
+**P2 — larger but self-contained**
+- [ ] 6. **LTWS latent trackfiles** — maintain up to 10 SA trackfiles in RWS (HAFU + rank + associated data on TDC hover) without weapon-quality upkeep; **DATA** toggle for LTWS on/off. (Depends on 4a.)
+- [ ] 7. **Hit-history column polish** — render the last N hits per contact as an aging vertical trail; tune brightness/fade.
+
+**P3 — needs a new sim subsystem (design first)**
+- [ ] 8. **HI-PRF range ambiguity** — model ambiguous range in HI-PRF (closure known, range resolved on MED/INTL interleave).
+- [ ] 9. **Spotlight (SP)** — TDC-depress-hold spotlight scan around the cursor for a faster local refresh.
+
+---
+
+### Sources
+
+Chuck's *DCS F/A-18C Hornet* Guide (Mudspike), Radar / A-A Weapons sections
+(`https://www.mudspike.com/chucks-guides-dcs-f-a-18c-hornet/`); Eagle Dynamics *F/A-18C
+Early Access Guide* (Radar / A-A Weapons / SA chapters); ED Forums A-A radar & RWS
+symbology threads; community RWS/LTWS tutorials (RWS L&S vs STT, LTWS on/off, AACQ, HI/MED
+interleaved PRF, notch gate). All unclassified/public.
