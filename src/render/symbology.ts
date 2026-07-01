@@ -152,62 +152,65 @@ export function drawTrack(
   ctx.fillStyle = color;
   ctx.strokeStyle = color;
   ctx.lineWidth = theme.lineMed;
-  // HAFU base symbol by identity: hostile triangle, friend dome, neutral square, unknown staple.
+  // HAFU base symbol by identity: hostile caret, friend dome, neutral square, unknown staple.
   ctx.beginPath();
   if (shown === 'HOSTILE') {
     // Caret / chevron, open at the bottom (DCS hostile HAFU).
-    ctx.moveTo(x - 6, y + 4);
-    ctx.lineTo(x, y - 6);
-    ctx.lineTo(x + 6, y + 4);
+    ctx.moveTo(x - 8, y + 5);
+    ctx.lineTo(x, y - 8);
+    ctx.lineTo(x + 8, y + 5);
     ctx.stroke();
   } else if (shown === 'FRIEND') {
-    ctx.arc(x, y + 1, 6, Math.PI, 0);
+    ctx.arc(x, y + 1, 8, Math.PI, 0);
     ctx.closePath();
     ctx.fill();
   } else if (shown === 'NEUTRAL') {
-    ctx.rect(x - 5, y - 5, 10, 10);
+    ctx.rect(x - 7, y - 7, 14, 14);
     ctx.stroke();
   } else {
-    // UNKNOWN: amber staple, open at the bottom.
-    ctx.moveTo(x - 6, y + 5);
-    ctx.lineTo(x - 6, y - 6);
-    ctx.lineTo(x + 6, y - 6);
-    ctx.lineTo(x + 6, y + 5);
+    // UNKNOWN: staple, open at the bottom.
+    ctx.moveTo(x - 7, y + 6);
+    ctx.lineTo(x - 7, y - 7);
+    ctx.lineTo(x + 7, y - 7);
+    ctx.lineTo(x + 7, y + 6);
     ctx.stroke();
   }
 
-  // Heading velocity vector (up = same heading as ownship).
+  // Track/velocity vector: a stem emanating from the symbol edge in the track's heading
+  // (up = same heading as ownship). Starting outside the symbol keeps the HAFU legible.
   const rad = (relHeadingDeg * Math.PI) / 180;
+  const dx = Math.sin(rad);
+  const dy = -Math.cos(rad);
   ctx.beginPath();
-  ctx.moveTo(x, y);
-  ctx.lineTo(x + Math.sin(rad) * 16, y - Math.cos(rad) * 16);
+  ctx.moveTo(x + dx * 10, y + dy * 10);
+  ctx.lineTo(x + dx * 27, y + dy * 27);
   ctx.stroke();
 
   // Altitude in thousands of feet, to the right.
-  label(ctx, String(Math.round(t.altFt / 1000)), x + 9, y + 4, theme.text, theme, 'left', theme.fontSmall);
+  label(ctx, String(Math.round(t.altFt / 1000)), x + 13, y + 5, theme.text, theme, 'left', theme.fontSmall);
 
   // Colorblind-safe allegiance letter (H/F/N/U) below the block.
   if (colorblind) {
-    label(ctx, shown.charAt(0), x, y + 17, color, theme, 'center', theme.fontSmall);
+    label(ctx, shown.charAt(0), x, y + 21, color, theme, 'center', theme.fontSmall);
   }
 
   // Left of the block: Mach for designated/hovered targets, else the threat rank (1 = highest).
   if (t.designation !== 'NONE' || hovered) {
-    label(ctx, `M${(t.speedKn / 660).toFixed(1)}`, x - 9, y + 4, theme.text, theme, 'right', theme.fontSmall);
+    label(ctx, `M${(t.speedKn / 660).toFixed(1)}`, x - 13, y + 5, theme.text, theme, 'right', theme.fontSmall);
   } else if (t.rank != null) {
-    label(ctx, String(t.rank), x - 9, y + 4, theme.amber, theme, 'right', theme.fontSmall);
+    label(ctx, String(t.rank), x - 13, y + 5, theme.amber, theme, 'right', theme.fontSmall);
   }
 
-  // Designation markers.
+  // Designation markers, above the symbol.
   if (t.designation === 'L_AND_S') {
-    drawStar(ctx, x, y - 14, theme.amberBright);
+    drawStar(ctx, x, y - 18, theme.amberBright);
   } else if (t.designation === 'DT') {
     ctx.strokeStyle = theme.amber;
     ctx.beginPath();
-    ctx.moveTo(x, y - 14);
-    ctx.lineTo(x - 5, y - 9);
-    ctx.lineTo(x, y - 4);
-    ctx.lineTo(x + 5, y - 9);
+    ctx.moveTo(x, y - 19);
+    ctx.lineTo(x - 5, y - 13);
+    ctx.lineTo(x, y - 7);
+    ctx.lineTo(x + 5, y - 13);
     ctx.closePath();
     ctx.stroke();
   }
@@ -217,7 +220,7 @@ export function drawTrack(
     ctx.strokeStyle = theme.amberBright;
     ctx.lineWidth = theme.lineMed;
     ctx.beginPath();
-    ctx.arc(x, y, 12, 0, Math.PI * 2);
+    ctx.arc(x, y, 15, 0, Math.PI * 2);
     ctx.stroke();
   }
   ctx.restore();
