@@ -157,6 +157,10 @@ export function attachControls(cb: ControlCallbacks): () => void {
       case 'R':
         cb.emit({ kind: 'LOCK_STT' });
         break;
+      case 'v':
+      case 'V':
+        cb.emit({ kind: 'TOGGLE_SPOTLIGHT' });
+        break;
       default:
         break;
     }

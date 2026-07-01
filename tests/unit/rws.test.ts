@@ -190,6 +190,35 @@ describe('RWS HI-PRF range ambiguity', () => {
   });
 });
 
+describe('RWS Spotlight (SP)', () => {
+  it('locks the scan center onto the TDC cursor while active', () => {
+    const w = createWorld(rwsScenario(), 5);
+    step(w, DT, [
+      { kind: 'SET_CURSOR', rangeNm: 20, azimuthDeg: 40 },
+      { kind: 'TOGGLE_SPOTLIGHT' },
+    ]);
+    run(w, 1);
+    expect(view(w).radar.spotlight).toBe(true);
+    expect(w.radar.scanCenterAzDeg).toBeCloseTo(40, 0);
+  });
+
+  it('refreshes a local contact faster (more hits) than the wide scan', () => {
+    const wide = createWorld(rwsScenario(), 5);
+    run(wide, 3);
+    const wideHits = view(wide).rawReturns.length;
+
+    const spot = createWorld(rwsScenario(), 5);
+    step(spot, DT, [
+      { kind: 'SET_CURSOR', rangeNm: 20, azimuthDeg: 0 },
+      { kind: 'TOGGLE_SPOTLIGHT' },
+    ]);
+    run(spot, 3);
+    const spotHits = view(spot).rawReturns.length;
+
+    expect(spotHits).toBeGreaterThan(wideHits);
+  });
+});
+
 describe('RWS hit-history trail', () => {
   it('accumulates an aging, capped multi-hit trail for a repainted contact', () => {
     const w = createWorld(rwsScenario(), 5);

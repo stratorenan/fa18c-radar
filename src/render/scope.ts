@@ -342,10 +342,11 @@ function drawHud(ctx: Ctx, geo: ScopeGeo, vm: ViewModel, status: ScopeStatus): v
     const azTotal = Math.round(vm.radar.azHalfWidthDeg * 2);
     const prf = vm.radar.prf === 'HIGH' ? 'H' : vm.radar.prf === 'MED' ? 'M' : 'IM';
     const amb = vm.radar.prf === 'HIGH' ? '  AMB' : '';
+    const sp = vm.radar.spotlight ? '  SP' : '';
     const ltws = vm.radar.ltws ? '  LTWS' : '';
     label(
       ctx,
-      `RWS  ${azTotal}°/${vm.radar.bars}B  ${prf}${amb}${ltws}  ${hits}`,
+      `RWS  ${azTotal}°/${vm.radar.bars}B  ${prf}${amb}${sp}${ltws}  ${hits}`,
       geo.cx,
       baseY,
       theme.amberBright,

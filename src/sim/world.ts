@@ -530,8 +530,18 @@ function toggleScanCenter(world: World): void {
 }
 
 /** In AUTO, slew the scan center toward the midpoint of L&S and DT2 (if any). */
+/** Spotlight (SP) effective scan: a narrow, few-bar volume locked to the cursor for fast refresh. */
+const SPOTLIGHT_HALF_WIDTH_DEG = 10;
+const SPOTLIGHT_BARS = 2;
+
 function updateScanCenter(world: World): void {
   const r = world.radar;
+  // Spotlight locks the scan center onto the TDC cursor (RWS only).
+  if (r.spotlight && r.mode === 'RWS') {
+    const lim = GIMBAL_AZ_DEG - SPOTLIGHT_HALF_WIDTH_DEG;
+    r.scanCenterAzDeg = Math.max(-lim, Math.min(lim, r.cursor.azimuthDeg));
+    return;
+  }
   if (r.scanCentering !== 'AUTO' || r.mode !== 'TWS') return;
   const azs: number[] = [];
   for (const id of [r.lsTrackId, r.dt2TrackId]) {
@@ -822,6 +832,9 @@ function applyCommand(world: World, cmd: Command): void {
       world.radar.ltws = !world.radar.ltws;
       if (!world.radar.ltws) clearLatentTracks(world);
       break;
+    case 'TOGGLE_SPOTLIGHT':
+      world.radar.spotlight = !world.radar.spotlight;
+      break;
     case 'INTERROGATE_IFF':
       interrogate(world);
       break;
@@ -874,7 +887,10 @@ export function step(world: World, dtSec: number, commands: Command[]): SimEvent
   if (isAcmMode(world.radar.mode)) {
     acmAcquire(world);
   } else if (world.radar.mode !== 'STT') {
-    const sweep = advanceScan(world.scan, world.radar, dtSec);
+    const spot = world.radar.spotlight && world.radar.mode === 'RWS';
+    const azHalf = spot ? SPOTLIGHT_HALF_WIDTH_DEG : world.radar.azHalfWidthDeg;
+    const scanBars = spot ? SPOTLIGHT_BARS : world.radar.bars;
+    const sweep = advanceScan(world.scan, { azHalfWidthDeg: azHalf, bars: scanBars }, dtSec);
     const center = world.radar.scanCenterAzDeg;
     const own = world.ownship.pos;
     for (const ac of world.aircraft) {
@@ -884,9 +900,9 @@ export function step(world: World, dtSec: number, commands: Command[]): SimEvent
       const absB = bearingDeg(own, ac.pos);
       const relAz = relativeAzDeg(world.ownship.headingDeg, absB);
       const scanAz = relAz - center;
-      if (!inAzCoverage(scanAz, world.radar.azHalfWidthDeg)) continue;
+      if (!inAzCoverage(scanAz, azHalf)) continue;
       const elev = elevationDeg(own, ac.pos);
-      if (!inBarElevation(elev, world.radar.antennaElevDeg, sweep.bar, world.radar.bars)) continue;
+      if (!inBarElevation(elev, world.radar.antennaElevDeg, sweep.bar, scanBars)) continue;
       if (!azCrossed(scanAz, sweep.from, sweep.to)) continue;
 
       const asp = aspectDeg(own, ac.pos, ac.headingDeg);
@@ -1125,6 +1141,7 @@ export function view(world: World): ViewModel {
       showBricks: world.radar.showBricks,
       prf: world.radar.prf,
       ltws: world.radar.ltws,
+      spotlight: world.radar.spotlight,
     },
     rawReturns,
     tracks,

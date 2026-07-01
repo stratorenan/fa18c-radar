@@ -42,6 +42,7 @@ export type Command =
   | { kind: 'TOGGLE_HITS' }
   | { kind: 'TOGGLE_PRF' }
   | { kind: 'TOGGLE_LTWS' }
+  | { kind: 'TOGGLE_SPOTLIGHT' }
   | { kind: 'INTERROGATE_IFF' }
   | { kind: 'SELECT_WEAPON'; weaponId: string }
   | { kind: 'COMMIT_WEAPON' }
@@ -119,6 +120,7 @@ export interface ViewModel {
     showBricks: boolean;
     prf: PrfMode;
     ltws: boolean;
+    spotlight: boolean;
   };
   rawReturns: readonly RawReturnView[];
   tracks: readonly TrackView[];

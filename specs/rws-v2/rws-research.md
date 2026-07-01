@@ -185,7 +185,7 @@ File references are to the current `rws-v2` branch.
 
 **P3 — needs a new sim subsystem (design first)**
 - [x] 8. **HI-PRF range ambiguity** — model ambiguous range in HI-PRF (closure known, range resolved on MED/INTL interleave). *(Done, design-first. **Assumption/model**: rather than literal PRF range-folding, HI-PRF is modeled as leaving the **search** range unresolved — the RWS TDC readout reports closure/bearing/altitude but flags range as `RNG AMB`, and the RWS status shows an `AMB` token; switching to MED/INTL, or designating a trackfile (which is range-gated), resolves it. Unclassified simplification; weapon employment is deliberately unchanged. `cursor.readout` gains `rangeAmbiguous`; `drawReadout` + the status line surface it. 1 unit test (readout flag toggles INTL→HIGH→MED).)*
-- [ ] 9. **Spotlight (SP)** — TDC-depress-hold spotlight scan around the cursor for a faster local refresh.
+- [x] 9. **Spotlight (SP)** — TDC-depress-hold spotlight scan around the cursor for a faster local refresh. *(Done: new `RadarState.spotlight` + `TOGGLE_SPOTLIGHT` (bound to the **V** key). When on in RWS, the search loop uses a narrow effective scan (±10°, 2 bars) whose center is locked to the TDC cursor — a much shorter frame time gives a rapid local refresh (denser hit history) around the cursor. RWS status shows `SP`. Modeled as a toggle (no press-hold in this build). 2 tests: scan center follows the cursor; spotlight yields more hits than the wide scan. Synced data-model.md + quickstart.md + on-screen controls.)*
 
 ---
 

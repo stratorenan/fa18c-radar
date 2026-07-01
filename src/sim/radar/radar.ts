@@ -30,6 +30,8 @@ export interface RadarState {
   sttReturnMode: 'RWS' | 'TWS';
   /** Latent Track-While-Scan: maintain SA trackfiles while searching in RWS. */
   ltws: boolean;
+  /** Spotlight (SP): narrow, fast scan locked to the TDC cursor for a rapid local refresh. */
+  spotlight: boolean;
 }
 
 export function initialRadar(): RadarState {
@@ -49,6 +51,7 @@ export function initialRadar(): RadarState {
     prf: 'INTL',
     sttReturnMode: 'TWS',
     ltws: false,
+    spotlight: false,
   };
 }
 

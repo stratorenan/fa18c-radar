@@ -62,6 +62,7 @@ npm run preview      # serve the production build locally
 | Designate / lock | Left click / `Enter` |
 | Undesignate | Right click / `Backspace` |
 | AACQ / lock L&S (SCS-right) | `R` |
+| Spotlight (SP) — narrow fast scan on cursor | `V` |
 | Cycle L&S target | `Tab` |
 | Radar mode (RWS/TWS/STT/ACM) | `1` / `2` / `3` / `4` |
 | Range scale up / down | `]` / `[` |
