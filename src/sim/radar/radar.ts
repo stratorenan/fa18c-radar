@@ -26,6 +26,8 @@ export interface RadarState {
   scanCentering: 'MAN' | 'AUTO';
   showBricks: boolean;
   prf: PrfMode;
+  /** Search mode to restore when an STT lock breaks (set when STT is entered). */
+  sttReturnMode: 'RWS' | 'TWS';
 }
 
 export function initialRadar(): RadarState {
@@ -43,6 +45,7 @@ export function initialRadar(): RadarState {
     scanCentering: 'MAN',
     showBricks: true,
     prf: 'INTL',
+    sttReturnMode: 'TWS',
   };
 }
 

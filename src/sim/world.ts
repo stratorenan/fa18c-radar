@@ -240,7 +240,7 @@ function dropTrack(world: World, id: string, reason: 'COAST' | 'GIMBAL' | 'NOTCH
   if (world.radar.dt2TrackId === id) world.radar.dt2TrackId = null;
   if (world.radar.lockedTrackId === id) {
     world.radar.lockedTrackId = null;
-    world.radar.mode = 'TWS';
+    world.radar.mode = world.radar.sttReturnMode;
   }
   world.events.push({ kind: 'TRACK_DROPPED', trackId: id, reason });
 }
@@ -251,7 +251,7 @@ function breakLock(world: World, reason: 'GIMBAL' | 'NOTCH' | 'BREAK'): void {
   const tr = world.tracks.get(id);
   if (tr) tr.state = 'TRACKED';
   world.radar.lockedTrackId = null;
-  world.radar.mode = 'TWS';
+  world.radar.mode = world.radar.sttReturnMode;
   world.events.push({ kind: 'LOCK_LOST', trackId: id, reason });
 }
 
@@ -345,6 +345,8 @@ function setLandS(world: World, tr: TrackFile): void {
 }
 
 function lockSTT(world: World, tr: TrackFile): void {
+  // Remember which search mode to fall back to when the lock later breaks.
+  world.radar.sttReturnMode = world.radar.mode === 'RWS' ? 'RWS' : 'TWS';
   world.radar.mode = 'STT';
   world.radar.lockedTrackId = tr.trackId;
   world.radar.lsTrackId = tr.trackId;
@@ -361,9 +363,14 @@ function designate(world: World): void {
       recenterScanOnCursor(world);
       return;
     }
-    // Soft designation: build/refresh a single L&S trackfile and stay in RWS (no auto-STT;
-    // the STT escalation is a separate step). AIM-120 is employable against this L&S.
-    setLandS(world, upsertTrack(world, ac));
+    const tr = upsertTrack(world, ac);
+    if (tr.trackId === world.radar.lsTrackId) {
+      lockSTT(world, tr); // second depress on the current L&S → STT
+    } else {
+      // First depress / move: soft L&S trackfile, stay in RWS (no auto-STT).
+      // AIM-120 is employable against this L&S.
+      setLandS(world, tr);
+    }
     return;
   }
   if (mode !== 'TWS') return;
@@ -400,13 +407,22 @@ function recenterScanOnCursor(world: World): void {
 }
 
 function undesignate(world: World): void {
-  // From STT, undesignate breaks the lock back to TWS.
+  // From STT, undesignate breaks the lock back to the originating search mode.
   if (world.radar.lockedTrackId) {
     breakLock(world, 'BREAK');
     return;
   }
-  if (world.radar.mode !== 'TWS') return;
   const r = world.radar;
+  // In RWS, undesignate clears the soft L&S back to pure search.
+  if (world.radar.mode === 'RWS') {
+    if (r.lsTrackId) {
+      const tr = world.tracks.get(r.lsTrackId);
+      if (tr) tr.designation = 'NONE';
+      r.lsTrackId = null;
+    }
+    return;
+  }
+  if (world.radar.mode !== 'TWS') return;
   // With a DT2 designated, the button swaps L&S ↔ DT2.
   if (r.dt2TrackId) {
     swapLandSDt2(world);
@@ -452,9 +468,9 @@ function swapLandSDt2(world: World): void {
   r.dt2TrackId = ls ? ls.trackId : null;
 }
 
-/** SCS toward the radar display: lock STT on the current L&S track. */
+/** SCS toward the radar display: lock STT on the current L&S track (from RWS or TWS). */
 function lockSTTOnLandS(world: World): void {
-  if (world.radar.mode !== 'TWS') return;
+  if (world.radar.mode !== 'TWS' && world.radar.mode !== 'RWS') return;
   const id = world.radar.lsTrackId;
   const tr = id ? world.tracks.get(id) : null;
   if (tr) lockSTT(world, tr);

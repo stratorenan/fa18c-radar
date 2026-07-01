@@ -53,3 +53,49 @@ describe('RWS L&S soft designation', () => {
     expect(view(w).wez).not.toBeNull();
   });
 });
+
+describe('RWS ↔ STT lifecycle', () => {
+  it('escalates the RWS L&S to STT on a second TDC depress', () => {
+    const w = createWorld(rwsScenario(), 5);
+    run(w, 12);
+    designateC1(w); // 1st depress → soft L&S
+    expect(view(w).radar.mode).toBe('RWS');
+    designateC1(w); // 2nd depress on the L&S → STT
+    const vm = view(w);
+    expect(vm.radar.mode).toBe('STT');
+    expect(w.radar.lockedTrackId).toBe('c1');
+    expect(vm.tracks.find((t) => t.trackId === 'c1')?.state).toBe('STT');
+  });
+
+  it('SCS-right (LOCK_STT) locks STT on the RWS L&S', () => {
+    const w = createWorld(rwsScenario(), 5);
+    run(w, 12);
+    designateC1(w); // soft L&S
+    step(w, DT, [{ kind: 'LOCK_STT' }]); // SCS toward the radar
+    expect(view(w).radar.mode).toBe('STT');
+    expect(w.radar.lockedTrackId).toBe('c1');
+  });
+
+  it('undesignate breaks STT back to RWS (not TWS) with the L&S retained', () => {
+    const w = createWorld(rwsScenario(), 5);
+    run(w, 12);
+    designateC1(w);
+    designateC1(w); // → STT
+    expect(view(w).radar.mode).toBe('STT');
+    step(w, DT, [{ kind: 'UNDESIGNATE' }]); // break the lock
+    const vm = view(w);
+    expect(vm.radar.mode).toBe('RWS'); // returns to the originating search mode
+    expect(w.radar.lockedTrackId).toBeNull();
+    expect(vm.tracks.find((t) => t.trackId === 'c1')?.designation).toBe('L_AND_S');
+  });
+
+  it('undesignate in RWS (no lock) clears the soft L&S', () => {
+    const w = createWorld(rwsScenario(), 5);
+    run(w, 12);
+    designateC1(w);
+    expect(view(w).tracks.find((t) => t.designation === 'L_AND_S')?.trackId).toBe('c1');
+    step(w, DT, [{ kind: 'UNDESIGNATE' }]);
+    expect(view(w).tracks.find((t) => t.designation === 'L_AND_S')).toBeUndefined();
+    expect(w.radar.lsTrackId).toBeNull();
+  });
+});

@@ -44,7 +44,9 @@ npm run preview      # serve the production build locally
 ## Play loop (what the user does)
 
 1. Pick a scenario from the menu → read the **brief** (situation, objectives, ROE).
-2. **Search**: set range/azimuth/bars/antenna tilt; detect contacts in RWS.
+2. **Search**: set range/azimuth/bars/antenna tilt; detect contacts in RWS. Designate a
+   contact to build a single **L&S** without leaving search (AIM-120 employable); designate
+   it again — or SCS toward the radar — to **STT-lock** it.
 3. **Sort & ID**: slew the TDC cursor, read range/bearing/alt/closure, interrogate IFF.
 4. **Track**: go TWS for multiple track files; designate the priority target (L&S); STT-lock if needed.
 5. **Engage**: select a weapon, confirm the **shoot cue** (valid WEZ), commit; **support** the shot to impact (hold STT for the semi-active missile); watch the TTI countdown.

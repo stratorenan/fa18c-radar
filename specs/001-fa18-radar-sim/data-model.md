@@ -110,6 +110,7 @@ Current configuration and operator selections for the radar.
 | `prf` | enum `INTL \| HIGH \| MED` | Pulse-repetition-frequency selection; modulates the detection roll's effective range and aspect sensitivity (see RawSearchReturn validation). |
 | `lsTrackId` | string \| null | Current Launch & Steering target. |
 | `lockedTrackId` | string \| null | STT target, if any. |
+| `sttReturnMode` | enum `RWS \| TWS` | Search mode to restore when an STT lock breaks (recorded when STT is entered). |
 | `scanClock` | number | Progress through the current frame sweep. |
 
 **Validation/transitions**: `frameTime = f(azWidthDeg, bars)`; entering `STT` requires a valid `lockedTrackId`; exceeding gimbal forces exit from STT.
