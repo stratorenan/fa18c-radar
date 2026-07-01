@@ -324,12 +324,26 @@ function drawHud(ctx: Ctx, geo: ScopeGeo, vm: ViewModel, status: ScopeStatus): v
   const timeLabel = status.paused ? 'PAUSED' : `x${status.timeScale}`;
   label(ctx, timeLabel, geo.right, baseY, status.paused ? theme.amberBright : theme.green, theme, 'right', theme.fontSmall);
 
-  // TWS status: mode, scan-center, frame time, track count, HITS state.
+  // Search-mode status line (mode-specific), centered under the scope.
   if (vm.radar.mode === 'TWS') {
     const hits = vm.radar.showBricks ? 'HITS' : 'hits';
     label(
       ctx,
       `TWS  ${vm.radar.scanCentering}  ${vm.radar.frameTimeSec.toFixed(1)}s  ${vm.tracks.length}/10  ${hits}`,
+      geo.cx,
+      baseY,
+      theme.amberBright,
+      theme,
+      'center',
+      theme.fontSmall,
+    );
+  } else if (vm.radar.mode === 'RWS') {
+    const hits = vm.radar.showBricks ? 'HITS' : 'hits';
+    const azTotal = Math.round(vm.radar.azHalfWidthDeg * 2);
+    const prf = vm.radar.prf === 'HIGH' ? 'H' : vm.radar.prf === 'MED' ? 'M' : 'IM';
+    label(
+      ctx,
+      `RWS  ${azTotal}°/${vm.radar.bars}B  ${prf}  ${hits}`,
       geo.cx,
       baseY,
       theme.amberBright,
