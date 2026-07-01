@@ -81,11 +81,11 @@ export function drawReadout(
   ctx: Ctx,
   x: number,
   y: number,
-  readout: { rangeNm: number; bearingDeg: number; closureKn: number; altFt: number },
+  readout: { rangeNm: number; bearingDeg: number; closureKn: number; altFt: number; rangeAmbiguous: boolean },
   theme: Theme,
 ): void {
   const lines = [
-    `${readout.rangeNm.toFixed(1)} NM`,
+    readout.rangeAmbiguous ? 'RNG AMB' : `${readout.rangeNm.toFixed(1)} NM`,
     `${Math.round(((readout.bearingDeg % 360) + 360) % 360)
       .toString()
       .padStart(3, '0')}`,

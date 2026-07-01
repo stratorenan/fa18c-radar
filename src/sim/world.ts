@@ -1016,6 +1016,8 @@ function cursorReadout(world: World): ViewModel['radar']['cursor']['readout'] {
       bearingDeg: bearingDeg(world.ownship.pos, ac.pos),
       closureKn: g.closureKn,
       altFt: ac.pos.alt,
+      // HI-PRF resolves closure but leaves range ambiguous until MED/INTL (or a track lock).
+      rangeAmbiguous: world.radar.prf === 'HIGH',
     };
   }
   const tr = nearestTrackToCursor(world);
@@ -1026,6 +1028,7 @@ function cursorReadout(world: World): ViewModel['radar']['cursor']['readout'] {
     bearingDeg: bearingDeg(world.ownship.pos, tr.estPos),
     closureKn: tr.estClosureKn,
     altFt: tr.estPos.alt,
+    rangeAmbiguous: false, // a maintained trackfile has a resolved range
   };
 }
 

@@ -184,7 +184,7 @@ File references are to the current `rws-v2` branch.
 - [x] 7. **Hit-history column polish** — render the last N hits per contact as an aging vertical trail; tune brightness/fade. *(Done: replaced the raw `ageFrames` view-model field with a normalized `freshness` (0..1, 1 = newest) computed from hit age; `drawBrick` now renders the trail as an aging column — the freshest hit is brightest (greenBright) and largest, older hits fade to greenDim and shrink. Decouples the renderer from the sim's max-age constant. Synced the contract's rawReturns field; added a hit-history unit test (a repainted contact under a narrow/fast scan builds a capped, aging multi-hit trail with a bright freshest hit).)*
 
 **P3 — needs a new sim subsystem (design first)**
-- [ ] 8. **HI-PRF range ambiguity** — model ambiguous range in HI-PRF (closure known, range resolved on MED/INTL interleave).
+- [x] 8. **HI-PRF range ambiguity** — model ambiguous range in HI-PRF (closure known, range resolved on MED/INTL interleave). *(Done, design-first. **Assumption/model**: rather than literal PRF range-folding, HI-PRF is modeled as leaving the **search** range unresolved — the RWS TDC readout reports closure/bearing/altitude but flags range as `RNG AMB`, and the RWS status shows an `AMB` token; switching to MED/INTL, or designating a trackfile (which is range-gated), resolves it. Unclassified simplification; weapon employment is deliberately unchanged. `cursor.readout` gains `rangeAmbiguous`; `drawReadout` + the status line surface it. 1 unit test (readout flag toggles INTL→HIGH→MED).)*
 - [ ] 9. **Spotlight (SP)** — TDC-depress-hold spotlight scan around the cursor for a faster local refresh.
 
 ---

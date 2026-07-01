@@ -108,7 +108,7 @@ export interface ViewModel {
     cursor: {
       rangeNm: number;
       azimuthDeg: number;
-      readout: { rangeNm: number; bearingDeg: number; closureKn: number; altFt: number } | null;
+      readout: { rangeNm: number; bearingDeg: number; closureKn: number; altFt: number; rangeAmbiguous: boolean } | null;
       altHiK: number;
       altLoK: number;
     };

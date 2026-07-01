@@ -172,6 +172,24 @@ describe('RWS LTWS (latent track-while-scan)', () => {
   });
 });
 
+describe('RWS HI-PRF range ambiguity', () => {
+  it('flags the TDC range readout as ambiguous in HI-PRF, resolved in MED/INTL', () => {
+    const w = createWorld(rwsScenario(), 5);
+    run(w, 12);
+    step(w, DT, [{ kind: 'SET_CURSOR', rangeNm: 20, azimuthDeg: 0 }]);
+    // Default INTL → range resolved.
+    expect(view(w).radar.cursor.readout?.rangeAmbiguous).toBe(false);
+    // INTL → HIGH: range becomes ambiguous (closure still known).
+    step(w, DT, [{ kind: 'TOGGLE_PRF' }]);
+    expect(view(w).radar.prf).toBe('HIGH');
+    expect(view(w).radar.cursor.readout?.rangeAmbiguous).toBe(true);
+    // HIGH → MED: range resolved again.
+    step(w, DT, [{ kind: 'TOGGLE_PRF' }]);
+    expect(view(w).radar.prf).toBe('MED');
+    expect(view(w).radar.cursor.readout?.rangeAmbiguous).toBe(false);
+  });
+});
+
 describe('RWS hit-history trail', () => {
   it('accumulates an aging, capped multi-hit trail for a repainted contact', () => {
     const w = createWorld(rwsScenario(), 5);
