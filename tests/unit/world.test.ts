@@ -14,11 +14,22 @@ function run(world: ReturnType<typeof createWorld>, seconds: number): SimEvent[]
 
 describe('world detection (US1)', () => {
   it('detects a contact inside the scan volume and emits CONTACT_DETECTED', () => {
-    const sc = baseScenario({ contacts: [contact({ position: { x: 0, y: 20, alt: 20000 } })] });
+    const sc = baseScenario({
+      contacts: [contact({ position: { x: 0, y: 20, alt: 20000 }, headingDeg: 180, speedKn: 400 })],
+    });
     const w = createWorld(sc, 123);
     const events = run(w, 12); // a couple of full frames
     expect(events.some((e) => e.kind === 'CONTACT_DETECTED')).toBe(true);
     expect(view(w).rawReturns.length).toBeGreaterThan(0);
+  });
+
+  it('notches a zero-closure contact out of the RWS returns (no bricks when notching)', () => {
+    // Stationary contact vs stationary ownship → ~0 closure → falls in the Doppler notch,
+    // so it paints no search bricks even though it is inside the scan volume.
+    const sc = baseScenario({ contacts: [contact({ position: { x: 0, y: 20, alt: 20000 } })] });
+    const w = createWorld(sc, 123);
+    run(w, 12);
+    expect(view(w).rawReturns.length).toBe(0);
   });
 
   it('does not detect a contact beyond the range scale', () => {
@@ -39,10 +50,13 @@ describe('world detection (US1)', () => {
   });
 
   it("reads out the cursored contact's range/bearing/altitude", () => {
-    const sc = baseScenario({ contacts: [contact({ position: { x: 0, y: 20, alt: 20000 } })] });
+    // Modest closing speed keeps range ~20 nm while staying out of the Doppler notch.
+    const sc = baseScenario({
+      contacts: [contact({ position: { x: 0, y: 20, alt: 20000 }, headingDeg: 180, speedKn: 60 })],
+    });
     const w = createWorld(sc, 123);
     run(w, 12);
-    // place the TDC cursor over the contact (range 20, az 0)
+    // place the TDC cursor over the contact (range ~20, az 0)
     w.radar.cursor.rangeNm = 20;
     w.radar.cursor.azimuthDeg = 0;
     const readout = view(w).radar.cursor.readout;

@@ -64,7 +64,7 @@ Ephemeral output of a scan frame; consumed by detection/track logic and (in RWS)
 | `strength` | number 0–1 | Detection confidence this frame. |
 | `frameTime` | number | Sim time of the sweep that produced it. |
 
-**Validation**: emitted only if the contact lies inside the current swept volume **and** passes the detection probability roll. The roll is modulated by the selected **PRF** (`RadarState.prf`): HI extends effective range and favors hot/high-closure aspect (weak at the beam, nearly blind to the cold tail), MED trades range for all-aspect coverage, and INTL interleaves as the neutral baseline.
+**Validation**: emitted only if the contact lies inside the current swept volume, **passes the detection probability roll**, and is **not in the Doppler notch** (|closure| below the PRF-dependent notch half-width — beaming / near-zero-closure contacts paint no bricks). The detection roll is modulated by the selected **PRF** (`RadarState.prf`): HI extends effective range and favors hot/high-closure aspect (weak at the beam, nearly blind to the cold tail), MED trades range for all-aspect coverage, and INTL interleaves as the neutral baseline.
 
 ### TrackFile (operator-visible track)
 Persistent estimate the radar maintains for a contact (TWS/STT). The bridge between raw returns and operator decisions.

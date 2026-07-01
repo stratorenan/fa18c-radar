@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   isNotched,
+  notchClosureKn,
   exceedsAzGimbal,
   exceedsElGimbal,
   ageState,
@@ -19,6 +20,19 @@ describe('track lifecycle helpers', () => {
     expect(isNotched(NOTCH_CLOSURE_KN + 1)).toBe(false);
     expect(isNotched(-800)).toBe(false);
     expect(isNotched(800)).toBe(false);
+  });
+
+  it('widens the notch under HI-PRF and narrows it under MED-PRF', () => {
+    expect(notchClosureKn('HIGH')).toBeGreaterThan(notchClosureKn('INTL'));
+    expect(notchClosureKn('MED')).toBeLessThan(notchClosureKn('INTL'));
+    // A 14 kn closer: notched by HI and INTL, but MED (narrowest) still sees it.
+    expect(isNotched(14, 'HIGH')).toBe(true);
+    expect(isNotched(14, 'INTL')).toBe(true);
+    expect(isNotched(14, 'MED')).toBe(false);
+    // A 22 kn closer: only HI-PRF still notches it.
+    expect(isNotched(22, 'HIGH')).toBe(true);
+    expect(isNotched(22, 'INTL')).toBe(false);
+    expect(isNotched(22, 'MED')).toBe(false);
   });
 
   it('detects gimbal limits in azimuth and elevation', () => {

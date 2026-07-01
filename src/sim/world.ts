@@ -845,18 +845,21 @@ export function step(world: World, dtSec: number, commands: Command[]): SimEvent
         world.events.push({ kind: 'CONTACT_DETECTED', trackId: ac.id });
       }
 
+      const closure = closureKn(
+        own,
+        world.ownship.headingDeg,
+        world.ownship.speedKn,
+        ac.pos,
+        ac.headingDeg,
+        ac.speedKn,
+      );
       if (world.radar.mode === 'RWS') {
+        // Beaming / near-zero-closure contacts fall in the Doppler notch → no brick
+        // (notch width is PRF-dependent). Matches DCS "no bricks when notching."
+        if (isNotched(closure, world.radar.prf)) continue;
         addBrick(world, ac.id, { rangeNm: range, az: relAz, strength: p, ageSec: 0 });
       } else {
         // TWS: maintain a track unless the contact is in the Doppler notch.
-        const closure = closureKn(
-          own,
-          world.ownship.headingDeg,
-          world.ownship.speedKn,
-          ac.pos,
-          ac.headingDeg,
-          ac.speedKn,
-        );
         if (!isNotched(closure)) upsertTrack(world, ac);
       }
     }
