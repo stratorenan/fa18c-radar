@@ -272,8 +272,9 @@ export function renderScope(
   const cy = geo.y(vm.radar.cursor.rangeNm);
   drawCursor(ctx, cx, cy, theme);
   if (vm.radar.cursor.readout) drawReadout(ctx, cx, cy, vm.radar.cursor.readout, theme);
-  // Altitude coverage limits (thousands ft) at the cursor, TWS/STT only.
-  if (vm.radar.mode === 'TWS' || vm.radar.mode === 'STT') {
+  // Antenna altitude-scan coverage (high/low, thousands ft) flanking the cursor — shown in
+  // the search/track formats (RWS/TWS/STT), where aiming the elevation scan matters.
+  if (vm.radar.mode === 'RWS' || vm.radar.mode === 'TWS' || vm.radar.mode === 'STT') {
     label(ctx, String(vm.radar.cursor.altHiK), cx, cy - 14, theme.textDim, theme, 'center', theme.fontSmall);
     label(ctx, String(vm.radar.cursor.altLoK), cx, cy + 22, theme.textDim, theme, 'center', theme.fontSmall);
   }
