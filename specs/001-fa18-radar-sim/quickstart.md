@@ -58,21 +58,29 @@ npm run preview      # serve the production build locally
 
 | Action | Binding |
 |--------|---------|
-| Slew acquisition cursor (TDC) | Mouse move / Arrow keys |
+| Slew acquisition cursor (TDC) | Mouse move / `W` `A` `S` `D` |
 | Designate / lock | Left click / `Enter` |
 | Undesignate | Right click / `Backspace` |
 | AACQ / lock L&S (SCS-right) | `R` |
 | Spotlight (SP) — narrow fast scan on cursor | `V` |
-| Cycle L&S target | `Tab` |
-| Radar mode (RWS/TWS/STT/ACM) | `1` / `2` / `3` / `4` |
-| Range scale up / down | `]` / `[` |
-| Azimuth width up / down | `.` / `,` |
-| Bars cycle | `B` |
-| Antenna elevation up / down | `PageUp` / `PageDown` |
-| Interrogate IFF | `I` |
-| Select weapon | `W` |
+| Toggle radar mode RWS/TWS | `Tab` / MFD MODE |
+| Toggle LTWS (DATA) | MFD DATA |
+| Toggle PRF INTL/HIGH/MED | MFD PRF |
+| Toggle MAN/AUTO scan centering | `G` |
+| Toggle raw search HIT bricks | `J` |
+| Range scale up / down | `]` / `[` / MFD RNG+/RNG- |
+| Azimuth width up / down | `.` / `,` / MFD AZ |
+| Bars cycle | `B` / MFD bars button |
+| Antenna elevation up / down | `PageUp` / `PageDown` / mouse wheel |
+| Interrogate IFF | `E` |
+| Select weapon | `Q` |
 | Commit weapon | `Space` |
-| Maneuver (crank/notch/extend) | `Q` / `E` / `N` / `X` |
+| DEFEND (countermeasures) | `C` |
+| Pause / resume | `P` |
+| Time acceleration x1/x2/x4/x8 | `1` / `2` / `3` / `4` |
+| Controls legend | `L` |
+| Colorblind-safe symbology | `K` |
+| Audio cues | `M` |
 
 ## Validating the build
 

@@ -49,7 +49,7 @@ export function initialRadar(): RadarState {
     scanCentering: 'MAN',
     showBricks: true,
     prf: 'INTL',
-    sttReturnMode: 'TWS',
+    sttReturnMode: 'RWS',
     ltws: false,
     spotlight: false,
   };

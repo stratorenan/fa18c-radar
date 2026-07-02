@@ -5,7 +5,9 @@ import type { ViewModel } from '../../src/sim/types';
 const canvas = { width: 800, height: 800 } as unknown as HTMLCanvasElement;
 
 function vmWith(azHalf: number, rangeScale: number): ViewModel {
-  return { radar: { azHalfWidthDeg: azHalf, rangeScaleNm: rangeScale } } as unknown as ViewModel;
+  return {
+    radar: { azHalfWidthDeg: azHalf, scanAzHalfWidthDeg: azHalf, rangeScaleNm: rangeScale },
+  } as unknown as ViewModel;
 }
 
 describe('scope geometry inverse (mouse TDC)', () => {

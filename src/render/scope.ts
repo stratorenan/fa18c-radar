@@ -77,7 +77,7 @@ export function makeGeo(canvas: HTMLCanvasElement, vm: ViewModel): ScopeGeo {
   const iHeight = iBottom - iTop;
   const icx = (iLeft + iRight) / 2;
   const azHalf = DISPLAY_AZ_HALF;
-  const scanAzHalf = vm.radar.azHalfWidthDeg;
+  const scanAzHalf = vm.radar.scanAzHalfWidthDeg;
   const rangeScale = vm.radar.rangeScaleNm;
   return {
     canvasW: canvas.width,
@@ -174,7 +174,7 @@ export function renderScope(
   ctx.globalAlpha = 0.4;
   ctx.strokeStyle = theme.greenDim;
   ctx.setLineDash([3, 5]);
-  for (const edge of [-vm.radar.azHalfWidthDeg, vm.radar.azHalfWidthDeg]) {
+  for (const edge of [-vm.radar.scanAzHalfWidthDeg, vm.radar.scanAzHalfWidthDeg]) {
     const ex = geo.x(edge + vm.radar.scanCenterAzDeg);
     ctx.beginPath();
     ctx.moveTo(ex, geo.iTop);

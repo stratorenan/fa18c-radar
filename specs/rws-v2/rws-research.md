@@ -187,6 +187,22 @@ File references are to the current `rws-v2` branch.
 - [x] 8. **HI-PRF range ambiguity** — model ambiguous range in HI-PRF (closure known, range resolved on MED/INTL interleave). *(Done, design-first. **Assumption/model**: rather than literal PRF range-folding, HI-PRF is modeled as leaving the **search** range unresolved — the RWS TDC readout reports closure/bearing/altitude but flags range as `RNG AMB`, and the RWS status shows an `AMB` token; switching to MED/INTL, or designating a trackfile (which is range-gated), resolves it. Unclassified simplification; weapon employment is deliberately unchanged. `cursor.readout` gains `rangeAmbiguous`; `drawReadout` + the status line surface it. 1 unit test (readout flag toggles INTL→HIGH→MED).)*
 - [x] 9. **Spotlight (SP)** — TDC-depress-hold spotlight scan around the cursor for a faster local refresh. *(Done: new `RadarState.spotlight` + `TOGGLE_SPOTLIGHT` (bound to the **V** key). When on in RWS, the search loop uses a narrow effective scan (±10°, 2 bars) whose center is locked to the TDC cursor — a much shorter frame time gives a rapid local refresh (denser hit history) around the cursor. RWS status shows `SP`. Modeled as a toggle (no press-hold in this build). 2 tests: scan center follows the cursor; spotlight yields more hits than the wide scan. Synced data-model.md + quickstart.md + on-screen controls.)*
 
+## 10. Second-pass DCS-fidelity audit notes (`radar-dcs-audit`)
+
+- **Own-radar detection accounting:** a target that passes a probability roll but then falls
+  in the Doppler notch must **not** count as detected. Detection objectives now mark a
+  contact only after RWS creates a brick, TWS creates/refreshes a trackfile, or ACM acquires
+  the target. Datalink-only awareness still does not satisfy own-radar detection.
+- **HI-PRF range ambiguity resolution:** a raw RWS hit remains `RNG AMB` in HI-PRF, but an
+  L&S/LTWS trackfile resolves range, matching the RWS-V2 model above.
+- **Spotlight effective geometry:** the renderer/view-model now exposes the actual
+  spotlight sweep half-width (±10°) and frame time; the selected azimuth setting remains
+  unchanged on the MFD for when SP is exited.
+- **Mode validation:** direct `SET_MODE: STT` without a designated target is rejected with
+  a `WARNING`; STT must be entered through RWS/TWS designation or SCS-right/AACQ.
+- **Contract/doc sync:** the sim-core API contract and quickstart were updated to the
+  implemented command set, view-model, RWS controls, and DEFEND behavior.
+
 ---
 
 ### Sources

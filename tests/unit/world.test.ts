@@ -28,7 +28,9 @@ describe('world detection (US1)', () => {
     // so it paints no search bricks even though it is inside the scan volume.
     const sc = baseScenario({ contacts: [contact({ position: { x: 0, y: 20, alt: 20000 } })] });
     const w = createWorld(sc, 123);
-    run(w, 12);
+    const events = run(w, 12);
+    expect(events.some((e) => e.kind === 'CONTACT_DETECTED')).toBe(false);
+    expect(w.detected.has('c1')).toBe(false);
     expect(view(w).rawReturns.length).toBe(0);
   });
 

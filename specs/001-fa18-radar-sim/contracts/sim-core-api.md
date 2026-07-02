@@ -31,7 +31,7 @@ type Command =
   // Radar configuration
   | { kind: 'SET_MODE'; mode: RadarMode }
   | { kind: 'SET_RANGE'; rangeNm: 5 | 10 | 20 | 40 | 80 | 160 }
-  | { kind: 'SET_AZ_WIDTH'; halfWidthDeg: 10 | 20 | 40 | 60 }
+  | { kind: 'SET_AZ_WIDTH'; halfWidthDeg: 10 | 20 | 30 | 40 | 70 }
   | { kind: 'SET_BARS'; bars: 1 | 2 | 4 | 6 }
   | { kind: 'SET_ANTENNA_ELEV'; deg: number }            // clamped to gimbal
   // Acquisition cursor (TDC)
@@ -40,18 +40,24 @@ type Command =
   | { kind: 'DESIGNATE' }                                // designate under cursor → DT / L&S / STT per mode
   | { kind: 'UNDESIGNATE' }
   | { kind: 'STEP_LS' }                                  // cycle Launch & Steering target (TWS)
+  | { kind: 'SET_DT2' }                                  // set secondary designated target in TWS
+  | { kind: 'LOCK_STT' }                                 // SCS toward radar: AACQ / lock L&S
+  | { kind: 'TOGGLE_SCAN_CENTER' }                       // AUTO/MAN scan centering
+  | { kind: 'TOGGLE_HITS' }                              // show/hide raw search bricks
+  | { kind: 'TOGGLE_PRF' }                               // INTL → HIGH → MED
+  | { kind: 'TOGGLE_LTWS' }                              // RWS latent track-while-scan
+  | { kind: 'TOGGLE_SPOTLIGHT' }                         // RWS spotlight scan
   // Identification
   | { kind: 'INTERROGATE_IFF' }                          // resolve idState for cursored/L&S track
   // Weapons
   | { kind: 'SELECT_WEAPON'; weaponId: string }
   | { kind: 'COMMIT_WEAPON' }                            // launch against L&S if valid WEZ
-  // Ownship intercept geometry (abstracted maneuver)
-  | { kind: 'SET_MANEUVER'; maneuver: 'HOT' | 'CRANK_L' | 'CRANK_R' | 'NOTCH' | 'EXTEND' };
+  | { kind: 'DEPLOY_COUNTERMEASURES' };                  // DEFEND action against inbound missiles
 ```
 
 Invalid commands (e.g., `COMMIT_WEAPON` with no L&S target, or `SET_MODE: STT` with nothing designated) are rejected and surfaced as a `WARNING` event rather than throwing.
 
-> **Self-defense** reuses `SET_MANEUVER` — `NOTCH` to beam an inbound threat and `EXTEND` to drag — so defeating a hostile shot is a timing/geometry decision, not a separate verb. **Time control** (pause, time-acceleration) is deliberately **not** a sim command: the app loop (`src/app/loop.ts`) varies how many fixed sim ticks run per real second, so `step` always advances by a fixed `dt` and outcomes/determinism are unaffected (FR-029).
+> **Self-defense** uses `DEPLOY_COUNTERMEASURES` as the abstracted **DEFEND** action. A timely command defeats inbound missiles; a late command lets them run to terminal. **Time control** (pause, time-acceleration) is deliberately **not** a sim command: the app loop (`src/app/loop.ts`) varies how many fixed sim ticks run per real second, so `step` always advances by a fixed `dt` and outcomes/determinism are unaffected (FR-029).
 
 ## Events (sim → app/render/ui)
 
@@ -69,7 +75,8 @@ type SimEvent =
   | { kind: 'OWNSHIP_HIT'; engagementId: string }
   | { kind: 'WARNING'; code: string; message: string }
   | { kind: 'OBJECTIVE_UPDATED'; objectiveId: string; passed: boolean }
-  | { kind: 'SCENARIO_ENDED'; outcome: 'WIN' | 'LOSE' | 'END'; score: ScoreRecord };
+  | { kind: 'COUNTERMEASURE' }
+  | { kind: 'SCENARIO_ENDED'; outcome: 'WIN' | 'LOSE' | 'END' };
 ```
 
 ## ViewModel (sim → render)
@@ -85,26 +92,44 @@ interface ViewModel {
     azHalfWidthDeg: number;
     bars: number;
     antennaElevDeg: number;
-    cursor: { rangeNm: number; azimuthDeg: number };
+    cursor: {
+      rangeNm: number;
+      azimuthDeg: number;
+      readout: { rangeNm: number; bearingDeg: number; closureKn: number; altFt: number; rangeAmbiguous: boolean } | null;
+      altHiK: number;
+      altLoK: number;
+    };
     scanAzimuthDeg: number;        // current sweep position, for the scan line
+    scanAzHalfWidthDeg: number;    // effective sweep half-width; spotlight narrows this
+    scanCenterAzDeg: number;
+    scanCentering: 'MAN' | 'AUTO';
+    frameTimeSec: number;
+    showBricks: boolean;
+    prf: 'INTL' | 'HIGH' | 'MED';
+    ltws: boolean;
+    spotlight: boolean;
   };
   rawReturns: ReadonlyArray<{      // RWS bricks (no identity)
     rangeNm: number; azimuthDeg: number; strength: number; freshness: number;  // freshness 0..1 (1 = newest hit)
   }>;
-  tracks: ReadonlyArray<{          // TWS/STT track files
+  tracks: ReadonlyArray<{          // TWS/STT plus RWS L&S/LTWS track files
     trackId: string;
     rangeNm: number; azimuthDeg: number; altFt: number;
-    headingDeg: number; closureKn: number;
+    headingDeg: number; closureKn: number; speedKn: number;
     idState: Allegiance;           // UNKNOWN until identified
+    dlIdState: Allegiance | null;  // off-board identity when datalink is available
+    dlOnly: boolean;               // true when only datalink, not own radar, holds it
     designation: 'NONE' | 'DT' | 'L_AND_S';
     state: 'TRACKED' | 'COASTING' | 'STT';
     quality: number;
+    rank: number | null;           // TWS/LTWS threat rank (1 = highest), up to 8
   }>;
-  wez: { shootCue: boolean; breakX: boolean; rMaxNm: number; rNeNm: number; rMinNm: number } | null;
+  wez: { rAeroNm: number; rMaxNm: number; rNeNm: number; rMinNm: number; shootCue: boolean; inNoEscape: boolean; breakX: boolean } | null;
+  dt2Wez: { rAeroNm: number; rMaxNm: number; rNeNm: number; rMinNm: number; shootCue: boolean; inNoEscape: boolean; breakX: boolean } | null;
   rwr: ReadonlyArray<{ bearingDeg: number; level: 'SEARCH' | 'LOCK' | 'LAUNCH' }>;
   incoming: ReadonlyArray<{ engagementId: string; bearingDeg: number; ttiSec: number }>;
-  engagements: ReadonlyArray<{ engagementId: string; ttiSec: number; targetTrackId: string }>;
-  ownship: { headingDeg: number; speedKn: number; maneuver: string; weaponSelectedId: string | null; alive: boolean };
+  engagements: ReadonlyArray<{ engagementId: string; ttiSec: number; targetTrackId: string; progress: number; active: boolean; ttaSec: number }>;
+  ownship: { headingDeg: number; speedKn: number; defending: boolean; weaponSelectedId: string | null; weaponLabel: string | null; alive: boolean };
   objectives: ReadonlyArray<{ id: string; label: string; passed: boolean }>;
 }
 ```

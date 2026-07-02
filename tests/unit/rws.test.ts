@@ -188,6 +188,19 @@ describe('RWS HI-PRF range ambiguity', () => {
     expect(view(w).radar.prf).toBe('MED');
     expect(view(w).radar.cursor.readout?.rangeAmbiguous).toBe(false);
   });
+
+  it('resolves HI-PRF range ambiguity once the raw return becomes an L&S trackfile', () => {
+    const w = createWorld(rwsScenario(), 5);
+    run(w, 12);
+    step(w, DT, [{ kind: 'SET_CURSOR', rangeNm: 20, azimuthDeg: 0 }, { kind: 'TOGGLE_PRF' }]);
+    expect(view(w).radar.prf).toBe('HIGH');
+    expect(view(w).radar.cursor.readout?.rangeAmbiguous).toBe(true);
+
+    step(w, DT, [{ kind: 'DESIGNATE' }]);
+    const vm = view(w);
+    expect(vm.tracks.find((t) => t.designation === 'L_AND_S')?.trackId).toBe('c1');
+    expect(vm.radar.cursor.readout?.rangeAmbiguous).toBe(false);
+  });
 });
 
 describe('RWS Spotlight (SP)', () => {
@@ -200,6 +213,22 @@ describe('RWS Spotlight (SP)', () => {
     run(w, 1);
     expect(view(w).radar.spotlight).toBe(true);
     expect(w.radar.scanCenterAzDeg).toBeCloseTo(40, 0);
+  });
+
+  it('exposes the narrow spotlight scan geometry to the renderer/view-model', () => {
+    const w = createWorld(rwsScenario(), 5);
+    step(w, DT, [{ kind: 'SET_CURSOR', rangeNm: 20, azimuthDeg: 0 }]);
+    const normalVm = view(w);
+    const normalFrame = normalVm.radar.frameTimeSec;
+    const normalAltCoverage = normalVm.radar.cursor.altHiK - normalVm.radar.cursor.altLoK;
+    step(w, DT, [
+      { kind: 'TOGGLE_SPOTLIGHT' },
+    ]);
+    run(w, 1);
+    const vm = view(w);
+    expect(vm.radar.scanAzHalfWidthDeg).toBe(10);
+    expect(vm.radar.frameTimeSec).toBeLessThan(normalFrame);
+    expect(vm.radar.cursor.altHiK - vm.radar.cursor.altLoK).toBeLessThan(normalAltCoverage);
   });
 
   it('refreshes a local contact faster (more hits) than the wide scan', () => {
@@ -216,6 +245,20 @@ describe('RWS Spotlight (SP)', () => {
     const spotHits = view(spot).rawReturns.length;
 
     expect(spotHits).toBeGreaterThan(wideHits);
+  });
+
+  describe('radar mode validation', () => {
+    it('rejects a direct STT mode command without a designated target', () => {
+      const w = createWorld(rwsScenario(), 5);
+      const events = step(w, DT, [{ kind: 'SET_MODE', mode: 'STT' }]);
+      expect(view(w).radar.mode).toBe('RWS');
+      expect(w.radar.lockedTrackId).toBeNull();
+      expect(events).toContainEqual({
+        kind: 'WARNING',
+        code: 'RADAR',
+        message: 'STT requires a designated track',
+      });
+    });
   });
 });
 

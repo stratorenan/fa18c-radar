@@ -114,6 +114,8 @@ export interface ViewModel {
       altLoK: number;
     };
     scanAzimuthDeg: number;
+    /** Effective half-width currently swept by the antenna (spotlight narrows this below the selected azimuth). */
+    scanAzHalfWidthDeg: number;
     scanCenterAzDeg: number;
     scanCentering: 'MAN' | 'AUTO';
     frameTimeSec: number;

@@ -60,7 +60,7 @@ Ephemeral output of a scan frame; consumed by detection/track logic and (in RWS)
 | `rangeNm` | number | From ownship. |
 | `azimuthDeg` | number | Relative to ownship heading (− left / + right). |
 | `elevationDeg` | number | Relative to boresight. |
-| `closureKn` | number | Range-rate (negative = closing). |
+| `closureKn` | number | Closure velocity (`Vc`); positive = closing, near zero = Doppler notch risk. |
 | `strength` | number 0–1 | Detection confidence this frame. |
 | `frameTime` | number | Sim time of the sweep that produced it. |
 
@@ -73,19 +73,20 @@ Persistent estimate the radar maintains for a contact (TWS/STT). The bridge betw
 |-------|------|-------|
 | `trackId` | string | Stable id assigned at track init. |
 | `sourceAircraftId` | string \| null | Internal association; null if track is spurious/lost. |
-| `state` | enum `SEARCH \| TRACKED \| COASTING \| STT \| DROPPED` | See lifecycle. |
+| `state` | enum `TRACKED \| COASTING \| STT \| DROPPED` | See lifecycle. |
 | `estPosition` | `Vec3` | Filtered estimate. |
 | `estHeadingDeg` | number | |
 | `estSpeedKn` | number | |
 | `estClosureKn` | number | |
 | `idState` | `Allegiance` | UNKNOWN until identified (FR-010). |
+| `dlIdState` | `Allegiance \| null` | Off-board/datalink identity when the scenario enables MSI-style datalink. |
 | `designation` | enum `NONE \| DT \| L_AND_S` | Designated Target / Launch & Steering. |
 | `lastUpdateTime` | number | Drives coast/drop aging. |
 | `quality` | number 0–1 | Track confidence; lower while coasting. |
 
 **State transitions (track lifecycle)**:
 ```
-SEARCH ──designate/auto-init──▶ TRACKED ──lock──▶ STT
+raw return ──designate/LTWS/TWS──▶ TRACKED ──lock──▶ STT
 TRACKED ──no updates > t_coast──▶ COASTING ──updates resume──▶ TRACKED
 COASTING ──no updates > t_drop──▶ DROPPED
 STT ──gimbal-exceeded | notch | break──▶ TRACKED or DROPPED (+ operator alert)
@@ -103,7 +104,7 @@ Current configuration and operator selections for the radar.
 |-------|------|-------|
 | `mode` | `RadarMode` | Mode transitions validated (e.g., STT requires a designated track). |
 | `rangeScaleNm` | enum `5 \| 10 \| 20 \| 40 \| 80 \| 160` | Display + scan range. |
-| `azWidthDeg` | enum `±10 \| ±20 \| ±40 \| ±60` | Azimuth half-width. |
+| `azHalfWidthDeg` | enum `±10 \| ±20 \| ±30 \| ±40 \| ±70` | Selected azimuth half-width (20°/40°/60°/80°/140° total scan). |
 | `bars` | enum `1 \| 2 \| 4 \| 6` | Elevation bars. |
 | `antennaElevDeg` | number | Manual tilt, clamped to gimbal. |
 | `cursor` | `{ rangeNm, azimuthDeg }` | TDC acquisition cursor. |
@@ -113,6 +114,7 @@ Current configuration and operator selections for the radar.
 | `sttReturnMode` | enum `RWS \| TWS` | Search mode to restore when an STT lock breaks (recorded when STT is entered). |
 | `ltws` | boolean | Latent Track-While-Scan: when on, RWS maintains ranked SA trackfiles (up to 10) for all detected contacts without weapon-quality upkeep; off = search + L&S only. |
 | `spotlight` | boolean | Spotlight (SP): when on in RWS, the scan narrows (±10°, 2 bars) and locks its center to the TDC cursor for a rapid local refresh. |
+| `scanAzHalfWidthDeg` | derived number | Effective currently swept half-width; equals `azHalfWidthDeg` except RWS Spotlight, where it is ±10°. |
 | `scanClock` | number | Progress through the current frame sweep. |
 
 **Validation/transitions**: `frameTime = f(azWidthDeg, bars)`; entering `STT` requires a valid `lockedTrackId`; exceeding gimbal forces exit from STT.

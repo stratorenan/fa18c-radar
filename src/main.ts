@@ -69,6 +69,7 @@ const EMPTY_RADAR: ViewModel['radar'] = {
   antennaElevDeg: 0,
   cursor: { rangeNm: 20, azimuthDeg: 0, readout: null, altHiK: 0, altLoK: 0 },
   scanAzimuthDeg: 0,
+  scanAzHalfWidthDeg: 70,
   scanCenterAzDeg: 0,
   scanCentering: 'MAN',
   frameTimeSec: 0,

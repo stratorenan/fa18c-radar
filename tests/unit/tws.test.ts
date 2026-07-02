@@ -288,4 +288,17 @@ describe('MSI datalink identity', () => {
     run(w, 8);
     expect(view(w).tracks.find((x) => x.trackId === 'beam')).toBeTruthy();
   });
+
+  it('does not count a notched TWS contact as own-radar detected', () => {
+    const w = createWorld(
+      baseScenario({
+        contacts: [contact({ id: 'beam', allegiance: 'HOSTILE', position: { x: 10, y: 20, alt: 20000 } })],
+      }),
+      5,
+    );
+    step(w, DT, [{ kind: 'SET_MODE', mode: 'TWS' }]);
+    run(w, 8);
+    expect(view(w).tracks.find((x) => x.trackId === 'beam')).toBeUndefined();
+    expect(w.detected.has('beam')).toBe(false);
+  });
 });

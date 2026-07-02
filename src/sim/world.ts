@@ -245,6 +245,12 @@ function dropTrack(world: World, id: string, reason: 'COAST' | 'GIMBAL' | 'NOTCH
   world.events.push({ kind: 'TRACK_DROPPED', trackId: id, reason });
 }
 
+function markOwnRadarDetected(world: World, id: string): void {
+  if (world.detected.has(id)) return;
+  world.detected.add(id);
+  world.events.push({ kind: 'CONTACT_DETECTED', trackId: id });
+}
+
 /** Remove undesignated (latent SA) trackfiles — used when LTWS is switched off. */
 function clearLatentTracks(world: World): void {
   for (const [id, tr] of world.tracks) {
@@ -529,11 +535,6 @@ function toggleScanCenter(world: World): void {
   if (world.radar.scanCentering === 'MAN') world.radar.scanCenterAzDeg = 0;
 }
 
-/** In AUTO, slew the scan center toward the midpoint of L&S and DT2 (if any). */
-/** Spotlight (SP) effective scan: a narrow, few-bar volume locked to the cursor for fast refresh. */
-const SPOTLIGHT_HALF_WIDTH_DEG = 10;
-const SPOTLIGHT_BARS = 2;
-
 function updateScanCenter(world: World): void {
   const r = world.radar;
   // Spotlight locks the scan center onto the TDC cursor (RWS only).
@@ -640,10 +641,7 @@ function acmAcquire(world: World): void {
     if (!best || g.rangeNm < best.range) best = { ac, range: g.rangeNm };
   }
   if (!best) return;
-  if (!world.detected.has(best.ac.id)) {
-    world.detected.add(best.ac.id);
-    world.events.push({ kind: 'CONTACT_DETECTED', trackId: best.ac.id });
-  }
+  markOwnRadarDetected(world, best.ac.id);
   lockSTT(world, upsertTrack(world, best.ac));
 }
 
@@ -783,6 +781,15 @@ function ownshipWez(world: World): Wez | null {
 function applyCommand(world: World, cmd: Command): void {
   switch (cmd.kind) {
     case 'SET_MODE':
+      if (cmd.mode === 'STT') {
+        world.events.push({ kind: 'WARNING', code: 'RADAR', message: 'STT requires a designated track' });
+        break;
+      }
+      {
+        const warn = applyRadarCommand(world.radar, cmd);
+        if (warn) world.events.push({ kind: 'WARNING', code: 'RADAR', message: warn });
+      }
+      break;
     case 'SET_RANGE':
     case 'SET_AZ_WIDTH':
     case 'SET_BARS':
@@ -857,6 +864,17 @@ function addBrick(world: World, id: string, brick: Brick): void {
   if (list.length > MAX_BRICKS_PER_CONTACT) list.shift();
 }
 
+/** Spotlight (SP) effective scan: a narrow, few-bar volume locked to the cursor for fast refresh. */
+const SPOTLIGHT_HALF_WIDTH_DEG = 10;
+const SPOTLIGHT_BARS = 2;
+
+function effectiveScanConfig(world: World): { azHalfWidthDeg: RadarState['azHalfWidthDeg']; bars: RadarState['bars'] } {
+  if (world.radar.spotlight && world.radar.mode === 'RWS') {
+    return { azHalfWidthDeg: SPOTLIGHT_HALF_WIDTH_DEG, bars: SPOTLIGHT_BARS };
+  }
+  return { azHalfWidthDeg: world.radar.azHalfWidthDeg, bars: world.radar.bars };
+}
+
 export function step(world: World, dtSec: number, commands: Command[]): SimEvent[] {
   world.events = [];
   if (world.ended) return world.events;
@@ -887,10 +905,10 @@ export function step(world: World, dtSec: number, commands: Command[]): SimEvent
   if (isAcmMode(world.radar.mode)) {
     acmAcquire(world);
   } else if (world.radar.mode !== 'STT') {
-    const spot = world.radar.spotlight && world.radar.mode === 'RWS';
-    const azHalf = spot ? SPOTLIGHT_HALF_WIDTH_DEG : world.radar.azHalfWidthDeg;
-    const scanBars = spot ? SPOTLIGHT_BARS : world.radar.bars;
-    const sweep = advanceScan(world.scan, { azHalfWidthDeg: azHalf, bars: scanBars }, dtSec);
+    const scanCfg = effectiveScanConfig(world);
+    const sweep = advanceScan(world.scan, scanCfg, dtSec);
+    const azHalf = scanCfg.azHalfWidthDeg;
+    const scanBars = scanCfg.bars;
     const center = world.radar.scanCenterAzDeg;
     const own = world.ownship.pos;
     for (const ac of world.aircraft) {
@@ -909,11 +927,6 @@ export function step(world: World, dtSec: number, commands: Command[]): SimEvent
       const p = detectionProbability(range, detectionRangeNm(ac.rcsClass), asp, world.radar.prf);
       if (!rollDetection(world.rng, p)) continue;
 
-      if (!world.detected.has(ac.id)) {
-        world.detected.add(ac.id);
-        world.events.push({ kind: 'CONTACT_DETECTED', trackId: ac.id });
-      }
-
       const closure = closureKn(
         own,
         world.ownship.headingDeg,
@@ -926,13 +939,17 @@ export function step(world: World, dtSec: number, commands: Command[]): SimEvent
         // Beaming / near-zero-closure contacts fall in the Doppler notch → no brick
         // (notch width is PRF-dependent). Matches DCS "no bricks when notching."
         if (isNotched(closure, world.radar.prf)) continue;
+        markOwnRadarDetected(world, ac.id);
         addBrick(world, ac.id, { rangeNm: range, az: relAz, strength: p, ageSec: 0 });
         // LTWS maintains latent SA trackfiles for every painted contact (capped at
         // MAX_TRACKFILES via eviction); otherwise only the soft-designated L&S is kept.
         if (world.radar.ltws || world.radar.lsTrackId === ac.id) upsertTrack(world, ac);
       } else {
         // TWS: maintain a track unless the contact is in the Doppler notch.
-        if (!isNotched(closure)) upsertTrack(world, ac);
+        if (!isNotched(closure)) {
+          markOwnRadarDetected(world, ac.id);
+          upsertTrack(world, ac);
+        }
       }
     }
   }
@@ -943,7 +960,7 @@ export function step(world: World, dtSec: number, commands: Command[]): SimEvent
     const ac = tr?.sourceAircraftId ? aircraftById(world, tr.sourceAircraftId) : undefined;
     if (!tr) {
       world.radar.lockedTrackId = null;
-      world.radar.mode = 'TWS';
+      world.radar.mode = world.radar.sttReturnMode;
     } else if (!ac || !ac.alive) {
       dropTrack(world, tr.trackId, 'KILLED');
     } else {
@@ -1015,7 +1032,7 @@ export function step(world: World, dtSec: number, commands: Command[]): SimEvent
 
 /** Upper (dir=1) / lower (dir=-1) altitude limit (thousands ft) the beam covers at cursor range. */
 function cursorAltK(world: World, dir: 1 | -1): number {
-  const halfBeamDeg = (world.radar.bars * BAR_DEG) / 2;
+  const halfBeamDeg = (effectiveScanConfig(world).bars * BAR_DEG) / 2;
   const edgeDeg = world.radar.antennaElevDeg + dir * halfBeamDeg;
   const rangeFt = world.radar.cursor.rangeNm * 6076;
   const alt = world.ownship.pos.alt + rangeFt * Math.tan((edgeDeg * Math.PI) / 180);
@@ -1032,8 +1049,9 @@ function cursorReadout(world: World): ViewModel['radar']['cursor']['readout'] {
       bearingDeg: bearingDeg(world.ownship.pos, ac.pos),
       closureKn: g.closureKn,
       altFt: ac.pos.alt,
-      // HI-PRF resolves closure but leaves range ambiguous until MED/INTL (or a track lock).
-      rangeAmbiguous: world.radar.prf === 'HIGH',
+      // HI-PRF resolves closure but leaves raw-search range ambiguous until MED/INTL or
+      // until a maintained trackfile (L&S/LTWS) resolves the target range.
+      rangeAmbiguous: world.radar.prf === 'HIGH' && !world.tracks.has(ac.id),
     };
   }
   const tr = nearestTrackToCursor(world);
@@ -1109,6 +1127,7 @@ export function view(world: World): ViewModel {
     .map((e) => {
       const elapsed = Math.max(0, world.time - e.launchTime);
       const active = e.guidance === 'ACTIVE' && e.ttiSec <= AMRAAM_ACTIVE_TTI_SEC;
+
       return {
         engagementId: e.id,
         ttiSec: e.ttiSec,
@@ -1118,6 +1137,7 @@ export function view(world: World): ViewModel {
         ttaSec: e.guidance === 'ACTIVE' ? Math.max(0, e.ttiSec - AMRAAM_ACTIVE_TTI_SEC) : 0,
       };
     });
+  const scanCfg = effectiveScanConfig(world);
 
   return {
     time: world.time,
@@ -1135,9 +1155,10 @@ export function view(world: World): ViewModel {
         altLoK: cursorAltK(world, -1),
       },
       scanAzimuthDeg: world.scan.azDeg + world.radar.scanCenterAzDeg,
+      scanAzHalfWidthDeg: scanCfg.azHalfWidthDeg,
       scanCenterAzDeg: world.radar.scanCenterAzDeg,
       scanCentering: world.radar.scanCentering,
-      frameTimeSec: frameTimeSec({ bars: world.radar.bars, azHalfWidthDeg: world.radar.azHalfWidthDeg }),
+      frameTimeSec: frameTimeSec(scanCfg),
       showBricks: world.radar.showBricks,
       prf: world.radar.prf,
       ltws: world.radar.ltws,
