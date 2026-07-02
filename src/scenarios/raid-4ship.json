@@ -3,7 +3,7 @@
   "title": "Four-Ship Raid",
   "difficulty": "ADVANCED",
   "datalink": false,
-  "brief": "A four-ship raid in two groups is pressing — a high western pair and a low eastern element, with a friendly on your left and one small bandit running the beam to sneak in cold. No datalink. Work TWS: build the picture, let the threat-priority ranking sort the shooters, manage the L&S with Tab and a second target with DT2 (D), and ripple AIM-120s in priority order. The beamer sits in your Doppler notch and will fade — re-acquire it. They shoot back; notch (N) the launches. Kill the raid and survive.",
+  "brief": "A four-ship raid in two groups is pressing — a high western pair and a low eastern element, with a friendly on your left and one small bandit running the beam to sneak through the Doppler notch. No datalink. Press Tab for TWS, build the picture, interrogate with E, use the threat ranks to manage the L&S, and set a secondary target with F when needed. Ripple AIM-120s in priority order, re-acquire the beamer when it fades, and press C to DEFEND against launches. Kill the raid and survive.",
   "roe": { "engageUnknown": false, "requirePositiveId": true },
   "ownship": {
     "position": { "x": 0, "y": 0, "alt": 20000 },

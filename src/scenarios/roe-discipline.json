@@ -3,7 +3,7 @@
   "title": "Rules of Engagement",
   "difficulty": "STANDARD",
   "datalink": false,
-  "brief": "Weapons free — the safety is off. Your radar will give a shoot cue on ANY locked track, identified or not, so the trigger discipline is entirely on you. Three contacts share the sky: a bandit, a friendly fighter that squawks, and a civilian airliner that does NOT answer IFF and can look just like a threat. Interrogate (I) before you commit. Kill the hostile, and do not fire on the friendly or the neutral — a single mistake is fratricide.",
+  "brief": "Weapons free — the safety is off. Because this ROE does not require positive ID, the radar can show a valid shot on an unknown track; trigger discipline is entirely on you. Three contacts share the sky: one bandit, one friendly fighter that squawks, and one neutral airliner that does not. Designate suspects, interrogate with E before you commit, kill the hostile, and do not fire on the friendly or neutral.",
   "roe": { "engageUnknown": false, "requirePositiveId": false },
   "ownship": {
     "position": { "x": 0, "y": 0, "alt": 20000 },

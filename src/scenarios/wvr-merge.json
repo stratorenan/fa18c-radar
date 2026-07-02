@@ -3,7 +3,7 @@
   "title": "Merge — Within Visual Range",
   "difficulty": "ADVANCED",
   "datalink": false,
-  "brief": "It's gone close. Two bandits are inside 10 NM and there's no time for a BVR setup — go to ACM auto-acquire. Press A for boresight (a tight cone dead ahead); use the wide acquisition cone for a target off to the side. Whatever the radar snaps a lock on inside the cone is yours. Switch to the AIM-9 (W) and take the IR shot inside its envelope (roughly 0.5–8 NM). Weapons free in the furball — kill both and survive the merge.",
+  "brief": "It's gone close. Two bandits are inside 10 NM and there is no time for a long BVR sort. Stay in RWS and use R (SCS-right/AACQ) to auto-acquire the nearest painted contact in the boresight gate, or designate with the cursor and press R to lock STT. The AIM-9 is selected first in this mission; if needed, cycle weapons with Q. Fire with Space inside the 0.5–8 NM envelope. Weapons free in the furball — kill both and survive the merge.",
   "roe": { "engageUnknown": true, "requirePositiveId": false },
   "ownship": {
     "position": { "x": 0, "y": 0, "alt": 20000 },

@@ -3,7 +3,7 @@
   "title": "Defend the Shot",
   "difficulty": "STANDARD",
   "datalink": false,
-  "brief": "Two bandits are already at the merge edge and one is inside launch range — expect an inbound missile within seconds. Read the RWR: a tightening symbol is SEARCH, then LOCK, then a flashing LAUNCH. When you see the launch, beam it — press N to NOTCH and put the threat on your 3/9 line; the missile's Doppler gate loses you and it goes stupid. Notching breaks your own STT lock, so re-acquire afterward and finish both bandits. Survive, then kill.",
+  "brief": "Two bandits are already near the merge and one is inside launch range — expect an inbound missile within seconds. Watch the RWR and incoming-missile cue; when LAUNCH appears, press C to DEFEND with countermeasures before impact. A timely DEFEND defeats the shot; a late reaction lets it hit. After surviving, re-acquire, identify as needed with E, and kill both bandits.",
   "roe": { "engageUnknown": false, "requirePositiveId": true },
   "ownship": {
     "position": { "x": 0, "y": 0, "alt": 20000 },

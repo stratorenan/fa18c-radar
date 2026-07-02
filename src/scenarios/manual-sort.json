@@ -3,7 +3,7 @@
   "title": "Datalink Lost — Manual Sort",
   "difficulty": "STANDARD",
   "datalink": false,
-  "brief": "Link-16 just dropped. No off-board picture — every contact paints as an unknown staple until YOU resolve it. Four-ship mixed group inbound: build tracks in TWS, interrogate (I) each one, and sort friend from hostile from neutral on your own. Then kill the two bandits with the AIM-120 and leave the friendly and the airliner alone. This is the picture you'll fight with from here on.",
+  "brief": "Link-16 just dropped. No off-board picture — every contact stays unknown until you resolve it. Four contacts are inbound: two hostiles, one friendly fighter, and one neutral airliner. Build tracks in TWS with Tab or RWS LTWS via MFD DATA, put each suspect under the cursor, designate with click/Enter, and interrogate with E. Kill only the two hostiles with AIM-120s; leave the friendly and the airliner alone.",
   "roe": { "engageUnknown": false, "requirePositiveId": true },
   "ownship": {
     "position": { "x": 0, "y": 0, "alt": 20000 },

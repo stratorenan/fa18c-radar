@@ -3,7 +3,7 @@
   "title": "First Kill (WEZ)",
   "difficulty": "TRAINING",
   "datalink": true,
-  "brief": "Two bandits inbound, hot. A friendly is well off to the west, clear of your weapons. With the datalink picture to back you up, run the full BVR sequence: detect, interrogate (I) to get a valid shoot cue, designate and lock STT (S), and squeeze the AIM-120 (Space) only when the WEZ cue shows you are inside Rmax — tighter still inside Rne (no-escape). They do not shoot back this hop; focus on a clean, in-envelope shot.",
+  "brief": "Two bandits inbound, hot. A friendly is well off to the west, clear of your weapons. Use the datalink picture as backup, but make your own radar track: detect, designate the hostile as L&S, interrogate with E for a valid shoot cue, and fire the AIM-120 with Space only when the WEZ shows IN RNG or SHOOT. R is optional for STT; the AIM-120 can launch from an RWS/TWS L&S. They do not shoot back this hop — focus on clean, identified, in-envelope shots.",
   "roe": { "engageUnknown": false, "requirePositiveId": true },
   "ownship": {
     "position": { "x": 0, "y": 0, "alt": 20000 },

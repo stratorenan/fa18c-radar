@@ -157,7 +157,7 @@ function startRun(id: string): void {
     },
     onRender: (w) => {
       const vm = view(w);
-      status.hint = isTutorial ? tutorialHint(vm) : null;
+      status.hint = isTutorial ? tutorialHint(vm, currentScenarioId) : null;
       renderScope(drawCtx, canvas, vm, status);
     },
   });

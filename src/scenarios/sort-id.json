@@ -3,7 +3,7 @@
   "title": "Sort & Identify",
   "difficulty": "TRAINING",
   "datalink": true,
-  "brief": "Four contacts, mixed picture: two bandits, a friendly fighter, and a civilian airliner. The datalink colors the HAFU symbols for you, but doctrine still requires you to confirm each track with your own IFF before it counts. Build tracks in TWS (T), slew the TDC across each one, step the L&S with Tab, and interrogate (I) every contact until the whole picture is positively identified. No shooting this hop.",
+  "brief": "Four contacts, mixed picture: two bandits, a friendly fighter, and a civilian airliner. Datalink colors the HAFUs, but the objective requires own-sensor positive ID on the hostiles. Press Tab for TWS or use RWS LTWS (MFD DATA), move the cursor over each suspect track, designate it as L&S with click/Enter, and interrogate with E. No shooting this hop — build, sort, and identify.",
   "roe": { "engageUnknown": false, "requirePositiveId": true },
   "ownship": {
     "position": { "x": 0, "y": 0, "alt": 20000 },

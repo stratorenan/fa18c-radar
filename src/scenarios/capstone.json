@@ -3,7 +3,7 @@
   "title": "Capstone — Mixed Threat",
   "difficulty": "ADVANCED",
   "datalink": false,
-  "brief": "Everything at once, no datalink, weapons free. Three bandits — including a small low-observable contact running the beam to leak through your notch — share the sky with a civilian airliner crossing high and a friendly on your left. Sort it manually under ROE: interrogate before you commit, because a hot trigger on the airliner or your wingman is fratricide. Use the AIM-120 for the BVR shots and hold STT to impact for the AIM-7. Expect inbound missiles — notch (N) to live. Clean the picture, protect the innocents, come home.",
+  "brief": "Everything at once, no datalink, weapons free. Three bandits — including a small low-observable contact running the beam through your Doppler notch — share the sky with a high civilian airliner and a friendly on your left. Sort manually: designate suspects, interrogate with E before you commit, and protect the neutral and friendly from fratricide. Use AIM-120s for BVR shots; if you cycle to AIM-7 with Q, press R to STT-lock and hold that lock to impact. Expect inbound missiles — press C to DEFEND. Clean the picture, protect the innocents, come home.",
   "roe": { "engageUnknown": false, "requirePositiveId": false },
   "ownship": {
     "position": { "x": 0, "y": 0, "alt": 20000 },

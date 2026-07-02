@@ -3,7 +3,7 @@
   "title": "First Flight",
   "difficulty": "TRAINING",
   "datalink": true,
-  "brief": "Welcome aboard. The datalink (Link-16) is up, so the picture is already sorted for you — a green friendly tanker and one red bandit. Just learn the machine: scan in RWS, switch to TWS (T) to build a track on the bandit, interrogate it (I), designate (click / Enter) and lock STT (S), then fire the AIM-120 (Space) when the shoot cue appears. Leave the tanker alone.",
+  "brief": "Welcome aboard. Link-16 is up, so the picture is already sorted for you — a green friendly tanker and one red bandit. Learn the basic flow: scan in RWS, put the cursor on the bandit, click or press Enter to make it the L&S, interrogate with E for positive ID, then press Space when the IN RNG/SHOOT cue is valid. Press R only if you want to escalate the L&S to STT. Leave the tanker alone.",
   "roe": { "engageUnknown": false, "requirePositiveId": true },
   "ownship": {
     "position": { "x": 0, "y": 0, "alt": 20000 },

@@ -22,7 +22,7 @@ export interface ScenarioEntry {
   id: string;
   title: string;
   difficulty: string;
-  /** True for the guided onboarding scenario. */
+  /** True when the scenario should show in-mission guidance hints. */
   tutorial: boolean;
   category: ScenarioCategory;
   data: Scenario;
@@ -31,9 +31,9 @@ export interface ScenarioEntry {
 const RAW: { tutorial: boolean; category: ScenarioCategory; data: unknown }[] = [
   // Tier 1 — Training (datalink ON), in teaching order.
   { tutorial: true, category: 'training', data: firstFlight },
-  { tutorial: false, category: 'training', data: scanManagement },
-  { tutorial: false, category: 'training', data: sortId },
-  { tutorial: false, category: 'training', data: firstKill },
+  { tutorial: true, category: 'training', data: scanManagement },
+  { tutorial: true, category: 'training', data: sortId },
+  { tutorial: true, category: 'training', data: firstKill },
   // Tier 2 — Standard (datalink OFF).
   { tutorial: false, category: 'mission', data: manualSort },
   { tutorial: false, category: 'mission', data: roeDiscipline },

@@ -3,7 +3,7 @@
   "title": "Scan Management",
   "difficulty": "TRAINING",
   "datalink": true,
-  "brief": "Three bandits are spread across the sky — one high (35k), one in the weeds (3k), and one small and far (50 NM). The datalink shows where they are; your job is to actually paint each with the radar. Work the antenna tilt (PgUp/PgDn) and bars (B) to cover the altitude split, and extend the range scale to 80 NM ([ ]) to reach the distant low-observable contact. Detect all three.",
+  "brief": "Three bandits are spread across the sky — one high at 35k, one low at 3k, and one small contact far out near 50 NM. Link-16 shows the truth, but the objective only counts own-radar detections. Set the range scale to 80 NM with ], use B for more bars, and adjust antenna elevation with PgUp/PgDn or the mouse wheel until the cursor altitude numbers bracket each target. Detect all three with your own radar.",
   "roe": { "engageUnknown": false, "requirePositiveId": true },
   "ownship": {
     "position": { "x": 0, "y": 0, "alt": 20000 },
